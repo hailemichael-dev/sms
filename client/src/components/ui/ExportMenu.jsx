@@ -11,7 +11,7 @@ const FORMATS = [
     label: 'Excel workbook',
     hint: 'Filter, sort and reuse the data',
     icon: FileSpreadsheet,
-    tone: 'bg-[#eaf5f2] text-teal',
+    tone: 'bg-[#e7fbf0] text-[#16a35d]',
   },
   {
     key: 'docx',
@@ -25,7 +25,7 @@ const FORMATS = [
     label: 'PDF document',
     hint: 'A fixed copy for sharing',
     icon: File,
-    tone: 'bg-[#fbeee9] text-coral',
+    tone: 'bg-[#fff0f1] text-coral',
   },
 ];
 

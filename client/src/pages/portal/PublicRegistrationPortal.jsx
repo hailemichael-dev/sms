@@ -527,7 +527,7 @@ export default function PublicRegistrationPortal() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-paper p-4">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
           <p className="text-sm font-medium text-slate-500">
@@ -540,7 +540,7 @@ export default function PublicRegistrationPortal() {
 
   if (notFound || !portal) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-paper p-4">
         <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <AlertCircle className="mx-auto h-12 w-12 text-slate-400" />
           <h1 className="mt-4 text-xl font-bold text-slate-800">Registration Portal Not Found / ፖርታሉ አልተገኘም</h1>
@@ -550,7 +550,7 @@ export default function PublicRegistrationPortal() {
           <div className="mt-6">
             <Link
               to="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-xl brand-gradient px-4 py-2.5 text-sm font-medium text-white hover:brightness-105"
             >
               Go to College Home / ወደ ዋና ገጽ ሂድ
             </Link>
@@ -564,7 +564,7 @@ export default function PublicRegistrationPortal() {
   if (applicationResult) {
     const trackingRef = applicationResult.applicationNumber;
     return (
-      <div className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 print:bg-white print:p-0">
+      <div className="min-h-screen bg-paper px-4 py-10 sm:px-6 print:bg-white print:p-0">
         <div className="mx-auto max-w-xl">
           <div className="mb-4 flex items-center justify-end print:hidden">
             <button
@@ -578,7 +578,7 @@ export default function PublicRegistrationPortal() {
           </div>
 
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm print:border-none print:shadow-none">
-            <div className="border-b border-emerald-700 bg-emerald-700 p-8 text-center text-white">
+            <div className="border-b border-emerald-600 bg-gradient-to-br from-emerald-500 to-emerald-600 p-8 text-center text-white">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 shadow-inner backdrop-blur-sm">
                 <CheckCircle2 className="h-10 w-10 text-white" />
               </div>
@@ -678,7 +678,7 @@ export default function PublicRegistrationPortal() {
         : portal.entryPoints?.shortTerm || 200;
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6">
+    <div className="min-h-screen bg-paper px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-2xl">
         {/* Brand & Tutorial Video Button */}
         <div className="mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -697,7 +697,7 @@ export default function PublicRegistrationPortal() {
 
         {/* Portal Info Banner */}
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 bg-[#0b1f4b] p-6 text-white">
+          <div className="border-b border-slate-200 brand-gradient p-6 text-white">
             <span className="inline-block rounded-lg bg-white/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur-sm">
               Online Admission Portal / የመስመር ላይ ምዝገባ
             </span>
@@ -1509,7 +1509,7 @@ export default function PublicRegistrationPortal() {
                           <p className="text-[11px] text-slate-500 max-w-sm leading-relaxed">
                             Upload your official Ethiopian 12th grade entrance exam results or educational certificate (PDF, DOC, DOCX — Max 15MB).
                           </p>
-                          <label className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-slate-800 transition">
+                          <label className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl brand-gradient px-4 py-2 text-xs font-bold text-white shadow-[0_10px_20px_-12px_rgba(37,99,235,0.8)] hover:brightness-105 transition">
                             <Upload className="h-3.5 w-3.5" />
                             <span>Select Document (PDF / Word) / ሰነድ ምረጥ</span>
                             <input
@@ -1602,7 +1602,7 @@ export default function PublicRegistrationPortal() {
               <button
                 type="button"
                 onClick={() => setShowVideoModal(false)}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition"
+                className="brand-gradient inline-flex items-center gap-2 rounded-[12px] px-4 py-2 text-xs font-bold text-white shadow-[0_10px_20px_-12px_rgba(37,99,235,0.8)] transition hover:brightness-105"
               >
                 <span>Continue to Form / ወደ ምዝገባው ቅጽ ሂድ</span>
                 <ArrowRight className="h-4 w-4" />

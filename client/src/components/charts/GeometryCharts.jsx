@@ -69,7 +69,7 @@ export function BubbleChart({
                 x={cx}
                 y={cy - r - 5}
                 textAnchor="middle"
-                style={{ font: '600 10px Manrope, sans-serif', fill: C.inkSoft, pointerEvents: 'none' }}
+                style={{ font: '600 11px "Plus Jakarta Sans", sans-serif', fill: C.inkSoft, pointerEvents: 'none' }}
               >
                 {String(p.label).length > 10 ? `${String(p.label).slice(0, 9)}…` : p.label}
               </text>
@@ -166,7 +166,7 @@ export function TreemapChart({ data = [], formatValue = (v) => v, className = ''
   const rects = useMemo(() => squarify(clean, 0, 0, 560, 250), [clean]);
   if (!clean.length) return null;
 
-  const defaultColors = [C.cobalt, C.teal, C.gold, C.plum, C.coral, C.cobaltLight, C.stone];
+  const defaultColors = [C.cobalt, C.cyan, C.teal, C.plum, C.gold, C.coral, C.pink];
 
   return (
     <svg viewBox="0 0 560 250" className={`block h-auto w-full ${className}`} role="img" aria-label="Treemap">
@@ -184,7 +184,7 @@ export function TreemapChart({ data = [], formatValue = (v) => v, className = ''
             <rect x={x} y={y} width={w} height={h} rx="8" fill={color} />
             {w > 58 && h > 34 ? (
               <>
-                <text x={x + 10} y={y + 20} style={{ font: '600 11px Manrope, sans-serif', fill: text, pointerEvents: 'none' }}>
+                <text x={x + 10} y={y + 20} style={{ font: '600 11px "Plus Jakarta Sans", sans-serif', fill: text, pointerEvents: 'none' }}>
                   {label}
                 </text>
                 {h > 48 ? (
@@ -333,7 +333,7 @@ function ringPathLocal(cx, cy, r0, r1, a0, a1) {
 }
 
 /* ── Activity calendar heatmap ─────────────────────────────────────────── */
-const HEAT_COLORS = ['#F1EDE3', '#D7E1FA', '#A9BFF2', '#5B82E8', '#1B49C8'];
+const HEAT_COLORS = ['#EDF2FC', '#CFE0FF', '#9DBEFF', '#5B8DEF', '#2563EB'];
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function ActivityHeatmap({ days = [], className = '' }) {

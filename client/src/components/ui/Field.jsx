@@ -11,9 +11,9 @@ const Field = forwardRef(function Field(
   const inputType = isPassword && show ? 'text' : type;
 
   const border = error
-    ? 'border-coral/60'
+    ? 'border-coral/60 bg-[#fffafa]'
     : status === 'ok'
-      ? 'border-teal/50'
+      ? 'border-teal/50 bg-[#f7fdf9]'
       : status === 'error'
         ? 'border-coral/50'
         : 'border-line-strong';
@@ -25,7 +25,7 @@ const Field = forwardRef(function Field(
       </label>
 
       <div className="relative">
-        {Icon ? <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /> : null}
+        {Icon ? <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-400" /> : null}
         {prefix ? (
           <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-muted">
             {prefix}
@@ -38,7 +38,7 @@ const Field = forwardRef(function Field(
           type={inputType}
           autoComplete={autoComplete}
           aria-invalid={error ? 'true' : 'false'}
-          className={`focus-ring h-12 w-full rounded-[12px] border bg-white text-sm text-ink transition-colors placeholder:text-muted/70 hover:border-ink/25 focus:border-brand-500 ${
+          className={`focus-ring h-12 w-full rounded-[14px] border bg-white text-sm text-ink transition placeholder:text-muted/70 hover:border-brand-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 ${
             Icon ? 'pl-10' : prefix ? 'pl-16' : 'pl-3.5'
           } ${isPassword || status ? 'pr-11' : 'pr-3.5'} ${border}`}
           {...rest}

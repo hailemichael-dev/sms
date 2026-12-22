@@ -141,7 +141,7 @@ export default function FinanceAwards() {
                 setPage(1);
               }}
               className={`border-r border-slate-200 px-4 py-2.5 text-xs font-bold transition ${
-                !competitionFilter ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'
+                !competitionFilter ? 'brand-gradient text-white' : 'text-slate-600 hover:bg-slate-50'
               }`}
             >
               All Competitions
@@ -293,7 +293,7 @@ export default function FinanceAwards() {
               key={p}
               onClick={() => setPage(p)}
               className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                p === page ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                p === page ? 'brand-gradient text-white' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
               {p}

@@ -263,7 +263,7 @@ export default function FinanceWaivers() {
                   }}
                   className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
                     status === st
-                      ? 'bg-slate-900 text-white'
+                      ? 'brand-gradient text-white'
                       : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >

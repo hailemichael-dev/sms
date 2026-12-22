@@ -5,14 +5,14 @@ import * as THREE from 'three';
 
 const SKIN = '#efc39d';
 const HAIR = '#211c26';
-const COBALT = '#1b49c8';
-const COBALT_DEEP = '#12328a';
-const GOLD = '#e3a008';
-const GOLD_DEEP = '#c98a00';
-const TROUSER = '#1e2a4a';
-const TEAL = '#0e7c72';
-const CORAL = '#c8553d';
-const CREAM = '#f7f1e3';
+const COBALT = '#2563eb';
+const COBALT_DEEP = '#1d4ed8';
+const GOLD = '#f59e0b';
+const GOLD_DEEP = '#d97706';
+const TROUSER = '#1e3a8a';
+const TEAL = '#10b981';
+const CORAL = '#f43f5e';
+const CREAM = '#f8faff';
 
 function Book({ position, rotation = [0, 0, 0], color = TEAL, scale = 1 }) {
   return (
@@ -79,7 +79,7 @@ function Student({ reduceMotion }) {
         {/* Platform */}
         <mesh position={[0, -0.1, 0]} receiveShadow castShadow>
           <cylinderGeometry args={[2.25, 2.32, 0.18, 64]} />
-          <meshStandardMaterial color="#efe7d5" roughness={0.85} />
+          <meshStandardMaterial color="#e8efff" roughness={0.85} />
         </mesh>
         <mesh position={[0, 0.0, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[2.02, 0.026, 12, 80]} />
@@ -324,12 +324,12 @@ function Student({ reduceMotion }) {
 function Scene({ reduceMotion }) {
   return (
     <>
-      <hemisphereLight args={['#fff8ec', '#e7d9be', 0.85]} />
-      <ambientLight intensity={0.35} color="#fff4e4" />
+      <hemisphereLight args={['#ffffff', '#dbe7ff', 0.9]} />
+      <ambientLight intensity={0.4} color="#f4f8ff" />
       <directionalLight
         position={[4.5, 7.5, 5.5]}
         intensity={2.1}
-        color="#fff2dc"
+        color="#ffffff"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
@@ -339,9 +339,9 @@ function Scene({ reduceMotion }) {
         shadow-camera-top={5}
         shadow-camera-bottom={-2}
       />
-      <directionalLight position={[-5, 3.5, -4]} intensity={0.7} color="#b8ccff" />
+      <directionalLight position={[-5, 3.5, -4]} intensity={0.8} color="#bdd3ff" />
       <Student reduceMotion={reduceMotion} />
-      <ContactShadows position={[0, 0.02, 0]} opacity={0.32} scale={6.5} blur={2.4} far={3.2} color="#3a2e1e" />
+      <ContactShadows position={[0, 0.02, 0]} opacity={0.24} scale={6.5} blur={2.4} far={3.2} color="#334155" />
     </>
   );
 }

@@ -299,7 +299,7 @@ export default function MonthlyPaymentPortal() {
   if (isAllCyclesPage) {
     if (loadingCycles) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+        <div className="flex min-h-screen items-center justify-center bg-paper p-4">
           <div className="text-center">
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-brand-600" />
             <p className="mt-2 text-sm font-medium text-slate-600">
@@ -314,7 +314,7 @@ export default function MonthlyPaymentPortal() {
     const anyTutorialVideo = years.flatMap((y) => y.months).find((m) => m.tutorialVideoUrl)?.tutorialVideoUrl;
 
     return (
-      <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="min-h-screen bg-paper px-4 py-8 sm:px-6 sm:py-12">
         <div className="mx-auto max-w-3xl">
           {/* Header */}
           <div className="mb-8 text-center">
@@ -336,7 +336,7 @@ export default function MonthlyPaymentPortal() {
                 <button
                   type="button"
                   onClick={() => setTutorialOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-slate-800 transition"
+                  className="inline-flex items-center gap-2 rounded-xl brand-gradient px-4 py-2 text-xs font-bold text-white shadow-[0_10px_20px_-12px_rgba(37,99,235,0.8)] hover:brightness-105 transition"
                 >
                   <Video className="h-3.5 w-3.5 text-red-500" />
                   <span>Watch Tutorial Video / አጋዥ ቪዲዮ ይመልከቱ</span>
@@ -562,7 +562,7 @@ export default function MonthlyPaymentPortal() {
 
   if (loadingCycle) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-paper p-4">
         <div className="text-center">
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-brand-600" />
           <p className="mt-2 text-sm font-medium text-slate-600">
@@ -575,7 +575,7 @@ export default function MonthlyPaymentPortal() {
 
   if (notFound || !cycle) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-paper flex items-center justify-center p-4">
         <div className="max-w-md w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-lg">
           <XCircle className="mx-auto h-12 w-12 text-rose-500" />
           <h2 className="mt-4 text-xl font-bold text-slate-900">Payment Cycle Not Found / የክፍያ ዙር አልተገኘም</h2>
@@ -597,7 +597,7 @@ export default function MonthlyPaymentPortal() {
   const embedTutorialUrl = getYouTubeEmbedUrl(cycle.tutorialVideoUrl);
 
   return (
-    <div className="min-h-screen bg-[#f4f6fa] px-4 py-8 sm:py-12">
+    <div className="min-h-screen bg-paper px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-lg">
         {/* Header */}
         <div className="mb-6 text-center">
@@ -619,7 +619,7 @@ export default function MonthlyPaymentPortal() {
               <button
                 type="button"
                 onClick={() => setTutorialOpen(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-slate-800 transition"
+                className="inline-flex items-center gap-2 rounded-xl brand-gradient px-4 py-2 text-xs font-bold text-white shadow-[0_10px_20px_-12px_rgba(37,99,235,0.8)] hover:brightness-105 transition"
               >
                 <Video className="h-3.5 w-3.5 text-red-500" />
                 <span>Watch Tutorial Video / አጋዥ ቪዲዮ ይመልከቱ</span>

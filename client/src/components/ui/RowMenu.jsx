@@ -107,7 +107,7 @@ export default function RowMenu({ items = [], label = 'Row actions', align = 'ri
                     }}
                     className={`focus-ring flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       item.tone === 'danger'
-                        ? 'text-coral hover:bg-[#fbeee9]'
+                        ? 'text-coral hover:bg-[#fff0f1]'
                         : 'text-ink-soft hover:bg-paper hover:text-ink'
                     }`}
                   >

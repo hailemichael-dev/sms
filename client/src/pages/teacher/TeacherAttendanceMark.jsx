@@ -314,7 +314,7 @@ export default function TeacherAttendanceMark() {
             onClick={() => setActiveTab('daily')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
               activeTab === 'daily'
-                ? 'bg-slate-900 text-white shadow-sm'
+                ? 'brand-gradient text-white shadow-sm'
                 : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
             }`}
           >
@@ -326,7 +326,7 @@ export default function TeacherAttendanceMark() {
             onClick={() => setActiveTab('history')}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
               activeTab === 'history'
-                ? 'bg-slate-900 text-white shadow-sm'
+                ? 'brand-gradient text-white shadow-sm'
                 : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
             }`}
           >

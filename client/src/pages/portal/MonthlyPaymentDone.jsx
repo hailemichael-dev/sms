@@ -117,7 +117,7 @@ export default function MonthlyPaymentDone() {
 
   if (loading || status === 'pending') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-paper p-4">
         <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm space-y-4">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
             <Loader2 className="h-8 w-8 animate-spin" />
@@ -137,7 +137,7 @@ export default function MonthlyPaymentDone() {
 
   if (error || status === 'failed' || !confirmation) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <div className="flex min-h-screen items-center justify-center bg-paper p-4">
         <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm space-y-4">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             <AlertCircle className="h-8 w-8" />
@@ -152,7 +152,7 @@ export default function MonthlyPaymentDone() {
             <button
               type="button"
               onClick={returnToPortal}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 text-xs font-bold text-white hover:bg-slate-800 transition"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl brand-gradient py-3 text-xs font-bold text-white shadow-[0_10px_20px_-12px_rgba(37,99,235,0.8)] hover:brightness-105 transition"
             >
               <RotateCcw className="h-4 w-4" />
               <span>Return to Portal</span>
@@ -171,7 +171,7 @@ export default function MonthlyPaymentDone() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-10 sm:px-6 print:bg-white print:p-0">
+    <div className="min-h-screen bg-paper px-4 py-10 sm:px-6 print:bg-white print:p-0">
       <div className="mx-auto max-w-xl">
         {/* Print & PDF download toolbar (hidden during print) */}
         <div className="mb-4 flex items-center justify-between print:hidden">
@@ -196,20 +196,23 @@ export default function MonthlyPaymentDone() {
         </div>
 
         {/* Printable Official Receipt Card */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200/90 bg-white shadow-sm print:rounded-none print:border-none print:shadow-none print-receipt">
+        <div className="overflow-hidden rounded-[26px] border border-line bg-white shadow-[0_24px_60px_-40px_rgba(37,99,235,0.45)] print:rounded-none print:border-none print:shadow-none print-receipt">
           {/* Top Banner */}
-          <div className="border-b border-slate-200 bg-white p-6 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-slate-300">
-              <CheckCircle2 className="h-8 w-8 text-slate-700" />
+          <div className="relative overflow-hidden border-b border-line bg-gradient-to-b from-[#eef4ff] to-white p-6 text-center">
+            <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-14 w-full opacity-60" viewBox="0 0 600 60" preserveAspectRatio="none" fill="none" aria-hidden="true">
+              <path d="M0 42 C 120 42 160 16 280 16 C 400 16 440 40 600 22 L600 60 L0 60 Z" fill="#bfdbfe" />
+            </svg>
+            <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#e7fbf0] text-emerald-600 ring-4 ring-white shadow-[0_12px_24px_-14px_rgba(22,163,93,0.6)]">
+              <CheckCircle2 className="h-8 w-8" />
             </div>
-            <h1 className="mt-3 text-xl font-bold text-slate-900">
+            <h1 className="relative mt-3 text-xl font-extrabold tracking-tight text-ink">
               Official Payment Receipt
             </h1>
-            <p className="font-mono text-sm font-semibold text-slate-700">
+            <p className="relative font-mono text-sm font-semibold text-brand-700">
               {confirmation.receiptNumber}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Confirmed & Recorded in College Fee Register
+            <p className="relative mt-1 text-xs text-muted">
+              Confirmed &amp; Recorded in College Fee Register
             </p>
           </div>
 
@@ -221,8 +224,9 @@ export default function MonthlyPaymentDone() {
                 <p className="mt-1 text-xs text-slate-500">Haramaya Health Science College</p>
               </div>
               <div className="text-right">
-                <span className="inline-flex rounded-full border border-slate-300 px-3 py-1 text-xs font-bold text-slate-700">
-                  PAID & VERIFIED
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e7fbf0] px-3 py-1 text-xs font-bold text-[#12824c] ring-1 ring-[#c3f1d8]">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  PAID &amp; VERIFIED
                 </span>
                 <p className="mt-1 text-xs text-slate-400">
                   Method: {confirmation.method.toUpperCase()}
@@ -231,7 +235,7 @@ export default function MonthlyPaymentDone() {
             </div>
 
             {/* Student & Payment Summary Grid */}
-            <div className="grid grid-cols-2 gap-4 rounded-2xl bg-slate-50 p-4 text-xs">
+            <div className="grid grid-cols-2 gap-4 rounded-[18px] border border-line bg-paper-2 p-4 text-xs">
               <div>
                 <p className="font-semibold uppercase tracking-wider text-slate-400">
                   Student Name
@@ -312,12 +316,12 @@ export default function MonthlyPaymentDone() {
             </div>
 
             {/* Total Paid banner */}
-            <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div className="flex items-center justify-between rounded-[18px] border border-brand-100 bg-[#eef4ff] p-4">
               <div>
-                <p className="text-xs font-semibold text-slate-700">Total Settled Amount</p>
-                <p className="text-[11px] text-slate-500">All academic restrictions for this cycle cleared</p>
+                <p className="text-xs font-semibold text-brand-900">Total Settled Amount</p>
+                <p className="text-[11px] text-ink-soft">All academic restrictions for this cycle cleared</p>
               </div>
-              <p className="font-mono text-2xl font-extrabold text-slate-900">
+              <p className="font-mono text-2xl font-extrabold text-brand-700">
                 {confirmation.amountEtb} ETB
               </p>
             </div>

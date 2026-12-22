@@ -16,15 +16,15 @@ export default function Brand({
   return (
     <div className={layout === 'row' ? 'flex items-center gap-3' : 'flex flex-col items-center gap-3 text-center'}>
       <span
-        className={`flex ${s.box} shrink-0 items-center justify-center overflow-hidden rounded-[10px] border ${
-          dark ? 'border-white/15 bg-white p-1' : 'border-line bg-white p-0.5'
+        className={`flex ${s.box} shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-white ${
+          dark ? 'shadow-[0_8px_20px_-10px_rgba(255,255,255,0.35)] ring-1 ring-white/20' : 'shadow-[0_10px_22px_-14px_rgba(37,99,235,0.45)] ring-1 ring-line'
         }`}
       >
         <img src="/icon_logo.png" alt="SMS Portal logo" className="h-full w-full object-contain" />
       </span>
       {compact ? null : (
         <div className="min-w-0">
-          <p className={`${s.title} font-bold leading-tight tracking-[-0.01em] ${dark ? 'text-white' : 'text-ink'}`}>
+          <p className={`${s.title} font-extrabold leading-tight tracking-[-0.02em] ${dark ? 'text-white' : 'text-ink'}`}>
             SMS Portal
           </p>
           <p className={`${s.sub} truncate ${dark ? 'text-white/60' : 'text-muted'}`}>{subtitle}</p>

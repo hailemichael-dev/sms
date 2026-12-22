@@ -324,7 +324,7 @@ export function RadialBars({ data = [], formatValue = (v) => `${Math.round(v)}%`
 /* ── Centered pipeline funnel ──────────────────────────────────────────── */
 export function FunnelChart({ stages = [], formatValue = (v) => v, className = '' }) {
   const max = Math.max(1, ...stages.map((s) => Number(s.value) || 0));
-  const colors = [C.cobalt, C.cobaltMid, '#4F79E8', C.cobaltLight, C.cobaltSoft];
+  const colors = [C.cobalt, C.sky, C.cyan, C.teal, C.plum];
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
@@ -405,10 +405,10 @@ export function PolarFan({
             <title>{`${s.label}: ${formatValue(s.value)}`}</title>
           </path>
         ))}
-        <text x={cx} y={cy - 26} textAnchor="middle" style={{ font: `600 ${centerFont}px Manrope, sans-serif`, fill: C.ink }}>
+        <text x={cx} y={cy - 26} textAnchor="middle" style={{ font: `700 ${centerFont}px "Plus Jakarta Sans", sans-serif`, fill: C.ink }}>
           {centerText}
         </text>
-        <text x={cx} y={cy - 8} textAnchor="middle" style={{ font: '500 10px Manrope, sans-serif', fill: C.muted }}>
+        <text x={cx} y={cy - 8} textAnchor="middle" style={{ font: '500 10px "Plus Jakarta Sans", sans-serif', fill: C.muted }}>
           {active ? active.label : centerLabel}
         </text>
       </svg>

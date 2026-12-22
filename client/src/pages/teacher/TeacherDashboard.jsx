@@ -233,15 +233,17 @@ export default function TeacherDashboard() {
       />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active classes" value={number(summary.classes)} hint="Assigned to you" tone="indigo" />
-        <StatCard label="Students" value={number(summary.students)} hint="Registered across your classes" tone="emerald" />
+        <StatCard icon={BookOpen} label="Active classes" value={number(summary.classes)} hint="Assigned to you" tone="indigo" />
+        <StatCard icon={Users} label="Students" value={number(summary.students)} hint="Registered across your classes" tone="emerald" />
         <StatCard
+          icon={ClipboardCheck}
           label="Attendance drafts"
           value={number(summary.attendanceDrafts)}
           hint="Waiting to be finalized"
           tone="amber"
         />
         <StatCard
+          icon={ClipboardList}
           label="Marks to submit"
           value={number(summary.gradesAwaitingSubmission)}
           hint={`${number(summary.drafts)} draft assessment${summary.drafts === 1 ? '' : 's'} · ${number(summary.submitted)} submitted`}

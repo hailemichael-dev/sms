@@ -28,6 +28,7 @@ const GROUPS = [
     id: 'people',
     label: 'People',
     icon: Users,
+    color: '#2563eb',
     items: [
       { to: '/registrar/registration-portals', label: 'Registration Portals', icon: Globe },
       { to: '/registrar/applications', label: 'Admissions Queue', icon: Inbox },
@@ -40,6 +41,7 @@ const GROUPS = [
     id: 'planning',
     label: 'Academic planning',
     icon: BookOpen,
+    color: '#16a35d',
     items: [
       { to: '/registrar/academic-structure', label: 'Academic structure', icon: BookOpen },
       { to: '/registrar/academic-calendar', label: 'Academic calendar', icon: CalendarDays },
@@ -51,6 +53,7 @@ const GROUPS = [
     id: 'records',
     label: 'Records & documents',
     icon: FileText,
+    color: '#8b5cf6',
     items: [
       { to: '/registrar/results', label: 'Results', icon: FileCheck2 },
       { to: '/registrar/gpa-cgpa', label: 'GPA & CGPA', icon: CreditCard },
@@ -64,6 +67,7 @@ const GROUPS = [
     id: 'communication',
     label: 'Communication',
     icon: Megaphone,
+    color: '#f59e0b',
     items: [
       { to: '/registrar/announcements', label: 'Announcements', icon: Megaphone },
       { to: '/registrar/reports', label: 'Reports & exports', icon: FileBarChart },
@@ -73,6 +77,7 @@ const GROUPS = [
     id: 'account',
     label: 'My account',
     icon: UserRound,
+    color: '#0ea5e9',
     items: [
       { to: '/registrar/my-account', label: 'My account', icon: UserRound },
       { to: '/registrar/my-devices', label: 'My devices', icon: Fingerprint },
@@ -81,14 +86,11 @@ const GROUPS = [
 ];
 
 const childClass = ({ isActive }) =>
-  `focus-ring group flex items-center gap-2.5 rounded-xl py-2 pl-9 pr-3 text-[13px] font-medium transition ${
+  `focus-ring group flex items-center gap-2.5 rounded-[11px] py-2 pl-9 pr-3 text-[12.5px] font-medium transition ${
     isActive
-      ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100'
-      : 'text-ink-soft hover:bg-paper hover:text-ink'
+      ? 'bg-brand-50 font-semibold text-brand-700 ring-1 ring-brand-100'
+      : 'text-ink-soft hover:bg-brand-50/60 hover:text-ink'
   }`;
-
-const childIcon = ({ isActive }) =>
-  `h-3.5 w-3.5 shrink-0 ${isActive ? 'text-brand-600' : 'text-muted group-hover:text-ink'}`;
 
 function matches(pathname, to) {
   return pathname === to || pathname.startsWith(`${to}/`);
@@ -132,7 +134,7 @@ export default function RegistrarNav({ onNavigate, collapsed = false, onExpand }
   };
 
   if (collapsed) {
-    const railClass = 'focus-ring group flex h-11 w-11 items-center justify-center rounded-[10px] transition';
+    const railClass = 'focus-ring group flex h-11 w-11 items-center justify-center rounded-[13px] transition';
     return (
       <div className="flex flex-col items-center gap-1.5">
         <NavLink
@@ -141,20 +143,26 @@ export default function RegistrarNav({ onNavigate, collapsed = false, onExpand }
           onClick={onNavigate}
           title="Dashboard"
           className={({ isActive }) =>
-            `${railClass} ${isActive ? 'bg-brand-600 text-white' : 'text-muted hover:bg-paper hover:text-ink'}`
+            `${railClass} ${
+              isActive
+                ? 'brand-gradient text-white shadow-[0_10px_22px_-12px_rgba(37,99,235,0.9)]'
+                : 'text-ink-soft hover:bg-brand-50'
+            }`
           }
         >
-          <LayoutDashboard className="h-5 w-5" />
+          {({ isActive }) => <LayoutDashboard className="h-5 w-5" style={isActive ? { color: '#fff' } : { color: '#2563eb' }} />}
         </NavLink>
         <NavLink
           to="/registrar/analytics"
           onClick={onNavigate}
           title="Analytics"
           className={({ isActive }) =>
-            `${railClass} ${isActive ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100' : 'text-muted hover:bg-paper hover:text-ink'}`
+            `${railClass} ${
+              isActive ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100' : 'text-ink-soft hover:bg-brand-50'
+            }`
           }
         >
-          <BarChart3 className="h-5 w-5" />
+          {({ isActive }) => <BarChart3 className="h-5 w-5" style={{ color: isActive ? '#1d4ed8' : '#8b5cf6' }} />}
         </NavLink>
         {GROUPS.map((group) => (
           <button
@@ -169,10 +177,10 @@ export default function RegistrarNav({ onNavigate, collapsed = false, onExpand }
             className={`${railClass} ${
               group.id === activeId
                 ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100'
-                : 'text-muted hover:bg-paper hover:text-ink'
+                : 'text-ink-soft hover:bg-brand-50'
             }`}
           >
-            <group.icon className="h-5 w-5" />
+            <group.icon className="h-5 w-5" style={{ color: group.color }} />
           </button>
         ))}
       </div>
@@ -186,16 +194,16 @@ export default function RegistrarNav({ onNavigate, collapsed = false, onExpand }
         end
         onClick={onNavigate}
         className={({ isActive }) =>
-          `focus-ring group flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-semibold transition ${
+          `focus-ring group flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[13.5px] font-semibold transition ${
             isActive
-              ? 'bg-brand-600 text-white'
-              : 'text-ink-soft hover:bg-paper hover:text-ink'
+              ? 'brand-gradient text-white shadow-[0_12px_24px_-12px_rgba(37,99,235,0.9)]'
+              : 'text-ink-soft hover:bg-brand-50/70 hover:text-ink'
           }`
         }
       >
         {({ isActive }) => (
           <>
-            <LayoutDashboard className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-muted group-hover:text-ink'}`} />
+            <LayoutDashboard className="h-[18px] w-[18px] shrink-0" style={isActive ? { color: '#fff' } : { color: '#2563eb' }} />
             Dashboard
           </>
         )}
@@ -205,16 +213,16 @@ export default function RegistrarNav({ onNavigate, collapsed = false, onExpand }
         to="/registrar/analytics"
         onClick={onNavigate}
         className={({ isActive }) =>
-          `focus-ring group flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm font-semibold transition ${
+          `focus-ring group flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[13.5px] font-semibold transition ${
             isActive
               ? 'bg-brand-50 text-brand-700 ring-1 ring-brand-100'
-              : 'text-ink-soft hover:bg-paper hover:text-ink'
+              : 'text-ink-soft hover:bg-brand-50/70 hover:text-ink'
           }`
         }
       >
         {({ isActive }) => (
           <>
-            <BarChart3 className={`h-4 w-4 shrink-0 ${isActive ? 'text-brand-600' : 'text-muted group-hover:text-ink'}`} />
+            <BarChart3 className="h-[18px] w-[18px] shrink-0" style={{ color: isActive ? '#1d4ed8' : '#8b5cf6' }} />
             Analytics
           </>
         )}
@@ -224,19 +232,19 @@ export default function RegistrarNav({ onNavigate, collapsed = false, onExpand }
         const expanded = isExpanded(group.id);
         const active = group.items.some((item) => matches(pathname, item.to));
         return (
-          <div key={group.id} className="rounded-[10px]">
+          <div key={group.id} className="rounded-[14px]">
             <button
               type="button"
               onClick={() => toggle(group.id)}
               aria-expanded={expanded}
               aria-controls={`registrar-group-${group.id}`}
-              className={`focus-ring flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-sm font-semibold transition ${
+              className={`focus-ring flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left text-[13.5px] font-semibold transition ${
                 active && !expanded
                   ? 'bg-brand-50/70 text-brand-800'
-                  : 'text-ink-soft hover:bg-paper hover:text-ink'
+                  : 'text-ink-soft hover:bg-brand-50/70 hover:text-ink'
               }`}
             >
-              <group.icon className={`h-4 w-4 shrink-0 ${active ? 'text-brand-600' : 'text-muted'}`} />
+              <group.icon className="h-[18px] w-[18px] shrink-0" style={{ color: group.color }} />
               <span className="min-w-0 flex-1 truncate">{group.label}</span>
               <ChevronDown
                 className={`h-4 w-4 shrink-0 text-muted transition-transform ${expanded ? 'rotate-180' : ''}`}
@@ -250,7 +258,10 @@ export default function RegistrarNav({ onNavigate, collapsed = false, onExpand }
                   <NavLink key={item.to} to={item.to} onClick={onNavigate} className={childClass}>
                     {({ isActive }) => (
                       <>
-                        <item.icon className={childIcon({ isActive })} />
+                        <item.icon
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{ color: isActive ? '#1d4ed8' : group.color, opacity: isActive ? 1 : 0.8 }}
+                        />
                         <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         {isActive ? <span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-label="Current page" /> : null}
                       </>

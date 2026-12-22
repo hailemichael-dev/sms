@@ -117,7 +117,7 @@ export default function AccountantAcademicFilter({
               <span>Academic filter: batch, department, programme</span>
             </div>
             {isApplied && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf5f2] px-2.5 py-0.5 text-[11px] font-semibold text-teal ring-1 ring-[#cfe5df]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e7fbf0] px-2.5 py-0.5 text-[11px] font-semibold text-[#12824c] ring-1 ring-[#c3f1d8]">
                 <span className="h-1.5 w-1.5 rounded-full bg-teal" />
                 Active filter applied
               </span>

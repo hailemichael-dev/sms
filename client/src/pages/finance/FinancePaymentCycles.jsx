@@ -531,7 +531,7 @@ export default function FinancePaymentCycles() {
                 }}
                 className={`rounded-xl px-3 py-1.5 text-xs font-semibold capitalize transition ${
                   statusFilter === st
-                    ? 'bg-slate-900 text-white shadow-sm'
+                    ? 'brand-gradient text-white shadow-sm'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >

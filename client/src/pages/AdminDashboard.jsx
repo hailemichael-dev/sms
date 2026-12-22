@@ -87,10 +87,19 @@ const CATEGORY_ICON = {
 };
 
 const QUICK_ACTIONS = [
-  { to: '/admin/users', label: 'Manage people', note: 'Create accounts and control access', icon: Users },
-  { to: '/admin/sessions', label: 'Live sessions', note: 'Every device that is signed in', icon: Fingerprint },
-  { to: '/admin/audit-logs', label: 'Audit trail', note: 'Every action, attempt and change', icon: ScrollText },
+  { to: '/admin/users', label: 'Manage people', note: 'Create accounts and control access', icon: Users, tile: 'bg-[#eaf2ff] text-[#2563eb]' },
+  { to: '/admin/sessions', label: 'Live sessions', note: 'Every device that is signed in', icon: Fingerprint, tile: 'bg-[#e7fbf0] text-[#16a35d]' },
+  { to: '/admin/audit-logs', label: 'Audit trail', note: 'Every action, attempt and change', icon: ScrollText, tile: 'bg-[#fff5e6] text-[#e2830a]' },
 ];
+
+const CATEGORY_TONE = {
+  signin: 'bg-[#e7fbf0] text-[#16a35d]',
+  security: 'bg-[#eaf2ff] text-[#2563eb]',
+  admin: 'bg-[#f2efff] text-[#7c3aed]',
+  account: 'bg-[#e9f7ff] text-[#0ea5e9]',
+  export: 'bg-[#fff5e6] text-[#e2830a]',
+  other: 'bg-[#eef3fb] text-[#64748b]',
+};
 
 // Kept in its own component so the one-second clock never re-renders the charts.
 function EthiopianClock() {
@@ -132,7 +141,7 @@ function RecentActivity({ rows = [] }) {
         const Icon = CATEGORY_ICON[row.category] ?? CATEGORY_ICON.other;
         return (
           <div key={row.id} className="flex items-center gap-3 rounded-[10px] px-2 py-2 transition-colors hover:bg-paper">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-paper-2 text-ink-soft ring-1 ring-line">
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${CATEGORY_TONE[row.category] ?? CATEGORY_TONE.other}`}>
               <Icon className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
@@ -238,8 +247,8 @@ export default function AdminDashboard() {
             <EthiopianClock />
             <LiveStamp updatedAt={overview.dataUpdatedAt} label="Live" />
           </p>
-          <h1 className="font-display mt-1.5 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
-            Operations overview
+          <h1 className="font-display mt-1.5 text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[36px]">
+            Operations <span className="text-brand-gradient">overview</span>
           </h1>
           <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-ink-soft">
             Accounts, sessions and security activity across the college. Figures come straight from live records and refresh every 30 seconds.
@@ -273,24 +282,28 @@ export default function AdminDashboard() {
           {/* Stats — numbers only */}
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
+              icon={Users}
               label="Staff accounts"
               value={number(staff.total)}
               hint={`${number(staff.active)} active · ${number(staff.pending)} awaiting setup`}
               tone="indigo"
             />
             <StatCard
+              icon={MonitorSmartphone}
               label="Online now"
               value={number(sessions.online)}
               hint={`${number(sessions.signedIn)} people signed in · ${number(sessions.active)} live sessions`}
               tone="emerald"
             />
             <StatCard
+              icon={ShieldCheck}
               label={`Sign-in success · ${days} days`}
               value={signins.rate === null ? '—' : `${signins.rate}%`}
               hint={`${number(signins.success)} successful · ${number(signins.failed)} failed`}
               tone="amber"
             />
             <StatCard
+              icon={CircleAlert}
               label={`Failed actions · ${days} days`}
               value={number(activity.failed)}
               hint={`${number(staff.locked)} locked · ${number(sessions.terminated)} sessions ended`}
@@ -587,10 +600,10 @@ export default function AdminDashboard() {
               <Link
                 key={action.to}
                 to={action.to}
-                className="focus-ring group flex items-center gap-3 rounded-[16px] border border-line bg-white px-4 py-3.5 transition-colors hover:border-ink/20 hover:bg-paper-2"
+                className="focus-ring group hover-lift flex items-center gap-3 rounded-[18px] glass px-4 py-3.5 transition-colors hover:border-brand-200"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-paper-2 text-ink-soft ring-1 ring-line">
-                  <action.icon className="h-4 w-4" />
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${action.tile}`}>
+                  <action.icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-semibold text-ink">{action.label}</span>

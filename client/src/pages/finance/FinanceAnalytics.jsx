@@ -35,8 +35,15 @@ import PageHeader from '../../components/ui/PageHeader';
 import Card, { CardBody, CardHeader } from '../../components/ui/Card';
 import StatCard from '../../components/ui/StatCard';
 import Button from '../../components/ui/Button';
+import { C, axisTick, gridStroke } from '../../components/charts/palette';
 
-const COLORS = ['#0284c7', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6', '#06b6d4', '#84cc16', '#f97316'];
+const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6', '#06b6d4', '#ec4899', '#f97316'];
+const etbCompact = (value) => {
+  const amount = Number(value) || 0;
+  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(2)}M`;
+  if (amount >= 1_000) return `${Math.round(amount / 1_000)}k`;
+  return amount.toLocaleString('en-US');
+};
 
 const RANGE_OPTIONS = [
   { value: '3', label: '3 mo' },
@@ -140,7 +147,7 @@ export default function FinanceAnalytics() {
 
   const pieData = [
     { name: 'Paid', value: statusSplit.paid || 0, color: '#10b981' },
-    { name: 'Unpaid', value: statusSplit.unpaid || 0, color: '#64748b' },
+    { name: 'Unpaid', value: statusSplit.unpaid || 0, color: '#f59e0b' },
     { name: 'Overdue (Holds)', value: statusSplit.overdue || 0, color: '#f43f5e' },
     { name: 'Waived', value: statusSplit.waived || 0, color: '#8b5cf6' },
   ].filter((d) => d.value > 0);
@@ -186,7 +193,7 @@ export default function FinanceAnalytics() {
   if (isLoading) {
     return (
       <div className="py-12 text-center text-sm text-slate-500">
-        Loading analytics...
+        Loading analytics?
       </div>
     );
   }
@@ -221,53 +228,53 @@ export default function FinanceAnalytics() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           icon={DollarSign}
-          label="Total Collected"
-          value={`${overview.totalCollectedEtb || '0.00'} ETB`}
+          label="Total collected"
+          value={`${etbCompact(overview.totalCollectedEtb)} ETB`}
           hint={`${overview.percentPaid || 0}% of billed fees settled`}
           tone="emerald"
         />
         <StatCard
           icon={Clock}
-          label="Outstanding"
-          value={`${overview.totalOutstandingEtb || '0.00'} ETB`}
+          label="Outstanding balance"
+          value={`${etbCompact(overview.totalOutstandingEtb)} ETB`}
           hint="Unpaid active charges"
           tone="amber"
         />
         <StatCard
           icon={AlertCircle}
-          label="Active Holds"
+          label="Active holds"
           value={overview.overdueCount || 0}
           hint="Students blocked for overdue fees"
           tone="rose"
         />
         <StatCard
           icon={Layers}
-          label="Total Billed"
-          value={`${overview.totalBilledEtb || '0.00'} ETB`}
+          label="Total billed"
+          value={`${etbCompact(overview.totalBilledEtb)} ETB`}
           hint="All cycle charges"
           tone="slate"
         />
       </div>
 
       {/* Time Range Filter */}
-      <div className="flex items-center gap-3">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Time Range:</span>
-        <div className="flex gap-1">
+      <div className="glass flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3">
+        <span className="text-xs font-semibold text-ink-soft">Time range</span>
+        <div className="flex rounded-[12px] border border-line bg-paper-2 p-0.5">
           {RANGE_OPTIONS.map((opt) => (
             <button
               key={opt.value}
               onClick={() => setRangeMonths(opt.value)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-[9px] px-3 py-1.5 text-xs font-semibold transition ${
                 rangeMonths === opt.value
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'brand-gradient text-white shadow-[0_8px_18px_-10px_rgba(37,99,235,0.8)]'
+                  : 'text-ink-soft hover:bg-white hover:text-ink'
               }`}
             >
               {opt.label}
             </button>
           ))}
         </div>
-        <span className="text-xs text-slate-400 ml-2">
+        <span className="ml-auto text-xs text-muted">
           Showing {trendData.length} of {data?.monthlyTrend?.length || 0} cycles
         </span>
       </div>
@@ -285,13 +292,13 @@ export default function FinanceAnalytics() {
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={collectedVsBilled} margin={{ top: 10, right: 20, left: 10, bottom: 30 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                      <XAxis dataKey="label" stroke="#64748b" fontSize={10} tickLine={false} angle={-15} textAnchor="end" interval={0} />
-                      <YAxis stroke="#64748b" fontSize={10} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                      <CartesianGrid strokeDasharray="3 6" vertical={false} stroke={gridStroke} />
+                      <XAxis dataKey="label" tick={axisTick} tickLine={false} angle={-15} textAnchor="end" interval={0} />
+                      <YAxis tick={axisTick} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                       <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} ETB`, 'Amount']} labelStyle={{ fontWeight: 'bold' }} />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
-                      <Bar dataKey="billed" fill="#94a3b8" radius={[4, 4, 0, 0]} name="Billed" />
-                      <Bar dataKey="collected" fill="#10b981" radius={[4, 4, 0, 0]} name="Collected" />
+                      <Bar dataKey="billed" fill="#b9cdfa" radius={[6, 6, 0, 0]} maxBarSize={22} name="Billed" />
+                      <Bar dataKey="collected" fill={C.cobalt} radius={[6, 6, 0, 0]} maxBarSize={22} name="Collected" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -419,15 +426,15 @@ export default function FinanceAnalytics() {
                     <AreaChart data={holdTrend} margin={{ top: 10, right: 10, left: 10, bottom: 30 }}>
                       <defs>
                         <linearGradient id="colorCol" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                          <stop offset="5%" stopColor={C.teal} stopOpacity={0.3} />
+                          <stop offset="95%" stopColor={C.teal} stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                      <XAxis dataKey="label" stroke="#64748b" fontSize={10} tickLine={false} angle={-20} textAnchor="end" interval={0} />
-                      <YAxis stroke="#64748b" fontSize={10} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                      <CartesianGrid strokeDasharray="3 6" vertical={false} stroke={gridStroke} />
+                      <XAxis dataKey="label" tick={axisTick} tickLine={false} angle={-20} textAnchor="end" interval={0} />
+                      <YAxis tick={axisTick} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                       <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} ETB`, 'Collected']} labelStyle={{ fontWeight: 'bold' }} />
-                      <Area type="monotone" dataKey="collected" stroke="#10b981" fillOpacity={1} fill="url(#colorCol)" name="Collected" />
+                      <Area type="monotone" dataKey="collected" stroke={C.teal} strokeWidth={2.5} fillOpacity={1} fill="url(#colorCol)" name="Collected" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -447,11 +454,11 @@ export default function FinanceAnalytics() {
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={debtorsBar} layout="vertical" margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                      <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#e2e8f0" />
-                      <XAxis type="number" stroke="#64748b" fontSize={10} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                      <YAxis type="category" dataKey="name" stroke="#64748b" fontSize={10} tickLine={false} width={80} />
+                      <CartesianGrid strokeDasharray="3 6" horizontal vertical={false} stroke={gridStroke} />
+                      <XAxis type="number" tick={axisTick} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                      <YAxis type="category" dataKey="name" tick={axisTick} tickLine={false} width={80} />
                       <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} ETB`, 'Outstanding']} />
-                      <Bar dataKey="outstandingEtb" fill="#f43f5e" radius={[0, 4, 4, 0]} name="Outstanding" />
+                      <Bar dataKey="outstandingEtb" fill={C.coral} radius={[0, 6, 6, 0]} maxBarSize={22} name="Outstanding" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -471,13 +478,13 @@ export default function FinanceAnalytics() {
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={deptBar} margin={{ top: 10, right: 20, left: 10, bottom: 50 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                      <XAxis dataKey="name" stroke="#64748b" fontSize={10} tickLine={false} angle={-25} textAnchor="end" interval={0} />
-                      <YAxis stroke="#64748b" fontSize={10} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                      <CartesianGrid strokeDasharray="3 6" vertical={false} stroke={gridStroke} />
+                      <XAxis dataKey="name" tick={axisTick} tickLine={false} angle={-25} textAnchor="end" interval={0} />
+                      <YAxis tick={axisTick} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                       <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} ETB`, 'Amount']} labelStyle={{ fontWeight: 'bold' }} />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
-                      <Bar dataKey="billed" fill="#94a3b8" radius={[4, 4, 0, 0]} name="Billed" />
-                      <Bar dataKey="collected" fill="#0284c7" radius={[4, 4, 0, 0]} name="Collected" />
+                      <Bar dataKey="billed" fill="#b9cdfa" radius={[6, 6, 0, 0]} maxBarSize={20} name="Billed" />
+                      <Bar dataKey="collected" fill={C.cobalt} radius={[6, 6, 0, 0]} maxBarSize={20} name="Collected" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -541,14 +548,14 @@ export default function FinanceAnalytics() {
                       pct: p.percent,
                       total: Number(p.totalBilledEtb),
                     }))} margin={{ top: 10, right: 20, left: 10, bottom: 40 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                      <XAxis dataKey="label" stroke="#64748b" fontSize={10} tickLine={false} angle={-20} textAnchor="end" interval={0} />
-                      <YAxis yAxisId="left" stroke="#64748b" fontSize={10} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                      <YAxis yAxisId="right" orientation="right" stroke="#64748b" fontSize={10} tickLine={false} domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
+                      <CartesianGrid strokeDasharray="3 6" vertical={false} stroke={gridStroke} />
+                      <XAxis dataKey="label" tick={axisTick} tickLine={false} angle={-20} textAnchor="end" interval={0} />
+                      <YAxis yAxisId="left" tick={axisTick} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                      <YAxis yAxisId="right" orientation="right" tick={axisTick} tickLine={false} domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
                       <Tooltip formatter={(v, n) => [n === 'rate' ? `${v}%` : `${Number(v).toLocaleString()} ETB`, n]} />
                       <Legend wrapperStyle={{ fontSize: '11px' }} />
-                      <Bar yAxisId="left" dataKey="total" fill="#94a3b8" radius={[4, 4, 0, 0]} name="Total Billed" />
-                      <Bar yAxisId="right" dataKey="pct" fill="#10b981" radius={[4, 4, 0, 0]} name="Collection Rate %" />
+                      <Bar yAxisId="left" dataKey="total" fill="#b9cdfa" radius={[6, 6, 0, 0]} maxBarSize={22} name="Total Billed" />
+                      <Bar yAxisId="right" dataKey="pct" fill={C.teal} radius={[6, 6, 0, 0]} maxBarSize={22} name="Collection Rate %" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -568,11 +575,11 @@ export default function FinanceAnalytics() {
                 <div className="h-72">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={trendData.map((t) => ({ label: t.monthName || t.title, collected: Number(t.collectedSantim || 0) }))} margin={{ top: 10, right: 20, left: 10, bottom: 30 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                      <XAxis dataKey="label" stroke="#64748b" fontSize={10} tickLine={false} angle={-20} textAnchor="end" interval={0} />
-                      <YAxis stroke="#64748b" fontSize={10} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                      <CartesianGrid strokeDasharray="3 6" vertical={false} stroke={gridStroke} />
+                      <XAxis dataKey="label" tick={axisTick} tickLine={false} angle={-20} textAnchor="end" interval={0} />
+                      <YAxis tick={axisTick} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                       <Tooltip formatter={(v) => [`${Number(v).toLocaleString()} ETB`, 'Collected']} labelStyle={{ fontWeight: 'bold' }} />
-                      <Line type="monotone" dataKey="collected" stroke="#0284c7" strokeWidth={2} dot={{ fill: '#0284c7', r: 4 }} name="Collected" />
+                      <Line type="monotone" dataKey="collected" stroke={C.cobalt} strokeWidth={2.5} dot={{ fill: C.cobalt, r: 4, stroke: '#fff', strokeWidth: 2 }} name="Collected" />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

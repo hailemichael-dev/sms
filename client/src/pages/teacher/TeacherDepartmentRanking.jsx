@@ -218,7 +218,7 @@ export default function TeacherDepartmentRanking() {
                   <button
                     type="button"
                     onClick={() => setBatch('')}
-                    className={`rounded-lg px-2.5 py-1 font-medium ${!batch ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                    className={`rounded-lg px-2.5 py-1 font-medium ${!batch ? 'brand-gradient text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
                   >
                     All
                   </button>

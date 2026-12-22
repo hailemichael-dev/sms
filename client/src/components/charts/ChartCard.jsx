@@ -2,10 +2,10 @@ import { BarChart3 } from 'lucide-react';
 import Card, { CardBody, CardHeader } from '../ui/Card';
 import { Skeleton } from '../ui/Skeleton';
 
-export function ChartCard({ title, subtitle, kicker, icon, action, className = '', bodyClassName = '', children, footer }) {
+export function ChartCard({ title, subtitle, kicker, icon, action, tone, className = '', bodyClassName = '', children, footer }) {
   return (
     <Card className={`flex flex-col overflow-hidden ${className}`}>
-      <CardHeader title={title} subtitle={subtitle} kicker={kicker} icon={icon} action={action} />
+      <CardHeader title={title} subtitle={subtitle} kicker={kicker} icon={icon} action={action} tone={tone} />
       <CardBody className={`flex-1 ${bodyClassName}`}>{children}</CardBody>
       {footer ? <div className="border-t border-line/80 px-5 py-3 text-xs text-muted sm:px-6">{footer}</div> : null}
     </Card>
@@ -15,11 +15,11 @@ export function ChartCard({ title, subtitle, kicker, icon, action, className = '
 export function ChartEmpty({ message = 'No data recorded yet.', height = 240 }) {
   return (
     <div
-      className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-line-strong bg-paper-2/60 px-6 text-center"
+      className="flex flex-col items-center justify-center rounded-[16px] border border-dashed border-line-strong bg-paper-2/70 px-6 text-center"
       style={{ height }}
     >
-      <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-white text-muted ring-1 ring-line">
-        <BarChart3 className="h-4.5 w-4.5" />
+      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-500">
+        <BarChart3 className="h-5 w-5" />
       </span>
       <p className="mt-3 text-[13px] font-semibold text-ink-soft">Nothing to chart yet</p>
       <p className="mt-1 max-w-xs text-xs leading-relaxed text-muted">{message}</p>

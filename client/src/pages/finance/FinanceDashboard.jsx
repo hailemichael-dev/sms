@@ -72,10 +72,10 @@ const CYCLE_STATUSES = [
 ];
 
 const SHORTCUTS = [
-  { to: '/accountant/cycles', label: 'Monthly fee cycles', note: 'Cycles and deadlines', icon: CalendarDays },
-  { to: '/accountant/collections', label: 'Student collections', note: 'Charges, cash and waivers', icon: Receipt },
-  { to: '/accountant/ledger', label: 'Official receipts', note: 'Receipts and reversals', icon: FileCheck },
-  { to: '/accountant/analytics', label: 'Finance analytics', note: 'Charts, reports and exports', icon: BarChart3 },
+  { to: '/accountant/cycles', label: 'Monthly fee cycles', note: 'Cycles and deadlines', icon: CalendarDays, tile: 'bg-[#eaf2ff] text-[#2563eb]' },
+  { to: '/accountant/collections', label: 'Student collections', note: 'Charges, cash and waivers', icon: Receipt, tile: 'bg-[#e7fbf0] text-[#16a35d]' },
+  { to: '/accountant/ledger', label: 'Official receipts', note: 'Receipts and reversals', icon: FileCheck, tile: 'bg-[#fff5e6] text-[#e2830a]' },
+  { to: '/accountant/analytics', label: 'Finance analytics', note: 'Charts, reports and exports', icon: BarChart3, tile: 'bg-[#f2efff] text-[#7c3aed]' },
 ];
 
 const etb = (value, digits = 0) =>
@@ -247,24 +247,28 @@ export default function FinanceDashboard() {
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          icon={Wallet}
           label="Total collected"
           value={`${etbCompact(collected)} ETB`}
           hint={`${percentPaid}% of billed fees settled`}
           tone="emerald"
         />
         <StatCard
+          icon={Receipt}
           label="Outstanding balance"
           value={`${etbCompact(outstanding)} ETB`}
           hint="Unpaid student charges"
           tone="amber"
         />
         <StatCard
+          icon={AlertTriangle}
           label="Overdue charges"
           value={number(overview.overdueCount)}
           hint="Unpaid charges past their due date"
           tone="rose"
         />
         <StatCard
+          icon={Layers}
           label="Total billed"
           value={`${etbCompact(billed)} ETB`}
           hint="Collected plus outstanding"
@@ -278,10 +282,10 @@ export default function FinanceDashboard() {
           <Link
             key={item.to}
             to={item.to}
-            className="focus-ring group flex items-center gap-3 rounded-[16px] border border-line bg-white px-4 py-3.5 transition-colors hover:border-ink/20 hover:bg-paper-2"
+            className="focus-ring group hover-lift flex items-center gap-3 rounded-[18px] glass px-4 py-3.5 transition-colors hover:border-brand-200"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-paper-2 text-ink-soft ring-1 ring-line">
-              <item.icon className="h-4 w-4" />
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${item.tile}`}>
+              <item.icon className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] font-semibold text-ink">{item.label}</span>

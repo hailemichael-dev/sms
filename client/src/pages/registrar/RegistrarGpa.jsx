@@ -647,7 +647,7 @@ export default function RegistrarGpa() {
               }}
               className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition ${
                 gpaSubTab === 'active'
-                  ? 'bg-brand-600 text-white shadow-sm'
+                  ? 'brand-gradient text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -661,7 +661,7 @@ export default function RegistrarGpa() {
               }}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg transition ${
                 gpaSubTab === 'history'
-                  ? 'bg-slate-800 text-white shadow-sm'
+                  ? 'brand-gradient text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -937,7 +937,7 @@ export default function RegistrarGpa() {
               }}
               className={`px-3.5 py-1.5 text-xs font-bold rounded-lg transition ${
                 cgpaSubTab === 'active'
-                  ? 'bg-indigo-600 text-white shadow-sm'
+                  ? 'brand-gradient text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -951,7 +951,7 @@ export default function RegistrarGpa() {
               }}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg transition ${
                 cgpaSubTab === 'history'
-                  ? 'bg-slate-800 text-white shadow-sm'
+                  ? 'brand-gradient text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >

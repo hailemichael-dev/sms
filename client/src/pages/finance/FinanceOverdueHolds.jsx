@@ -308,7 +308,7 @@ export default function FinanceOverdueHolds() {
                   key={p}
                   onClick={() => setPage(p)}
                   className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                    p === page ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+                    p === page ? 'brand-gradient text-white' : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
                   {p}

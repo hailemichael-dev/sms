@@ -32,7 +32,7 @@ export default function Modal({ open, title, subtitle, onClose, children, footer
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`animate-rise relative max-h-[92vh] w-full overflow-y-auto rounded-t-[22px] bg-white p-6 shadow-2xl sm:rounded-[22px] ${SIZES[size] ?? SIZES.md}`}
+        className={`animate-rise relative max-h-[92vh] w-full overflow-y-auto rounded-t-[24px] border border-line bg-white p-6 shadow-[0_40px_90px_-40px_rgba(15,23,42,0.55)] sm:rounded-[24px] ${SIZES[size] ?? SIZES.md}`}
       >
         <header className="flex items-start justify-between gap-4">
           <div>

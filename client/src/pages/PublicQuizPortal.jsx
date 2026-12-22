@@ -784,16 +784,16 @@ export default function PublicQuizPortal() {
   // Device blocking screen (ONLY mobile phones & tablets — NEVER desktop zoom/viewport!)
   if (deviceInfo.checked && !deviceInfo.allowed) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 p-6 text-white">
-        <div className="w-full max-w-md rounded-3xl border border-rose-500/30 bg-slate-900 p-8 text-center shadow-2xl">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400">
+      <div className="flex min-h-screen items-center justify-center bg-paper p-6 text-ink">
+        <div className="glass w-full max-w-md rounded-[26px] border-rose-200 p-8 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             <MonitorX className="h-8 w-8" />
           </div>
           <h1 className="text-xl font-extrabold tracking-tight">EXAMINATION NOT SUPPORTED ON THIS DEVICE</h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-300">
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
             Please use a college desktop computer or laptop to take this examination.
           </p>
-          <p className="mt-4 rounded-xl bg-white/5 px-3 py-2 text-xs text-slate-400">
+          <p className="mt-4 rounded-xl bg-paper-2 px-3 py-2 text-xs text-muted">
             Detected: {deviceInfo.deviceType} ({deviceInfo.reason || 'unsupported mobile device'})
           </p>
         </div>
@@ -803,7 +803,7 @@ export default function PublicQuizPortal() {
 
   if (stage === 'loading' || !deviceInfo.checked) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper">
         <Spinner size="lg" />
         <p className="text-sm text-slate-500">Preparing examination portal…</p>
       </div>
@@ -812,7 +812,7 @@ export default function PublicQuizPortal() {
 
   if (stage === 'unavailable') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+      <div className="flex min-h-screen items-center justify-center bg-paper p-6">
         <div className="max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl">
           <XCircle className="mx-auto h-12 w-12 text-rose-500" />
           <h1 className="mt-4 text-xl font-bold text-slate-900">Examination Unavailable</h1>
@@ -825,22 +825,22 @@ export default function PublicQuizPortal() {
   // MODERN SINGLE-FIELD STUDENT LOGIN (Solid Flat Collegiate Palette — Zero Gradients)
   if (stage === 'login') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f4f6fa] p-6">
-        <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="bg-[#0b1f4b] px-8 py-7 text-white">
+      <div className="flex min-h-screen items-center justify-center bg-paper p-6">
+        <div className="w-full max-w-md overflow-hidden rounded-[26px] glass">
+          <div className="brand-gradient px-8 py-7 text-white">
             <div className="flex items-center gap-3.5">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white p-1">
                 <img src="/icon_logo.png" alt="SMS Portal logo" className="h-full w-full object-contain" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-semibold uppercase tracking-widest text-[#f5b301]">
+                <p className="truncate text-[11px] font-semibold uppercase tracking-widest text-amber-300">
                   {institution.name}
                 </p>
                 <h1 className="truncate text-lg font-bold">{quiz?.title}</h1>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-200">
-              <span className="rounded-md border border-white/20 bg-[#122a63] px-2.5 py-0.5 font-mono font-semibold text-white">{quiz?.courseCode}</span>
+              <span className="rounded-md border border-white/20 bg-white/15 px-2.5 py-0.5 font-mono font-semibold text-white">{quiz?.courseCode}</span>
               <span className="truncate">{quiz?.courseTitle}</span>
             </div>
             {(quiz?.batch || quiz?.category || quiz?.academicYear || quiz?.term) ? (
@@ -909,10 +909,10 @@ export default function PublicQuizPortal() {
   // VERIFIED EXAMINATION BRIEF
   if (stage === 'info') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
-        <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
-          <div className="bg-[#0b1f4b] px-8 py-6 text-white">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#f5b301]">{institution.name}</p>
+      <div className="flex min-h-screen items-center justify-center bg-paper p-6">
+        <div className="w-full max-w-2xl overflow-hidden rounded-[26px] glass">
+          <div className="brand-gradient px-8 py-6 text-white">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-300">{institution.name}</p>
             <h1 className="mt-1 text-2xl font-extrabold">{quiz?.title}</h1>
             <p className="mt-1 text-sm text-slate-300">
               {[
@@ -927,7 +927,7 @@ export default function PublicQuizPortal() {
           </div>
 
           <div className="space-y-6 p-8">
-            <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm sm:grid-cols-2">
+            <div className="grid gap-3 rounded-[18px] border border-line bg-paper-2 p-5 text-sm sm:grid-cols-2">
               <div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Student Name</p><p className="mt-0.5 font-bold text-slate-900">{student?.name}</p></div>
               <div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Student ID</p><p className="mt-0.5 font-mono font-bold text-slate-900">{student?.studentNumber}</p></div>
               <div><p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Instructor</p><p className="mt-0.5 font-semibold text-slate-800">{quiz?.teacherName}</p></div>
@@ -969,16 +969,16 @@ export default function PublicQuizPortal() {
     const passed = Boolean(result?.passed);
     const showScore = result?.showResultsImmediately !== false;
     return (
-      <div className="min-h-screen bg-[#f4f6fa] px-6 py-10">
+      <div className="min-h-screen bg-paper px-6 py-10">
         <div className="mx-auto max-w-3xl space-y-6">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-[26px] glass">
             <div
               className={`px-8 py-12 text-center text-white ${
                 !showScore
-                  ? 'bg-[#0b1f4b]'
+                  ? 'brand-gradient'
                   : passed
-                    ? 'bg-emerald-700'
-                    : 'bg-rose-700'
+                    ? 'bg-gradient-to-br from-emerald-500 to-emerald-600'
+                    : 'bg-gradient-to-br from-rose-500 to-rose-600'
               }`}
             >
               <div className={`mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white/20 ring-4 ring-white/20 ${passed ? 'animate-pop' : 'animate-shake'}`}>
@@ -1072,7 +1072,7 @@ export default function PublicQuizPortal() {
   const timerCritical = remainingSeconds <= 60;
 
   return (
-    <div className="flex min-h-screen select-none flex-col bg-slate-100">
+    <div className="flex min-h-screen select-none flex-col bg-paper">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white px-6 py-3 shadow-xs">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
@@ -1094,7 +1094,7 @@ export default function PublicQuizPortal() {
                 ? 'bg-rose-600 text-white animate-pulse'
                 : timerUrgent
                   ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300'
-                  : 'bg-slate-900 text-white'
+                  : 'brand-gradient text-white'
             }`}
           >
             <Clock className="h-4 w-4" />
@@ -1430,9 +1430,9 @@ export default function PublicQuizPortal() {
       {/* Confirm Submit Modal */}
       {confirmSubmitOpen && !examLocked && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-slate-900">Submit Examination?</h3>
-            <p className="mt-2 text-sm text-slate-600">
+          <div className="glass w-full max-w-md rounded-[26px] p-6 shadow-[0_30px_80px_-40px_rgba(37,99,235,0.45)]">
+            <h3 className="text-lg font-extrabold tracking-tight text-ink">Submit examination?</h3>
+            <p className="mt-2 text-sm text-ink-soft">
               You have answered <strong>{answeredCount}</strong> of <strong>{questions.length}</strong> questions.
             </p>
             {unansweredCount > 0 ? (
@@ -1450,14 +1450,16 @@ export default function PublicQuizPortal() {
 
       {/* Fullscreen Re-entry Prompt (after valid refresh on unlocked attempt) */}
       {needsFsReentry && !examLocked && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/90 p-6 text-white backdrop-blur-md">
-          <div className="w-full max-w-md rounded-3xl border border-indigo-400/30 bg-slate-900 p-8 text-center shadow-2xl">
-            <Maximize2 className="mx-auto mb-4 h-12 w-12 text-indigo-400" />
-            <h2 className="text-xl font-bold">Resume Fullscreen Examination</h2>
-            <p className="mt-2 text-sm text-slate-300">
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/40 p-6 text-ink backdrop-blur-md">
+          <div className="glass w-full max-w-md rounded-[26px] border-brand-100 p-8 text-center shadow-[0_30px_80px_-40px_rgba(37,99,235,0.6)]">
+            <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-[#eaf2ff] text-[#2563eb]">
+              <Maximize2 className="h-6 w-6" />
+            </span>
+            <h2 className="text-xl font-extrabold tracking-tight text-ink">Resume Fullscreen Examination</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
               Your saved answers have been restored. Click below to re-enter fullscreen and continue your examination.
             </p>
-            <p className="mt-3 font-mono text-sm font-bold text-amber-300">
+            <p className="mt-3 inline-flex rounded-full bg-[#fff5e6] px-3 py-1 font-mono text-sm font-bold text-[#c2740a]">
               Time Remaining: {formatDuration(remainingSeconds)}
             </p>
             <Button className="mt-6 h-12 w-full" onClick={() => void handleReenterFullscreen()}>
@@ -1469,39 +1471,39 @@ export default function PublicQuizPortal() {
 
       {/* Persistent Security Lock Overlay */}
       {examLocked && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 p-6 text-white backdrop-blur-lg">
-          <div className="w-full max-w-md rounded-3xl border border-rose-500/40 bg-slate-900 p-8 text-center shadow-2xl">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/20 text-rose-400 ring-1 ring-rose-500/40">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/55 p-6 text-ink backdrop-blur-lg">
+          <div className="glass w-full max-w-md rounded-[26px] border-rose-200 p-8 text-center shadow-[0_30px_80px_-40px_rgba(240,68,56,0.5)]">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600 ring-1 ring-rose-200">
               <ShieldAlert className="h-9 w-9" />
             </div>
-            <h2 className="text-2xl font-black tracking-tight text-white">EXAMINATION LOCKED</h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+            <h2 className="text-2xl font-extrabold tracking-tight text-ink">Examination locked</h2>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
               Your examination has been temporarily locked due to an examination security violation.
             </p>
             {lockReason ? (
-              <p className="mt-2 rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-200 ring-1 ring-rose-500/25">
+              <p className="mt-2 rounded-[14px] bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 ring-1 ring-rose-200">
                 {lockReason}
               </p>
             ) : null}
-            <p className="mt-3 text-xs text-slate-400">
+            <p className="mt-3 text-xs text-muted">
               Please contact your teacher or examination supervisor.
             </p>
 
-            <div className="mt-4 flex items-center justify-between rounded-xl bg-white/5 px-4 py-2.5 text-xs">
-              <span className="flex items-center gap-1.5 text-slate-300">
-                <Wifi className={`h-3.5 w-3.5 ${isOnline ? 'text-emerald-400' : 'text-amber-400'}`} />
+            <div className="mt-4 flex items-center justify-between rounded-[14px] bg-paper-2 px-4 py-2.5 text-xs ring-1 ring-line">
+              <span className="flex items-center gap-1.5 text-ink-soft">
+                <Wifi className={`h-3.5 w-3.5 ${isOnline ? 'text-emerald-500' : 'text-amber-500'}`} />
                 {isOnline ? 'Connected' : 'Offline'}
               </span>
-              <span className="font-mono font-bold text-amber-300">
+              <span className="font-mono font-bold text-[#c2740a]">
                 Timer: {formatDuration(remainingSeconds)}
               </span>
             </div>
 
             <form onSubmit={handleUnlockExam} className="mt-6 space-y-3 text-left">
               {unlockError ? <Alert tone="danger">{unlockError}</Alert> : null}
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-300">
-                <KeyRound className="mr-1 inline h-3.5 w-3.5" />
-                Teacher Unlock Code
+              <label className="block text-xs font-bold text-ink-soft">
+                <KeyRound className="mr-1 inline h-3.5 w-3.5 text-brand-600" />
+                Teacher unlock code
               </label>
               <input
                 type="password"
@@ -1509,7 +1511,7 @@ export default function PublicQuizPortal() {
                 value={unlockSecret}
                 onChange={(e) => setUnlockSecret(e.target.value)}
                 placeholder={quiz?.hasUnlockSecret ? 'Enter teacher unlock code' : 'Click Verify to continue'}
-                className="focus-ring h-12 w-full rounded-xl border border-slate-700 bg-slate-800 px-4 text-center font-mono text-base tracking-widest text-white"
+                className="focus-ring h-12 w-full rounded-[14px] border border-line-strong bg-white px-4 text-center font-mono text-base tracking-widest text-ink focus:border-brand-500"
               />
               <Button type="submit" className="h-12 w-full font-bold tracking-wide" loading={unlocking}>
                 <Lock className="h-4 w-4" /> VERIFY CODE

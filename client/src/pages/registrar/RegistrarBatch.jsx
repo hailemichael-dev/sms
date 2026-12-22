@@ -48,7 +48,7 @@ function Metric({ label, value, hint }) {
   return (
     <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
       <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">{label}</p>
-      <p className="mt-1.5 font-serif text-2xl text-slate-900">{value}</p>
+      <p className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-slate-900">{value}</p>
       {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
     </div>
   );
@@ -124,7 +124,7 @@ export default function RegistrarBatch() {
             <ArrowLeft className="h-3.5 w-3.5" /> Back to batches
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <h1 className="font-serif text-3xl text-slate-900">{batch.code}</h1>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900">{batch.code}</h1>
             <Badge tone={toneForStatus(batch.status)}>{humanStatus(batch.status)}</Badge>
             <Badge tone={batch.category === 'extension' ? 'warning' : 'neutral'}>
               {humanStatus(batch.category || 'regular')} Stream

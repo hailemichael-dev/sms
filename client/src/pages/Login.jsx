@@ -240,7 +240,7 @@ export default function Login() {
       aria-labelledby="device-limit-title"
     >
       <div className="w-full max-w-md rounded-[20px] border border-line bg-white p-8 text-center shadow-2xl">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#f3d6cc] bg-[#fbece7] text-coral">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#ffd3d6] bg-[#fff2f2] text-coral">
           <MonitorX className="h-7 w-7" />
         </div>
         <h2 id="device-limit-title" className="font-display mt-5 text-2xl font-semibold tracking-tight text-ink">
@@ -250,7 +250,7 @@ export default function Login() {
           This account is already signed in on the maximum of{' '}
           <strong className="text-ink">{deviceLimitInfo.limit} active devices</strong>.
         </p>
-        <div className="mt-5 flex items-start gap-2.5 rounded-[12px] border border-[#f1e3bc] bg-[#fbf3df] p-4 text-left text-xs leading-relaxed text-[#7a5800]">
+        <div className="mt-5 flex items-start gap-2.5 rounded-[14px] border border-[#ffe2b8] bg-[#fff7ea] p-4 text-left text-xs leading-relaxed text-[#8a4b06]">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />
           <span>
             Existing logged-in devices remain active and protected. Please sign out from one of your other devices, or wait until an inactive device signs out automatically after {deviceLimitInfo.idleTimeoutHours} hours of inactivity.

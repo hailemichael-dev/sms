@@ -97,7 +97,7 @@ export default function RegistrarProgram() {
           type="button"
           onClick={() => setActiveTab('teachers')}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-            activeTab === 'teachers' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            activeTab === 'teachers' ? 'brand-gradient text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
           <Users className="h-4 w-4" /> Teachers ({existingAssignments.length})
@@ -106,7 +106,7 @@ export default function RegistrarProgram() {
           type="button"
           onClick={() => setActiveTab('courses')}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-            activeTab === 'courses' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            activeTab === 'courses' ? 'brand-gradient text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
           <BookOpen className="h-4 w-4" /> Courses ({courses.length})
@@ -115,7 +115,7 @@ export default function RegistrarProgram() {
           type="button"
           onClick={() => setActiveTab('batches')}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-            activeTab === 'batches' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            activeTab === 'batches' ? 'brand-gradient text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
           <GraduationCap className="h-4 w-4" /> Batches ({batches.length})
@@ -124,7 +124,7 @@ export default function RegistrarProgram() {
           type="button"
           onClick={() => setActiveTab('plans')}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-            activeTab === 'plans' ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            activeTab === 'plans' ? 'brand-gradient text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
           <Layers className="h-4 w-4" /> Curriculum Plans ({plans.length})

@@ -43,18 +43,19 @@ import { useNow } from '../lib/useNow';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import Card, { CardBody, CardHeader } from '../components/ui/Card';
 import Button from '../components/ui/Button';
+import PageHeader from '../components/ui/PageHeader';
 import ExportMenu from '../components/ui/ExportMenu';
 import LiveStamp from '../components/ui/LiveStamp';
 import { SkeletonChart, SkeletonRows, SkeletonStats } from '../components/ui/Skeleton';
 import { ErrorState } from '../components/ui/StatePanel';
 
 const COLORS = {
-  indigo: '#4f46e5',
+  indigo: '#2563eb',
   violet: '#8b5cf6',
   sky: '#0ea5e9',
   cyan: '#06b6d4',
-  teal: '#2dd4bf',
-  saffron: '#f4c95d',
+  teal: '#14b8a6',
+  saffron: '#f59e0b',
   emerald: '#10b981',
   amber: '#f59e0b',
   rose: '#f43f5e',
@@ -169,18 +170,18 @@ function HealthGauge({ rate, animate }) {
           <RadialBar
             dataKey="value"
             cornerRadius={20}
-            background={{ fill: 'rgba(255,255,255,.08)' }}
-            fill={COLORS.saffron}
+            background={{ fill: '#e6eefc' }}
+            fill={COLORS.indigo}
             isAnimationActive={animate}
             animationDuration={1100}
           />
         </RadialBarChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-1">
-        <span className="text-4xl font-black tabular-nums tracking-[-0.06em] text-white">
+        <span className="text-4xl font-black tabular-nums tracking-[-0.06em] text-ink">
           {rate === null || rate === undefined ? '—' : `${rate}%`}
         </span>
-        <span className="mt-1 text-[10px] font-semibold text-slate-400">sign-in success</span>
+        <span className="mt-1 text-[10px] font-semibold text-muted">sign-in success</span>
       </div>
     </div>
   );
@@ -219,12 +220,12 @@ function PulseLine({ daily = [], animate = true }) {
           <defs>
             <linearGradient id="pulse-line" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor={COLORS.teal} />
-              <stop offset="58%" stopColor="#a7f3d0" />
-              <stop offset="100%" stopColor={COLORS.saffron} />
+              <stop offset="58%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor={COLORS.violet} />
             </linearGradient>
             <linearGradient id="pulse-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={COLORS.teal} stopOpacity="0.2" />
-              <stop offset="100%" stopColor={COLORS.teal} stopOpacity="0" />
+              <stop offset="0%" stopColor={COLORS.indigo} stopOpacity="0.16" />
+              <stop offset="100%" stopColor={COLORS.indigo} stopOpacity="0" />
             </linearGradient>
           </defs>
           <path d={area} fill="url(#pulse-area)" />
@@ -475,95 +476,112 @@ export default function AdminAnalytics() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Analytics</h1>
-            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700 ring-1 ring-brand-100">
-              Live
-            </span>
-          </div>
-          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
-            How the college is moving, {firstName}: people, sessions, security and the reach of every announcement.
-          </p>
-        </div>
+      <PageHeader
+        eyebrow="Administration"
+        title="System analytics"
+        subtitle={`How the college is moving, ${firstName}: people, sessions, security and the reach of every announcement.`}
+        icon={BarChart3}
+        actions={
+          <>
+            <LiveStamp updatedAt={overview.dataUpdatedAt} />
+            <RangePicker days={days} onChange={setDays} />
+            <Button variant="secondary" onClick={refresh} disabled={overview.isFetching}>
+              <RefreshCw className={`h-4 w-4 ${overview.isFetching ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+            <ExportMenu
+              basePath="/admin/exports/analytics"
+              params={{ days }}
+              filenamePrefix="system-analytics"
+              label="Export"
+            />
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <LiveStamp updatedAt={overview.dataUpdatedAt} />
-          <RangePicker days={days} onChange={setDays} />
-          <Button variant="secondary" onClick={refresh} disabled={overview.isFetching}>
-            <RefreshCw className={`h-4 w-4 ${overview.isFetching ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          <ExportMenu
-            basePath="/admin/exports/analytics"
-            params={{ days }}
-            filenamePrefix="system-analytics"
-            label="Export"
-          />
-        </div>
-      </header>
+      <section className="animate-rise glass relative overflow-hidden rounded-[24px]">
+        <svg
+          className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 opacity-70"
+          viewBox="0 0 288 288"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="188" cy="108" r="150" fill="#dbeafe" opacity="0.55" />
+          <circle cx="96" cy="236" r="96" fill="#ede9fe" opacity="0.5" />
+        </svg>
+        <svg
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full"
+          viewBox="0 0 1200 100"
+          preserveAspectRatio="none"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M0 72 C 180 72 220 26 380 26 C 540 26 580 68 760 68 C 920 68 1000 22 1200 34 L1200 100 L0 100 Z" fill="#bfdbfe" opacity="0.3" />
+          <path d="M0 88 C 200 88 260 54 440 54 C 620 54 700 88 880 88 C 1020 88 1100 66 1200 62 L1200 100 L0 100 Z" fill="#c4b5fd" opacity="0.24" />
+        </svg>
 
-      <section className="animate-rise relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1f4b] text-white shadow-sm">
-
-        <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.35fr_.65fr] lg:p-10">
+        <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.35fr_.65fr] lg:p-9">
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[11px] font-semibold text-teal-200">
-              <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-teal-300" />
+            <p className="flex items-center gap-2 text-[11px] font-semibold text-brand-600">
+              <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-brand-500" />
               Live view for the last {days} days
             </p>
-            <h2 className="mt-4 max-w-2xl text-3xl font-black leading-[1.02] tracking-[-0.045em] text-balance sm:text-[2.6rem]">
+            <h2 className="mt-3 max-w-2xl text-3xl font-extrabold leading-[1.05] tracking-[-0.04em] text-ink text-balance sm:text-[2.5rem]">
               A working college
-              <span className="block font-light text-slate-400">leaves a pattern.</span>
+              <span className="block text-brand-gradient">leaves a pattern.</span>
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-slate-400">
+            <p className="mt-4 max-w-xl text-sm leading-6 text-ink-soft">
               Every sign-in, session, refusal and announcement leaves a mark. These charts read the whole picture, not
               four separate counters.
             </p>
 
-            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-4">
+            <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                { icon: Users, label: 'People', value: number(staff.total), hint: `${number(staff.new)} joined this window` },
-                { icon: Radio, label: 'Online now', value: number(sessions.online), hint: `${number(sessions.signedIn)} people signed in` },
-                { icon: Activity, label: 'Actions logged', value: number(activity.total), hint: `${number(activity.failed)} failed` },
-                { icon: Sparkles, label: 'Verified', value: percent(staff.total ? (staff.verified / staff.total) * 100 : 0), hint: `${number(staff.locked)} locked out` },
+                { icon: Users, label: 'People', value: number(staff.total), hint: `${number(staff.new)} joined this window`, tile: 'bg-[#eaf2ff] text-[#2563eb]' },
+                { icon: Radio, label: 'Online now', value: number(sessions.online), hint: `${number(sessions.signedIn)} people signed in`, tile: 'bg-[#e7fbf0] text-[#16a35d]' },
+                { icon: Activity, label: 'Actions logged', value: number(activity.total), hint: `${number(activity.failed)} failed`, tile: 'bg-[#f2efff] text-[#7c3aed]' },
+                { icon: Sparkles, label: 'Verified', value: percent(staff.total ? (staff.verified / staff.total) * 100 : 0), hint: `${number(staff.locked)} locked out`, tile: 'bg-[#fff5e6] text-[#e2830a]' },
               ].map((metric) => (
-                <div key={metric.label} className="border-l border-white/10 pl-3.5">
-                  <metric.icon className="h-4 w-4 text-teal-300" />
-                  <p className="mt-2 text-2xl font-black tabular-nums tracking-[-0.04em] text-white">{metric.value}</p>
-                  <p className="mt-1 text-[11px] font-semibold text-slate-300">{metric.label}</p>
-                  <p className="mt-0.5 text-[10px] leading-4 text-slate-500">{metric.hint}</p>
+                <div key={metric.label} className="rounded-[16px] border border-white/90 bg-white/85 p-3.5 shadow-[0_12px_28px_-24px_rgba(37,99,235,0.5)] backdrop-blur-sm">
+                  <span className={`flex h-9 w-9 items-center justify-center rounded-full ${metric.tile}`}>
+                    <metric.icon className="h-4 w-4" />
+                  </span>
+                  <p className="tabular mt-2.5 text-2xl font-extrabold tracking-[-0.04em] text-ink">{metric.value}</p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-ink-soft">{metric.label}</p>
+                  <p className="mt-0.5 text-[10px] leading-4 text-muted">{metric.hint}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="rounded-[1.6rem] border border-white/10 bg-white/[0.055] p-4 backdrop-blur-sm">
+          <div className="rounded-[20px] border border-white/90 bg-white/85 p-4 shadow-[0_16px_36px_-28px_rgba(37,99,235,0.55)] backdrop-blur-sm">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold text-white">Sign-in health</p>
-                <p className="mt-0.5 text-[10px] text-slate-400">{number(attempts)} attempts in {days} days</p>
+                <p className="text-xs font-bold text-ink">Sign-in health</p>
+                <p className="mt-0.5 text-[10px] text-muted">{number(attempts)} attempts in {days} days</p>
               </div>
-              <Gauge className="h-4 w-4 text-amber-300" />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fff5e6] text-[#e2830a]">
+                <Gauge className="h-4 w-4" />
+              </span>
             </div>
             <HealthGauge rate={rate} animate={!reduceMotion} />
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl border border-white/[0.07] bg-black/15 px-3 py-2">
-                <p className="text-[10px] text-slate-400">Succeeded</p>
-                <p className="mt-0.5 text-sm font-bold tabular-nums text-teal-200">{number(signins.success)}</p>
+              <div className="rounded-[12px] border border-[#c3f1d8] bg-[#ecfdf3] px-3 py-2">
+                <p className="text-[10px] font-medium text-ink-soft">Succeeded</p>
+                <p className="tabular mt-0.5 text-sm font-bold text-[#12824c]">{number(signins.success)}</p>
               </div>
-              <div className="rounded-xl border border-white/[0.07] bg-black/15 px-3 py-2">
-                <p className="text-[10px] text-slate-400">Refused</p>
-                <p className="mt-0.5 text-sm font-bold tabular-nums text-rose-200">{number(signins.failed)}</p>
+              <div className="rounded-[12px] border border-[#ffd3d6] bg-[#fff2f2] px-3 py-2">
+                <p className="text-[10px] font-medium text-ink-soft">Refused</p>
+                <p className="tabular mt-0.5 text-sm font-bold text-[#d92d38]">{number(signins.failed)}</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="relative border-t border-white/[0.07] px-6 py-4 sm:px-8 lg:px-10">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
-            <span className="flex items-center gap-1.5 text-slate-400">
-              <Activity className="h-3 w-3 text-teal-300" />
+        <div className="relative border-t border-line/80 bg-white/55 px-6 py-4 backdrop-blur-sm sm:px-8 lg:px-9">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted">
+            <span className="flex items-center gap-1.5 font-medium text-ink-soft">
+              <Activity className="h-3 w-3 text-teal-600" />
               Campus pulse, recorded actions
             </span>
             <span className="flex items-center gap-1.5">
@@ -574,7 +592,7 @@ export default function AdminAnalytics() {
           <div className="mt-1">
             <PulseLine daily={daily} animate={!reduceMotion} />
           </div>
-          <p className="mt-1 text-[10px] text-slate-500">Updates every 30 seconds. The export follows the same window.</p>
+          <p className="mt-1 text-[10px] text-muted">Updates every 30 seconds. The export follows the same window.</p>
         </div>
       </section>
 
@@ -611,17 +629,17 @@ export default function AdminAnalytics() {
                           <stop offset="100%" stopColor="#818cf8" />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 6" vertical={false} stroke="#e2e8f0" />
+                      <CartesianGrid strokeDasharray="3 6" vertical={false} stroke="#e6ecf8" />
                       <XAxis
                         dataKey="date"
                         tickFormatter={formatEthiopianShort}
-                        tick={{ fill: '#94a3b8', fontSize: 10 }}
+                        tick={{ fill: '#7c8aa5', fontSize: 10 }}
                         axisLine={false}
                         tickLine={false}
                         interval="preserveStartEnd"
                       />
                       <YAxis
-                        tick={{ fill: '#94a3b8', fontSize: 10 }}
+                        tick={{ fill: '#7c8aa5', fontSize: 10 }}
                         axisLine={false}
                         tickLine={false}
                         allowDecimals={false}
@@ -781,7 +799,7 @@ export default function AdminAnalytics() {
             </Card>
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1.45fr_.55fr]">
+          <div className="grid items-start gap-6 xl:grid-cols-[1.45fr_.55fr]">
             <Card>
               <CardHeader
                 title="The activity field"

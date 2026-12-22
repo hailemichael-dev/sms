@@ -68,7 +68,7 @@ export default function ApplicationTrackingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6">
+    <div className="min-h-screen bg-paper py-12 px-4 sm:px-6">
       <div className="mx-auto max-w-2xl">
         {/* Header */}
         <div className="text-center mb-8">
@@ -131,10 +131,10 @@ export default function ApplicationTrackingPage() {
             <div
               className={`p-6 text-white ${
                 result.status === 'APPROVED'
-                  ? 'bg-emerald-700'
+                  ? 'bg-gradient-to-br from-emerald-500 to-emerald-600'
                   : result.status === 'REJECTED'
-                    ? 'bg-rose-700'
-                    : 'bg-[#0b1f4b]'
+                    ? 'bg-gradient-to-br from-rose-500 to-rose-600'
+                    : 'brand-gradient'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

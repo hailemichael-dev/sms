@@ -970,7 +970,7 @@ export default function RegistrarIdCards() {
               onClick={() => setSlugSubTab('students')}
               className={`px-4 py-2 text-xs font-bold rounded-xl transition ${
                 slugSubTab === 'students'
-                  ? 'bg-brand-600 text-white shadow-sm'
+                  ? 'brand-gradient text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -981,7 +981,7 @@ export default function RegistrarIdCards() {
               onClick={() => setSlugSubTab('history')}
               className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl transition ${
                 slugSubTab === 'history'
-                  ? 'bg-slate-800 text-white shadow-sm'
+                  ? 'brand-gradient text-white shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >

@@ -1,23 +1,26 @@
+import { TONES, toneFor } from '../../lib/tones';
+
 export default function Card({ children, className = '', ...rest }) {
   return (
-    <section className={`glass rounded-[20px] ${className}`} {...rest}>
+    <section className={`glass rounded-[22px] ${className}`} {...rest}>
       {children}
     </section>
   );
 }
 
-export function CardHeader({ title, subtitle, icon: Icon, action, kicker }) {
+export function CardHeader({ title, subtitle, icon: Icon, action, kicker, tone }) {
+  const t = TONES[tone ?? toneFor(title)] ?? TONES.brand;
   return (
     <header className="flex items-start justify-between gap-4 border-b border-line/80 px-5 py-4 sm:px-6">
       <div className="flex min-w-0 items-start gap-3">
         {Icon ? (
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-paper-2 text-ink-soft ring-1 ring-line">
-            <Icon className="h-4 w-4" />
+          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${t.tile}`}>
+            <Icon className="h-[18px] w-[18px]" />
           </span>
         ) : null}
         <div className="min-w-0">
           {kicker ? <p className="mb-0.5 text-[11px] font-semibold text-muted">{kicker}</p> : null}
-          <h2 className="flex items-center gap-2 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink">
+          <h2 className="flex items-center gap-2 text-[15.5px] font-bold leading-snug tracking-[-0.015em] text-ink">
             {!Icon ? <span className="tassel-tick" aria-hidden="true" /> : null}
             <span className="truncate">{title}</span>
           </h2>

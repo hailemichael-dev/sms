@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '../../store/auth';
 import { useUnread } from '../../lib/notifications';
 import { personalItems } from '../../lib/menu';
+import { NAV_HUES } from '../../lib/tones';
 import { RoleBadge } from '../ui/Badge';
 
 const initials = (value) =>
@@ -46,7 +47,7 @@ export default function ProfileMenu() {
         title="Your menu"
         className="focus-ring flex items-center rounded-full p-0.5 transition-colors hover:bg-paper"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+        <span className="brand-gradient flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold text-white shadow-[0_8px_18px_-10px_rgba(37,99,235,0.9)]">
           {initials(label)}
         </span>
       </button>
@@ -59,8 +60,8 @@ export default function ProfileMenu() {
             onClick={() => setOpen(false)}
             className="fixed inset-0 z-40 cursor-default"
           />
-          <div className="animate-rise absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-[18px] border border-line bg-white p-2 shadow-2xl">
-            <div className="px-3 py-2.5">
+          <div className="animate-rise absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-[20px] border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(15,23,42,0.45)]">
+            <div className="rounded-[14px] bg-brand-50/60 px-3 py-2.5">
               <p className="flex items-center gap-2">
                 <span className="truncate text-sm font-semibold text-ink">{user?.name || user?.email}</span>
                 <RoleBadge role={user?.role} />
@@ -70,14 +71,14 @@ export default function ProfileMenu() {
 
             <div className="my-1 h-px bg-line" />
 
-            {personalItems(user?.role).map((item) => (
+            {personalItems(user?.role).map((item, index) => (
               <Link
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className="focus-ring flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-paper hover:text-ink"
+                className="focus-ring flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-brand-50 hover:text-ink"
               >
-                <item.icon className="h-4 w-4" />
+                <item.icon className="h-4 w-4" style={{ color: NAV_HUES[index % NAV_HUES.length] }} />
                 {item.label}
                 {item.to.endsWith('/notifications') && count ? (
                   <span className="tabular ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1.5 font-mono text-[10px] font-semibold leading-none text-white">
@@ -92,7 +93,7 @@ export default function ProfileMenu() {
             <button
               type="button"
               onClick={signOut}
-              className="focus-ring flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-medium text-coral transition-colors hover:bg-[#fbeee9]"
+              className="focus-ring flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-medium text-coral transition-colors hover:bg-[#fff2f2]"
             >
               <LogOut className="h-4 w-4" />
               Sign out

@@ -2,52 +2,53 @@
 **Project ID:** sms-portal-web
 
 ## 1. Direction
-**A well-kept registrar's office at morning.** Ink on cream paper, library shelves, brass fittings, and the cobalt-and-gold school emblem. The portal should feel exact, scholarly, and quietly warm — a place where records are kept carefully and numbers can be trusted.
+**A bright, colourful modern SaaS dashboard.** A cool lavender-blue canvas, crisp white rounded cards with soft blue shadows, a vivid blue gradient for primary actions and active navigation, multicolour line icons in pastel circular tiles, pastel wave flourishes and multicolour charts. The portal should feel optimistic, clear and energetic — a workspace staff are glad to open every morning.
 
 - **Product:** School management portal for Ethiopian college staff — admissions, registrar records, teaching, assessments and finance.
 - **Roles in the app:** Administrator, Registrar, Teacher, Accountant. There is no student dashboard role; students use the public portals (registration, monthly payment, assessment and quiz).
-- **Moments:** The sign-in 3D student scene, and the role dashboards as editorial data pages led by charts.
-- **Signature:** A small gold "tassel tick" (`3px × 14px`, `#E3A008`) before section labels, echoing the graduation cap.
+- **Moments:** The sign-in 3D student scene, and the role dashboards as bright data pages led by colourful charts.
+- **Signature:** A small orange gradient "tassel tick" (`4px × 14px`, `#fbb43d → #f97316`) before section labels, the blue gradient active navigation pill, and pastel SVG waves tucked into cards and the sidebar footer.
 
 ## 2. Color Palette & Roles
-- **Warm paper canvas `#F4F1EA`:** Flat page background behind every workspace; the login sits on a slightly deeper `#EBE6DB` backdrop so the white card reads clearly.
-- **Surface white `#FFFFFF`:** Cards, forms, sidebar and modals.
-- **Recessed paper `#FAF8F3`:** Secondary wells, table headers, inactive tabs, empty-state fills.
-- **Hairline `#E6E1D6` / strong hairline `#D6D0C2`:** One-pixel structural borders. Inputs and secondary buttons use the strong hairline.
-- **Ink `#1A1C21`:** Headlines, primary copy and large figures.
-- **Ink soft `#4C5059`:** Body copy, labels and secondary text.
-- **Muted `#7C7F87`:** Hints, captions, axis ticks and metadata.
-- **Cobalt `#1B49C8`** (pressed `#163CA6`): The single accent — primary buttons, active navigation, focus rings, lead chart series and links. Derived from the graduation cap in `icon_logo.png`.
-- **Gold `#D99A00`** (deep `#C98A00`): Restrained secondary highlight — the tassel tick, comparison lines, pending states and one chart highlight. Never a background wash.
-- **Data colours:** Teal `#0E7C72` (positive / completed), Coral `#C8553D` (overdue / failed / destructive), Plum `#6B4EA8` (waived / category), stone `#C9C2B4` (neutral remainder). Cobalt leads; everything else is a quieter supporting hue.
-- **Tints:** Status pills use low-chroma tinted surfaces with matching hairline rings — never saturated fills.
+- **Canvas `#F3F6FD` (`paper`):** Cool lavender-blue page background with soft radial glows (blue top-right, violet bottom-left, warm peach bottom-centre). Secondary wells use `#F8FAFF` (`paper-2`).
+- **Surface white `#FFFFFF`:** Cards, sidebar, modals and form panels. `glass-header` is a translucent white top bar (`rgba(255,255,255,0.88)` + blur).
+- **Hairline `#E6ECF8` (`line`) / strong `#D5DEF0` (`line-strong`):** One-pixel structural borders.
+- **Ink `#0F172A`:** Headlines, primary copy and large figures.
+- **Ink soft `#475569`:** Body copy, labels and secondary text.
+- **Muted `#7C8AA5`:** Hints, captions, axis ticks and metadata.
+- **Brand blue ramp (`brand-50 … brand-900`):** `#EEF4FF`, `#DBE7FF`, `#BDD3FF`, `#93B4FF`, `#6090FF`, **`#3B76FF` (500)**, **`#2563EB` (600)**, `#1D4ED8` (700), `#1E40AF`, `#1E3A8A`. The signature gradient (`brand-gradient`) is `135deg, #3b82f6 → #2563eb 55% → #1d4ed8`; gradient headline accent (`text-brand-gradient`) is `92deg, #2f7bff → #5b5bf6`.
+- **Accents:** Emerald `#16A35D` (positive), amber `#F59E0B` (pending / warning), coral `#F04438` (danger / overdue), violet `#8B5CF6` (waived / category), sky `#0EA5E9`, cyan `#06B6D4`, pink `#EC4899`, orange `#F97316`, indigo `#6366F1`, teal `#14B8A6`.
+- **Tone system (`client/src/lib/tones.js`):** Eight named tones — `brand`, `green`, `violet`, `amber`, `sky`, `rose`, `teal`, `slate` — each with a pastel icon `tile`, `soft` surface, `dot`, solid `hex` and two `wave` colours. `toneFor(seed)` hashes a label to a cycling tone, `TONE_ALIAS` maps legacy names (`indigo → brand`, `emerald → green`), and `NAV_HUES` supplies the per-row sidebar icon colours.
+- **Legacy palette remap:** `client/src/index.css` remaps the Tailwind `slate / gray / zinc / indigo / blue / sky / cyan / emerald / green / teal / amber / yellow / orange / rose / red / violet / purple / fuchsia / pink` scales onto this vivid system, so older screens recolour consistently without per-class rewrites.
+- **Tints:** Status pills use low-chroma tinted surfaces with matching rings (`#e7fbf0 / #12824c`, `#fff5e6 / #b45f08`, `#fff0f1 / #d92d38`, `#f3efff / #6d28d9`, `#e9f7ff / #0369a1`), never saturated fills for status.
 
 ## 3. Typography
-- **UI — Manrope (400–700, via Google Fonts):** Body copy, labels, buttons, tables, chart ticks.
-- **Display — Fraunces (500–600):** Page titles and the login headline only. Optical sizing on; sentence case, tight tracking (`-0.02em`).
-- **Figures & IDs — JetBrains Mono (400–600):** Tabular figures, IDs, percentages and axis values in charts.
-- **Rules:** Sentence case everywhere — no uppercase tracked micro-labels. Figures use `font-variant-numeric: tabular-nums` (`tabular` class). Page titles `28px → 34px`; card titles `15px` semibold; body `13.5px`; metadata `11–12px`.
+- **UI & Display — Plus Jakarta Sans (400–800, via Google Fonts):** Everything from body copy to page titles; headings are extra-bold with tight tracking (`-0.03em`). Sentence case, with the final word of page titles rendered in the blue-violet gradient.
+- **Figures, IDs & codes — JetBrains Mono (400–600):** Tabular figures, IDs, percentages, receipt numbers and chart axis values.
+- **Rules:** Sentence case everywhere — no uppercase tracked micro-labels. Figures use `font-variant-numeric: tabular-nums` (`tabular` class). Page titles `29px → 36px`; card titles `15px` bold; body `13.5px`; metadata `11–12px`.
 
 ## 4. Components
-- **Cards:** White surface, `1px` hairline, `20px` radius, a quiet shadow (`0 1px 2px rgba(26,28,33,0.03), 0 10px 28px -24px rgba(26,28,33,0.22)`). `CardHeader` carries an optional 32px icon tile, title, subtitle and a right-aligned action. No hover lift.
-- **Buttons:** `10–12px` radius, semibold. Primary = solid cobalt with white text; secondary/outline = white with strong hairline; ghost = ink-soft text on hover tint; danger = flat coral. Heights `36 / 44 / 48px`.
-- **Inputs:** `48px` height, `12px` radius, white fill, strong hairline border, cobalt focus border and 2px cobalt focus ring. Password visibility toggle on the right; status icons in teal/coral.
-- **Stat cards:** A muted label, a large tabular figure, and one contextual line marked with a small semantic dot. Icons are quiet (`muted`), 16px, stroke 1.5.
-- **Badges:** Pill, `11px` semibold, tinted surface + hairline ring (neutral, brand, success, warning, danger).
-- **Charts:** All live in `client/src/components/charts/` and share one palette, one tooltip style, `ChartEmpty` / `ChartSkeleton` states and `Legend` / `LegendRows` helpers.
-  - Recharts: composed bars + line, grouped bars, stacked bars, radar.
-  - Custom SVG: donut, 270° radial gauge, stacked share bar, horizontal bars, bullet bars, radial mini-arc rows, stage bars, semi-circular fan, bubble/scatter, treemap, two-ring sunburst and calendar heatmap.
-  - Lead series in cobalt; comparison series in gold, teal or stone. Thin grid lines, no chart junk, sentence-case labels.
-- **Motion:** One short rise on page enter, chart draw-in on mount, quiet hover states. Nothing loops or pulses except the loading skeleton. All animation is disabled under `prefers-reduced-motion`, including the 3D scene.
+- **Cards (`glass`):** White surface, `1px` `line` border, `22px` radius, soft blue shadow (`0 1px 2px rgba(15,23,42,0.03), 0 18px 40px -26px rgba(37,99,235,0.38)`). `CardHeader` carries a `36px` circular tinted icon tile (auto-toned by title when no tone is given), title, subtitle and a right-aligned action. `StatCard` adds a coloured left accent bar, a bold figure, a dotted hint and a pastel two-layer SVG wave in the lower-right corner.
+- **Page headers (`PageHeader`):** Orange tassel tick + eyebrow, a `48px` rounded-square tinted icon tile, two-tone title (last word in `text-brand-gradient`), subtitle and right-aligned actions. `TeacherPageHeader` and `RegistrarPageHeader` delegate to it.
+- **Buttons:** Rounded (`10–14px`). Primary = `brand-gradient` with white text and a blue glow shadow; secondary/outline = white with hairline; ghost = ink-soft text on tinted hover; danger = flat coral. Heights `36 / 44 / 48px`.
+- **Inputs:** `48px` height, rounded, white fill, hairline border, blue focus border and 2px blue focus ring. Password visibility toggle on the right; status icons in green/coral.
+- **Badges:** Pill, `11px` semibold, tinted surface + hairline ring. `RoleBadge` maps Admin → brand, Registrar → success, Teacher → violet, Accountant → warning.
+- **Navigation rows:** Every sidebar icon carries its own colour (`NAV_HUES`); the active item is a white-on-`brand-gradient` pill with a blue glow shadow, others are ink-soft on soft blue hover. Collapsed mode keeps the coloured icons and a compact avatar/sign-out rail.
+- **Charts (`client/src/components/charts/`):** One palette (`palette.js`), one tooltip style, `ChartEmpty` / `ChartSkeleton` states and `Legend` / `LegendRows` helpers. `ChartCard` wraps charts in the same white card with a circular tinted icon tile.
+  - **Series order (`SERIES`):** cobalt `#2563EB`, cyan `#06B6D4`, teal `#10B981`, plum `#8B5CF6`, gold `#F59E0B`, coral `#F43F5E`, pink `#EC4899`, indigo `#6366F1`.
+  - Recharts: composed bars + line, grouped bars, stacked bars, radar. Custom SVG: donut, 270° radial gauge, stacked share bar, horizontal bars, bullet bars, radial mini-arc rows, stage bars, semi-circular fan, bubble/scatter, treemap, two-ring sunburst and calendar heatmap. Grid lines are faint (`#EEF2FB`), axes muted, sentence-case labels.
+- **Motion:** One short rise on page enter, chart draw-in on mount, quiet hover lift/brightness states. Nothing loops or pulses except the loading skeleton. All animation is disabled under `prefers-reduced-motion`, including the 3D scene.
 
 ## 5. Layout & Signature Screens
-- **Login / auth split (`AuthLayout`):** On desktop, a large white rounded card (`26px`) sits on the `#EBE6DB` backdrop with a soft neutral gradient inside the left showcase panel. The left panel holds the brand row, a React Three Fiber scene of a student in a cobalt gown and graduation cap with a gold tassel (books, pencil, ring and floating primitives; pointer parallax; static under reduced motion), and the editorial caption. The right column holds the form in a `400px` measure with privacy/terms links. On mobile the showcase stacks above the form.
-- **Workspace shell:** Fixed white sidebar (`256px`, collapsible to `80px`) with hairline border; sticky top bar; content on warm paper canvas up to `1440px` wide with a `Breadcrumbs` row. Navigation active state is solid cobalt; all other items are ink-soft on paper hover.
+- **Login / auth split (`AuthLayout`):** On desktop, a large white rounded card (`26px`) sits on the lavender canvas. The left showcase panel is a soft blue-lavender gradient with pastel blobs, SVG waves and the brand row, holding a React Three Fiber scene of a student in a cobalt gown and graduation cap with a gold tassel (books, pencil, ring and floating primitives; pointer parallax; static under reduced motion), the two-tone headline and four colour-dotted role chips. The right column holds the form in a `400px` measure with privacy/terms links. On mobile the showcase stacks above the form. Forgot-password, verify-email and reset flows share the same layout and gradient primary buttons.
+- **Workspace shell (`AppShell`):** Fixed white sidebar (`256px`, collapsible to `80px`) with hairline border, brand row, coloured nav rows, and a pastel-wave footer holding a white user card (avatar, name, email, role badge) and a gradient Sign out button. Sticky translucent `glass-header` top bar with Back, global search (`Ctrl K`), Jump-to, notification bell and avatar menu. Content sits on the lavender canvas up to `1440px` with breadcrumbs.
 - **Dashboard grids:** `12`-column grids with `20px` gutters; hero chart spans 8 columns beside a 4-column summary chart; supporting charts in 4/4/4 or 5/4/3 splits. Every role dashboard carries at least seven chart cards, all derived from live endpoint fields.
   - **Admin:** daily activity combo (bars + average line), staff-by-role donut, account status bar, activity-by-area bars, session presence gauge, device fan, activity heatmap, recent activity list.
   - **Teacher:** class enrollment/assessment combo, assessment-status donut, class-size treemap, enrollment-vs-assessments bubble chart, submission gauge, per-class assessment pipeline (stacked bars), recent attendance mini-arcs, recent sheet status fan.
   - **Registrar:** department performance combo, grade-band sunburst, programme treemap, level bars, qualification donut, offering velocity grouped bars, records-coverage radar (derived ratios only), assessment component mini-arcs, graduation pipeline.
   - **Finance:** 13-month collection combo (bars + cumulative line), collection-rate gauge, charge-status donut, programme settlement arcs, payment-method fan, department bullet bars, largest outstanding balances bars, cycle-status share bar.
+- **Analytics pages:** Admin analytics (white hero card with two-tone headline, sign-in health gauge, pastel stat tiles, rhythm chart, staff donut, activity field heatmap, signals list), Registrar analytics (filter bar, stat row, grade distribution chart beside a blue gradient leading-students card, department/programme/batch ledgers, term bars) and Finance analytics (KPI row, range switcher, ten chart cards with PNG export) all follow the same white-card-on-lavender language.
+- **Public portals & quiz pages:** Registration portal, monthly payment portal + receipt, application tracking, public assessment desk, public quiz portal, public verification and maintenance share the lavender canvas, gradient headers/buttons, white glass cards and pastel icon tiles. Assessment and quiz pages keep their device/exam-lock states, but overlays and security modals are light glass panels with tinted icon tiles rather than dark screens.
 - **Spacing:** 4px grid (`gap-4`/`gap-5` between cards, `20–24px` card padding). Aligned columns; no centered text blocks in dashboards.
 - **Data honesty:** No invented metrics, splits or benchmark scores. If an endpoint does not provide a figure, the card shows a graceful empty state.
 - **Responsive discipline:** Charts and grids collapse cleanly to one or two columns; tables scroll inside cards; examination screens remain locked to desktop/laptop classification.

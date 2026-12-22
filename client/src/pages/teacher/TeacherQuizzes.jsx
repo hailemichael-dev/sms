@@ -299,7 +299,7 @@ export default function TeacherQuizzes() {
                     <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
                       <Link
                         to={`/teacher/quizzes/${quiz.id}`}
-                        className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white transition hover:bg-slate-800"
+                        className="focus-ring inline-flex h-8 items-center gap-1.5 rounded-lg brand-gradient px-3 text-xs font-semibold text-white shadow-[0_10px_20px_-12px_rgba(37,99,235,0.8)] transition hover:brightness-105"
                       >
                         <Eye className="h-3.5 w-3.5" /> Open
                       </Link>

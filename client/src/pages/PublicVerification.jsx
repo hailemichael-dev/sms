@@ -34,23 +34,27 @@ export default function PublicVerification() {
   const isValid = Boolean(data?.valid);
 
   return (
-    <div className="min-h-screen bg-[#0b1f4b] py-12 px-4 sm:px-6">
-      <div className="mx-auto max-w-2xl">
+    <div className="relative min-h-screen overflow-hidden py-12 px-4 text-ink sm:px-6">
+      <svg className="pointer-events-none absolute -right-24 -top-24 h-[380px] w-[380px] opacity-70" viewBox="0 0 380 380" fill="none" aria-hidden="true">
+        <circle cx="220" cy="150" r="180" fill="#dbeafe" opacity="0.65" />
+        <circle cx="90" cy="300" r="110" fill="#ede9fe" opacity="0.55" />
+      </svg>
+      <div className="relative mx-auto max-w-2xl">
         {/* Institutional Branding Top */}
         <div className="text-center mb-8">
-          <div className="mx-auto mb-3 inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white p-1">
+          <div className="mx-auto mb-3 inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-[16px] bg-white p-1 shadow-[0_12px_26px_-14px_rgba(37,99,235,0.55)] ring-1 ring-line">
             <img src="/icon_logo.png" alt="SMS Portal logo" className="h-full w-full object-contain" />
           </div>
-          <h1 className="text-xl font-bold tracking-wider text-white uppercase">
-            Official Document Verification Portal
+          <h1 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+            Official Document <span className="text-brand-gradient">Verification</span> Portal
           </h1>
-          <p className="text-xs text-indigo-200 mt-1">
+          <p className="text-xs font-medium text-muted mt-1.5">
             Higher Education Institution · Registrar Record Authentication
           </p>
         </div>
 
         {query.isLoading ? (
-          <Card className="border-white/10 bg-white/95 shadow-2xl backdrop-blur">
+          <Card className="shadow-[0_24px_50px_-30px_rgba(37,99,235,0.5)]">
             <CardBody className="py-20 text-center">
               <div className="mx-auto h-10 w-10 animate-spin rounded-full border-3 border-brand-600 border-t-transparent" />
               <p className="mt-4 text-sm font-semibold text-slate-800">
@@ -63,8 +67,8 @@ export default function PublicVerification() {
           /* ==========================================
               INVALID / VERIFICATION FAILED STATE
               ========================================== */
-          <Card className="border-rose-200 bg-white shadow-2xl overflow-hidden">
-            <div className="bg-rose-600 p-6 text-white text-center">
+          <Card className="border-rose-200 bg-white shadow-[0_24px_50px_-30px_rgba(244,63,94,0.4)] overflow-hidden">
+            <div className="bg-gradient-to-br from-rose-500 to-rose-600 p-6 text-white text-center">
               <XCircle className="mx-auto h-14 w-14 text-rose-100" />
               <h2 className="mt-2 text-xl font-extrabold tracking-wide uppercase">
                 Verification Failed: Invalid Document
@@ -93,13 +97,13 @@ export default function PublicVerification() {
           /* ==========================================
               VALID / AUTHENTICATED DOCUMENT RECORD
               ========================================== */
-          <Card className="border-white/10 bg-white shadow-2xl overflow-hidden">
+          <Card className="bg-white shadow-[0_24px_50px_-30px_rgba(37,99,235,0.45)] overflow-hidden">
             {/* Success Header Banner */}
-            <div className="bg-emerald-700 p-6 text-white text-center">
+            <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-6 text-white text-center">
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-white shadow-sm mb-2">
                 <ShieldCheck className="h-7 w-7 text-emerald-100" />
               </div>
-              <h2 className="text-lg font-black tracking-wide uppercase">
+              <h2 className="text-lg font-extrabold tracking-wide uppercase">
                 ✓ Authentic Official Institutional Document
               </h2>
               <p className="text-xs text-emerald-100 mt-0.5">

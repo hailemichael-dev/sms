@@ -111,7 +111,7 @@ function CountdownTimer({ targetDate }) {
 
 function Seal() {
   return (
-    <span className="grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-white/10 text-[#ffcf66] shadow-[inset_0_0_0_5px_rgba(255,255,255,0.04)]">
+    <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#eaf2ff] text-[#2563eb] shadow-[0_10px_22px_-14px_rgba(37,99,235,0.6)] ring-1 ring-brand-100">
       <GraduationCap className="h-5 w-5" />
     </span>
   );
@@ -241,19 +241,23 @@ export default function PublicAssessment() {
   const submission = uploaded || verified?.submission;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0b1f4b] text-slate-100">
+    <div className="relative min-h-screen overflow-hidden text-ink">
+      <svg className="pointer-events-none absolute -left-28 -top-28 h-[420px] w-[420px] opacity-70" viewBox="0 0 420 420" fill="none" aria-hidden="true">
+        <circle cx="190" cy="180" r="200" fill="#dbeafe" opacity="0.65" />
+        <circle cx="330" cy="320" r="120" fill="#ede9fe" opacity="0.5" />
+      </svg>
 
       <header className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-6 sm:px-8">
         <Link to="/" className="focus-ring flex items-center gap-3 rounded-2xl">
           <Seal />
           <span>
-            <span className="block text-sm font-bold tracking-[0.18em] text-white">SMS</span>
-            <span className="block text-[11px] text-slate-400">Assessment desk</span>
+            <span className="block text-sm font-extrabold tracking-tight text-ink">SMS Portal</span>
+            <span className="block text-[11px] text-muted">Assessment desk</span>
           </span>
         </Link>
         <Link
           to="/"
-          className="focus-ring inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:border-white/30 hover:text-white"
+          className="focus-ring inline-flex items-center gap-2 rounded-full border border-line-strong bg-white px-3.5 py-2 text-xs font-semibold text-ink-soft shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Student portal
@@ -262,47 +266,50 @@ export default function PublicAssessment() {
 
       <main className="relative mx-auto grid max-w-6xl gap-6 px-5 pb-12 sm:px-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-8">
         <section className="pb-2 pt-4 sm:pt-8">
-          <p className="font-mono text-[11px] tracking-[0.22em] text-sky-300/80">PUBLIC ASSESSMENT</p>
-          <h1 className="mt-4 max-w-xl text-4xl font-semibold leading-[1.04] tracking-[-0.04em] text-white sm:text-6xl">
-            Submit your work without the noise.
+          <p className="flex items-center gap-2 text-[11px] font-semibold text-brand-600">
+            <span className="tassel-tick" aria-hidden="true" />
+            PUBLIC ASSESSMENT
+          </p>
+          <h1 className="mt-4 max-w-xl text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[3.35rem]">
+            Submit your work without the <span className="text-brand-gradient">noise.</span>
           </h1>
-          <p className="mt-5 max-w-lg text-sm leading-7 text-slate-300 sm:text-base">
+          <p className="mt-5 max-w-lg text-sm leading-7 text-ink-soft sm:text-base">
             One private link, one assessment. Your teacher will give you the class code in person. Use your student ID
             and that code to open the brief and send your document.
           </p>
 
           <div className="mt-8 grid max-w-lg gap-3 sm:grid-cols-3">
             {[
-              ['Open', 'Use the link from your teacher'],
-              ['Verify', 'Student ID and private code'],
-              ['Submit', 'PDF or Word, sent directly'],
-            ].map(([title, body], index) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.045] p-4 backdrop-blur-sm">
-                <span className="font-mono text-[11px] text-[#ffcf66]">0{index + 1}</span>
-                <p className="mt-3 text-sm font-semibold text-white">{title}</p>
-                <p className="mt-1 text-xs leading-5 text-slate-400">{body}</p>
+              ['Open', 'Use the link from your teacher', 'bg-[#eaf2ff] text-[#2563eb]'],
+              ['Verify', 'Student ID and private code', 'bg-[#e7fbf0] text-[#16a35d]'],
+              ['Submit', 'PDF or Word, sent directly', 'bg-[#f2efff] text-[#7c3aed]'],
+            ].map(([title, body, tone], index) => (
+              <div key={title} className="glass rounded-[18px] p-4">
+                <span className={`grid h-8 w-8 place-items-center rounded-full font-mono text-[11px] font-bold ${tone}`}>0{index + 1}</span>
+                <p className="mt-3 text-sm font-bold text-ink">{title}</p>
+                <p className="mt-1 text-xs leading-5 text-muted">{body}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-400">
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-ink-soft">
             <span className="inline-flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-300" />
+              <ShieldCheck className="h-4 w-4 text-emerald-600" />
               Private file access
             </span>
             <span className="inline-flex items-center gap-2">
-              <LockKeyhole className="h-4 w-4 text-sky-300" />
+              <LockKeyhole className="h-4 w-4 text-brand-600" />
               Code protected
             </span>
             <span className="inline-flex items-center gap-2">
-              <Clock3 className="h-4 w-4 text-[#ffcf66]" />
+              <Clock3 className="h-4 w-4 text-amber-500" />
               Deadline enforced
             </span>
           </div>
         </section>
 
         <section className="lg:pt-2">
-          <div className="overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#fbfaf6] text-slate-900 shadow-[0_35px_90px_-30px_rgba(0,0,0,.8)]">
+          <div className="glass overflow-hidden rounded-[26px] text-ink shadow-[0_30px_70px_-36px_rgba(37,99,235,0.5)]">
             <div className="border-b border-slate-200/80 px-6 py-5 sm:px-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -410,7 +417,7 @@ export default function PublicAssessment() {
                       <a
                         href={`/api/public/assessments/${hash}/document/download`}
                         download
-                        className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0b2a40] px-4 text-xs font-semibold text-white transition hover:bg-[#103c59]"
+                        className="brand-gradient mt-4 inline-flex h-10 items-center gap-2 rounded-[12px] px-4 text-xs font-semibold text-white shadow-[0_10px_22px_-12px_rgba(37,99,235,0.85)] transition hover:brightness-105"
                       >
                         <ArrowDownToLine className="h-4 w-4" />
                         Download assessment document
@@ -467,7 +474,7 @@ export default function PublicAssessment() {
                         ) : null}
                       </div>
 
-                      <label className="focus-within:ring-2 focus-within:ring-[#0b2a40]/20 block cursor-pointer rounded-2xl border border-dashed border-slate-300 bg-white p-4 transition hover:border-slate-400">
+                      <label className="focus-within:ring-4 focus-within:ring-brand-100 block cursor-pointer rounded-[16px] border border-dashed border-brand-200 bg-brand-50/40 p-4 transition hover:border-brand-300 hover:bg-brand-50/70">
                         <input
                           ref={fileRef}
                           type="file"
@@ -510,7 +517,7 @@ export default function PublicAssessment() {
                       <button
                         type="submit"
                         disabled={uploading}
-                        className="focus-ring inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0b2a40] px-5 text-sm font-semibold text-white transition hover:bg-[#103c59] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="focus-ring brand-gradient inline-flex h-11 w-full items-center justify-center gap-2 rounded-[12px] px-5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(37,99,235,0.85)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {uploading ? <Spinner className="h-4 w-4" /> : <UploadCloud className="h-4 w-4" />}
                         {uploading ? 'Sending your document…' : submission ? 'Submit new version' : 'Submit assessment'}
@@ -552,12 +559,12 @@ export default function PublicAssessment() {
                   </div>
 
                   {meta?.maxScore ? (
-                    <div className="flex items-center justify-between rounded-2xl bg-[#0b2a40] px-4 py-3 text-white">
+                    <div className="brand-gradient flex items-center justify-between rounded-[16px] px-4 py-3 text-white shadow-[0_12px_26px_-16px_rgba(37,99,235,0.85)]">
                       <div>
-                        <p className="text-[11px] text-slate-300">Assessment value</p>
-                        <p className="text-lg font-semibold">{meta.maxScore} marks</p>
+                        <p className="text-[11px] font-medium text-blue-100">Assessment value</p>
+                        <p className="text-lg font-bold">{meta.maxScore} marks</p>
                       </div>
-                      <span className="font-mono text-xs text-[#ffcf66]">{meta.type}</span>
+                      <span className="rounded-full bg-white/20 px-2.5 py-1 font-mono text-xs font-semibold text-amber-200">{meta.type}</span>
                     </div>
                   ) : null}
 
@@ -596,7 +603,7 @@ export default function PublicAssessment() {
                   <button
                     type="submit"
                     disabled={verifying}
-                    className="focus-ring inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0b2a40] px-5 text-sm font-semibold text-white transition hover:bg-[#103c59] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="focus-ring brand-gradient inline-flex h-11 w-full items-center justify-center gap-2 rounded-[12px] px-5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(37,99,235,0.85)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {verifying ? <Spinner className="h-4 w-4" /> : <LockKeyhole className="h-4 w-4" />}
                     {verifying ? 'Checking your details…' : 'Open assessment'}
@@ -609,7 +616,7 @@ export default function PublicAssessment() {
               )}
             </div>
 
-            <div className="border-t border-slate-200/80 bg-[#f3f1ea] px-6 py-4 text-[11px] leading-5 text-slate-500 sm:px-7">
+            <div className="border-t border-line bg-paper-2 px-6 py-4 text-[11px] leading-5 text-muted sm:px-7">
               Keep this link and your assessment code private. If your code does not work, contact the teacher who gave
               it to you.
             </div>
@@ -617,13 +624,13 @@ export default function PublicAssessment() {
         </section>
       </main>
 
-      <footer className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 pb-8 text-[11px] text-slate-500 sm:px-8">
+      <footer className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 pb-8 text-[11px] text-muted sm:px-8">
         <span>SMS Portal · Secure assessment submissions</span>
         <span className="flex gap-4">
-          <Link to="/privacy" className="transition hover:text-slate-300">
+          <Link to="/privacy" className="transition hover:text-brand-600">
             Privacy
           </Link>
-          <Link to="/terms" className="transition hover:text-slate-300">
+          <Link to="/terms" className="transition hover:text-brand-600">
             Terms
           </Link>
         </span>

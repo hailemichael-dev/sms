@@ -131,7 +131,7 @@ export default function GlobalSearch() {
         Search
       </label>
       <div className="group relative">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted transition-colors group-focus-within:text-brand-600" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-400 transition-colors group-focus-within:text-brand-600" />
         <input
           id="global-search"
           ref={input}
@@ -149,7 +149,7 @@ export default function GlobalSearch() {
           role="combobox"
           aria-expanded={open && ready}
           aria-controls="global-search-results"
-          className="focus-ring w-full rounded-[12px] border border-line-strong bg-white py-2.5 pl-10 pr-16 text-sm text-ink transition-colors placeholder:text-muted hover:border-line-strong focus:border-brand-400"
+          className="focus-ring w-full rounded-[14px] border border-line-strong bg-white py-2.5 pl-10 pr-16 text-sm text-ink shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition placeholder:text-muted hover:border-brand-200 focus:border-brand-400 focus:ring-4 focus:ring-brand-100"
         />
 
         <span className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
@@ -159,12 +159,12 @@ export default function GlobalSearch() {
               type="button"
               onClick={clear}
               aria-label="Clear search"
-              className="focus-ring rounded-[8px] p-1 text-muted transition-colors hover:bg-paper hover:text-ink"
+              className="focus-ring rounded-[8px] p-1 text-muted transition-colors hover:bg-brand-50 hover:text-brand-700"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <kbd className="hidden rounded-[6px] border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted sm:block">
+            <kbd className="hidden rounded-[7px] border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted sm:block">
               {SHORTCUT}
             </kbd>
           )}
@@ -175,7 +175,7 @@ export default function GlobalSearch() {
         <div
           id="global-search-results"
           role="listbox"
-          className="animate-rise absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-[18px] border border-line bg-white shadow-2xl"
+          className="animate-rise absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-[20px] border border-line bg-white shadow-[0_30px_70px_-30px_rgba(15,23,42,0.4)]"
         >
           {!ready ? (
             <p className="px-4 py-6 text-center text-sm text-muted">Keep typing…</p>
@@ -205,12 +205,12 @@ export default function GlobalSearch() {
                         onMouseEnter={() => setActive(index)}
                         onClick={() => go(item)}
                         className={`focus-ring flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
-                          highlight ? 'bg-brand-50/70' : 'hover:bg-paper-2'
+                          highlight ? 'bg-brand-50/80' : 'hover:bg-paper-2'
                         }`}
                       >
                         {item.kind === 'person' ? (
                           <>
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 text-[11px] font-semibold text-white">
+                            <span className="brand-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[11px] font-semibold text-white">
                               {initials(item.name || item.email)}
                             </span>
                             <span className="min-w-0 flex-1">
@@ -225,7 +225,7 @@ export default function GlobalSearch() {
                           </>
                         ) : isRegistrar ? (
                           <>
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 text-[11px] font-semibold text-white">
+                            <span className="brand-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-[11px] font-semibold text-white">
                               {item.kind === 'student' ? initials(item.title) : <UserRound className="h-4 w-4" />}
                             </span>
                             <span className="min-w-0 flex-1">
@@ -235,7 +235,7 @@ export default function GlobalSearch() {
                           </>
                         ) : (
                           <>
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-paper text-ink-soft ring-1 ring-line">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-violet-50 text-violet-600 ring-1 ring-violet-100">
                               <Bell className="h-4 w-4" />
                             </span>
                             <span className="min-w-0 flex-1">

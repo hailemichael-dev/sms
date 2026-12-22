@@ -259,24 +259,28 @@ export default function RegistrarDashboard() {
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          icon={Users}
           label="Students"
           value={number(metrics.students)}
           hint={`${number(metrics.activeStudents)} active`}
           tone="indigo"
         />
         <StatCard
+          icon={BookOpen}
           label="Open offerings"
           value={number(metrics.openOfferings)}
           hint={`${number(metrics.activeRegistrations)} active registrations`}
           tone="emerald"
         />
         <StatCard
+          icon={ClipboardCheck}
           label="Results waiting"
           value={number(metrics.pendingResults)}
           hint="Submitted or under review"
           tone="amber"
         />
         <StatCard
+          icon={Award}
           label="Certificates issued"
           value={number(metrics.issuedCertificates)}
           hint={`${number(metrics.eligibleStudents)} eligible students`}
@@ -553,7 +557,7 @@ export default function RegistrarDashboard() {
               <ResponsiveContainer width="100%" height="100%">
                 <RadarChart cx="50%" cy="52%" outerRadius="72%" data={coverageAxes}>
                   <PolarGrid stroke={C.line} />
-                  <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10.5, fill: C.inkSoft, fontFamily: 'Manrope, sans-serif' }} />
+                  <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10.5, fill: C.inkSoft, fontFamily: '"Plus Jakarta Sans", sans-serif' }} />
                   <PolarRadiusAxis
                     angle={90}
                     domain={[0, 100]}

@@ -7,7 +7,7 @@ export function ChartTooltip({ active, payload, label, labelFormatter, formatVal
   const heading = labelFormatter ? labelFormatter(label, payload) : label;
 
   return (
-    <div className="min-w-[150px] rounded-[12px] border border-line bg-white px-3.5 py-3 text-xs shadow-[0_14px_36px_-18px_rgba(26,28,33,0.35)]">
+    <div className="min-w-[150px] rounded-[14px] border border-line bg-white px-3.5 py-3 text-xs shadow-[0_18px_40px_-20px_rgba(37,99,235,0.4)]">
       {heading !== undefined && heading !== null && heading !== '' ? (
         <p className="mb-2 font-semibold text-ink">{heading}</p>
       ) : null}

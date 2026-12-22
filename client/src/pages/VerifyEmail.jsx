@@ -207,7 +207,7 @@ export default function VerifyEmail() {
     return (
       <AuthLayout title="Email confirmed" subtitle={message} footer={null}>
         <div className="space-y-5">
-          <div className="flex flex-col items-center gap-3 rounded-[20px] bg-[#eaf5f2] px-6 py-8 text-center ring-1 ring-[#cfe5df]">
+          <div className="flex flex-col items-center gap-3 rounded-[20px] bg-[#ecfdf3] px-6 py-8 text-center ring-1 ring-[#c3f1d8]">
             <span className="animate-pop flex h-14 w-14 items-center justify-center rounded-[14px] bg-white text-teal shadow-sm">
               <CircleCheck className="h-7 w-7" />
             </span>

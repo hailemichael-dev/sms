@@ -524,7 +524,7 @@ export default function RegistrarReports() {
       ) : (
         <>
           {/* 7 EXECUTIVE SUMMARY KPI CARDS (Calculated dynamically from real database) */}
-          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+          <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {/* 1. Distinct Enrolled Students */}
             <StatCard
               label="Enrolled Students"
