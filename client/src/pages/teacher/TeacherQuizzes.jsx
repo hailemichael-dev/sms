@@ -167,7 +167,7 @@ export default function TeacherQuizzes() {
               <option value="">All course offerings</option>
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.courseCode} · {c.courseTitle} ({c.term})
+                  {[c.courseCode, c.courseTitle, c.batch || c.category, c.term].filter(Boolean).join(' · ')}
                 </option>
               ))}
             </select>
@@ -249,7 +249,7 @@ export default function TeacherQuizzes() {
                             {quiz.title}
                           </Link>
                           <p className="mt-0.5 text-xs text-slate-500">
-                            {[quiz.department, quiz.program, quiz.academicYear, quiz.term, quiz.level ? `Level ${quiz.level}` : '']
+                            {[quiz.department, quiz.program, quiz.batch || quiz.category, quiz.academicYear, quiz.term, quiz.level ? `Level ${quiz.level}` : '']
                               .filter(Boolean)
                               .join(' · ')}
                           </p>

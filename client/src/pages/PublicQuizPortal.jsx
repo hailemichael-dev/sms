@@ -825,6 +825,18 @@ export default function PublicQuizPortal() {
               <span className="rounded-lg bg-white/15 px-2.5 py-1 font-mono font-semibold">{quiz?.courseCode}</span>
               <span className="truncate">{quiz?.courseTitle}</span>
             </div>
+            {(quiz?.batch || quiz?.category || quiz?.academicYear || quiz?.term) ? (
+              <p className="mt-2 text-[11px] font-medium text-indigo-200">
+                {[
+                  quiz?.batch || (quiz?.category ? `${quiz.category.charAt(0).toUpperCase()}${quiz.category.slice(1)}` : ''),
+                  quiz?.academicYear,
+                  quiz?.term,
+                  quiz?.level ? `Level ${quiz.level}` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            ) : null}
           </div>
 
           <form onSubmit={handleVerify} className="space-y-5 p-8">
@@ -884,7 +896,16 @@ export default function PublicQuizPortal() {
           <div className="bg-gradient-to-r from-slate-900 to-indigo-950 px-8 py-6 text-white">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-300">{institution.name}</p>
             <h1 className="mt-1 text-2xl font-extrabold">{quiz?.title}</h1>
-            <p className="mt-1 text-sm text-slate-300">{quiz?.courseCode} · {quiz?.courseTitle}</p>
+            <p className="mt-1 text-sm text-slate-300">
+              {[
+                quiz?.courseCode,
+                quiz?.courseTitle,
+                quiz?.batch || (quiz?.category ? `${quiz.category.charAt(0).toUpperCase()}${quiz.category.slice(1)}` : ''),
+                quiz?.term,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
           </div>
 
           <div className="space-y-6 p-8">

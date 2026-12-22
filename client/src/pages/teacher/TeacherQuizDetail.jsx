@@ -234,7 +234,7 @@ export default function TeacherQuizDetail() {
         backTo="/teacher/quizzes"
         eyebrow={`${quiz.courseCode} · ${quiz.courseTitle}`}
         title={quiz.title}
-        subtitle={[quiz.department, quiz.program, quiz.academicYear, quiz.term, quiz.level ? `Level ${quiz.level}` : '']
+        subtitle={[quiz.department, quiz.program, quiz.batch || quiz.category, quiz.academicYear, quiz.term, quiz.level ? `Level ${quiz.level}` : '']
           .filter(Boolean)
           .join(' · ')}
         actions={

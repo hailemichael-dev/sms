@@ -100,6 +100,8 @@ function publicQuizMeta(quiz) {
     academicYear: offering?.academicYear?.label || '',
     term: quiz.term || offering?.term || '',
     level: quiz.level ?? offering?.level ?? null,
+    batch: offering?.batch?.name || offering?.batch?.code || '',
+    category: offering?.category || offering?.batch?.category || '',
     teacherName: offering?.teacher?.name || offering?.teacher?.email || 'Instructor',
     totalMarks: quiz.totalMarks,
     passMarks: quiz.passMarks,
@@ -341,7 +343,23 @@ export async function verifyPublicQuizAccess(quizCode, { studentId, accessPin },
     .select('_id')
     .lean();
   if (!registration) {
-    throw new AppError(403, 'STUDENT_NOT_REGISTERED', 'You are not registered in this course offering.');
+    const meta = publicQuizMeta(quiz);
+    const section = [
+      meta.courseCode,
+      meta.batch || (meta.category ? `${meta.category.charAt(0).toUpperCase()}${meta.category.slice(1)}` : ''),
+      meta.academicYear,
+      meta.term,
+      meta.level ? `Level ${meta.level}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    throw new AppError(
+      403,
+      'STUDENT_NOT_REGISTERED',
+      section
+        ? `You are not registered in this course offering (${section}).`
+        : 'You are not registered in this course offering.',
+    );
   }
 
   // Check optional quiz access PIN
@@ -484,7 +502,23 @@ export async function startPublicQuizAttempt(quizCode, verifyPayload, deviceInfo
     .select('_id')
     .lean();
   if (!registration) {
-    throw new AppError(403, 'STUDENT_NOT_REGISTERED', 'You are not registered in this course offering.');
+    const meta = publicQuizMeta(quiz);
+    const section = [
+      meta.courseCode,
+      meta.batch || (meta.category ? `${meta.category.charAt(0).toUpperCase()}${meta.category.slice(1)}` : ''),
+      meta.academicYear,
+      meta.term,
+      meta.level ? `Level ${meta.level}` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    throw new AppError(
+      403,
+      'STUDENT_NOT_REGISTERED',
+      section
+        ? `You are not registered in this course offering (${section}).`
+        : 'You are not registered in this course offering.',
+    );
   }
 
   let existing = await QuizAttempt.findOne({ quiz: quiz._id, student: student._id })

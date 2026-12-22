@@ -304,7 +304,7 @@ export default function QuizBuilder({
                 <option value="">Select a course offering…</option>
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.courseCode} · {c.courseTitle} — {c.program} ({c.academicYear} · {c.term} · L{c.level}) [Remaining: {c.allocation?.remainingMarks ?? 0}/{c.allocation?.policyQuizMarks ?? 0}]
+                    {c.courseCode} · {c.courseTitle} — {c.program} ({[c.batch || c.category, c.academicYear, c.term, c.level ? `L${c.level}` : ''].filter(Boolean).join(' · ')}) [Students: {c.registeredCount ?? 0} · Remaining: {c.allocation?.remainingMarks ?? 0}/{c.allocation?.policyQuizMarks ?? 0}]
                   </option>
                 ))}
               </select>
