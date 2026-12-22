@@ -1,6 +1,6 @@
-/* A minimal service worker. It shows notifications - including ones that arrive while
-   the tab is closed - and opens the portal when one is clicked. It caches nothing on
-   purpose, so it can never serve a stale page. */
+/* Aggressive browser push service worker for SMS Portal.
+   Displays high-visibility OS notifications whether tabs are open, backgrounded, or closed.
+   Caches nothing on purpose so stale application code is never served. */
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -10,6 +10,21 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+function buildOptions(data) {
+  return {
+    body: data.body || '',
+    icon: '/icon_logo.png',
+    badge: '/icon_logo.png',
+    tag: data.tag || `sms-${Date.now()}`,
+    renotify: true,
+    requireInteraction: true,
+    silent: false,
+    vibrate: [200, 100, 200],
+    timestamp: Date.now(),
+    data: { url: data.url || '/notifications' },
+  };
+}
+
 self.addEventListener('push', (event) => {
   let data;
   try {
@@ -18,16 +33,8 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' };
   }
 
-  const title = data.title || 'SMS - PORTAL';
-  const options = {
-    body: data.body || '',
-    icon: '/icon_logo.png',
-    badge: '/icon_logo.png',
-    tag: data.tag || 'sms-portal',
-    data: { url: data.url || '/notifications' },
-  };
-
-  event.waitUntil(self.registration.showNotification(title, options));
+  const title = data.title || 'SMS Portal';
+  event.waitUntil(self.registration.showNotification(title, buildOptions(data)));
 });
 
 self.addEventListener('notificationclick', (event) => {
@@ -48,17 +55,11 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// The page asks for this when a notice arrives while the tab is already open, so one
-// that arrives live looks exactly like one that arrived with the tab closed.
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (data.type !== 'show-notification') return;
 
-  self.registration.showNotification(data.title || 'SMS - PORTAL', {
-    body: data.body || '',
-    icon: '/icon_logo.png',
-    badge: '/icon_logo.png',
-    tag: data.tag || 'sms-portal',
-    data: { url: data.url || '/notifications' },
-  });
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'SMS Portal', buildOptions(data)),
+  );
 });

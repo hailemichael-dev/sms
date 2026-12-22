@@ -1,10 +1,5 @@
 import { api } from './api';
 
-// Turning notifications on is always something the person chooses: the permission is
-// only ever asked for after the button is pressed, never when the page loads.
-// With the tab open a notice is shown by the page itself; with the tab closed the
-// browser's push service delivers it to the service worker.
-
 export const pushSupported = () =>
   typeof navigator !== 'undefined' &&
   'serviceWorker' in navigator &&
@@ -14,7 +9,9 @@ export const pushSupported = () =>
 export async function registerServiceWorker() {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
   try {
-    return await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    void reg.update().catch(() => {});
+    return reg;
   } catch {
     return null;
   }
@@ -28,8 +25,6 @@ function urlBase64ToBytes(base64) {
   return Uint8Array.from(raw, (char) => char.charCodeAt(0));
 }
 
-// The server is the one place the public key lives, so the browser and the sender can
-// never end up with two different keys.
 async function serverKey() {
   if (cachedKey) return cachedKey;
   const { data } = await api.get('/notifications/push/status');
@@ -45,36 +40,58 @@ const usesKey = (subscription, key) => {
   return bytes.length === key.length && bytes.every((byte, index) => byte === key[index]);
 };
 
-export async function enablePush() {
-  if (!pushSupported()) throw new Error('This browser cannot show notifications.');
-
-  const permission = await Notification.requestPermission();
-  if (permission !== 'granted') {
-    throw new Error('Your browser is still blocking notifications for this site.');
-  }
-
+async function syncPushSubscription() {
   const key = await serverKey();
   await registerServiceWorker();
   const registration = await navigator.serviceWorker.ready;
 
   let subscription = await registration.pushManager.getSubscription();
-  // A subscription made with an older key cannot be delivered to, so it is replaced.
   if (subscription && !usesKey(subscription, key)) {
     await subscription.unsubscribe().catch(() => {});
     subscription = null;
   }
   if (!subscription) {
-    subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: key,
+    });
   }
 
-  // Only the three fields the API knows about: toJSON() also carries expirationTime,
-  // and the validator refuses anything it was not told about.
   const json = subscription.toJSON();
   await api.post('/notifications/push/subscribe', {
     endpoint: json.endpoint,
     keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
   });
   return true;
+}
+
+export async function enablePush() {
+  if (!pushSupported()) throw new Error('This browser cannot show notifications.');
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') {
+    throw new Error('Your browser is still blocking notifications for this site.');
+  }
+  return syncPushSubscription();
+}
+
+// Aggressively keeps browser push subscribed for authenticated users whenever permission
+// is granted (and silently requests permission on the first interaction if still default).
+export async function autoEnsurePush() {
+  if (!pushSupported()) return false;
+  try {
+    if (Notification.permission === 'granted') {
+      return await syncPushSubscription();
+    }
+    if (Notification.permission === 'default') {
+      const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        return await syncPushSubscription();
+      }
+    }
+  } catch {
+    // Browser policy or offline state; fall back to next interaction/session.
+  }
+  return false;
 }
 
 export async function disablePush() {
@@ -88,7 +105,6 @@ export async function disablePush() {
   return true;
 }
 
-// 'on' | 'off' | 'blocked' | 'unsupported' - what the switch should show.
 export async function pushState() {
   if (!pushSupported()) return 'unsupported';
   if (Notification.permission === 'denied') return 'blocked';
@@ -102,11 +118,32 @@ export async function pushState() {
 }
 
 export async function showLocalNotification({ title, body, url, tag }) {
-  if (!pushSupported() || Notification.permission !== 'granted') return;
+  if (!pushSupported() || Notification.permission !== 'granted') return false;
   try {
     const registration = await navigator.serviceWorker.ready;
-    registration.active?.postMessage({ type: 'show-notification', title, body, url, tag });
+    if (registration.active) {
+      registration.active.postMessage({ type: 'show-notification', title, body, url, tag });
+      return true;
+    }
   } catch {
-    // the bell and the list still update; only the pop-up is missed
+    // fall through to direct Notification API
+  }
+  try {
+    const n = new Notification(title || 'SMS Portal', {
+      body: body || '',
+      icon: '/icon_logo.png',
+      badge: '/icon_logo.png',
+      tag: tag || `sms-${Date.now()}`,
+      renotify: true,
+      requireInteraction: true,
+    });
+    n.onclick = () => {
+      window.focus();
+      if (url) window.location.assign(url);
+      n.close();
+    };
+    return true;
+  } catch {
+    return false;
   }
 }

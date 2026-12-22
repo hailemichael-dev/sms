@@ -53,7 +53,7 @@ export async function sendToUser(userId, payload, { exceptDeviceKey } = {}) {
       await webpush.sendNotification(
         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
         JSON.stringify(payload),
-        { TTL: 600 },
+        { TTL: 86_400, urgency: 'high' },
       );
       sent += 1;
     } catch (err) {

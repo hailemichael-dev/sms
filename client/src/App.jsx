@@ -23,6 +23,7 @@ import PublicAssessment from './pages/PublicAssessment.jsx';
 import PublicQuizPortal from './pages/PublicQuizPortal.jsx';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const DemoHub = lazy(() => import('./pages/DemoHub.jsx'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
 const AdminAnalytics = lazy(() => import('./pages/AdminAnalytics.jsx'));
 const Sessions = lazy(() => import('./pages/Sessions.jsx'));
@@ -119,7 +120,8 @@ export default function App() {
   }, [bootstrap]);
 
   useEffect(() => {
-    const isQuizRoute = () => window.location.pathname.startsWith('/quiz/');
+    const isQuizRoute = () =>
+      window.location.pathname.startsWith('/quiz/') || window.location.pathname.startsWith('/demo');
     const handleKeyDown = (e) => {
       if (isQuizRoute()) return;
       if (e.ctrlKey && (e.key === 'e' || e.key === 'E')) {
@@ -190,6 +192,7 @@ export default function App() {
         <Route path="/assessments/:hash" element={<PublicAssessment />} />
         <Route path="/assesmets" element={<PublicAssessment />} />
         <Route path="/quiz/:quizCode" element={<PublicQuizPortal />} />
+        <Route path="/demo" element={<DemoHub />} />
         <Route path="/monthly-payments" element={<MonthlyPaymentPortal />} />
         <Route path="/monthly-payment" element={<MonthlyPaymentPortal />} />
         <Route path="/monthly-payments/:hash" element={<MonthlyPaymentPortal />} />

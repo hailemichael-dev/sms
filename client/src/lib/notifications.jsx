@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { api } from './api';
-import { showLocalNotification } from './push';
+import { autoEnsurePush, showLocalNotification } from './push';
 import NoticeToast from '../components/layout/NoticeToast';
 
 const LIST_KEY = 'notifications';
@@ -89,9 +89,19 @@ export function useNotificationStream(enabled) {
 
     connect();
 
+    // Aggressively keep browser push subscribed while signed in.
+    void autoEnsurePush();
+    const onGesture = () => {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        void autoEnsurePush();
+      }
+    };
+    window.addEventListener('pointerdown', onGesture, { once: true });
+
     return () => {
       stopped = true;
       clearTimeout(timer);
+      window.removeEventListener('pointerdown', onGesture);
       source?.close();
     };
   }, [enabled, queryClient]);

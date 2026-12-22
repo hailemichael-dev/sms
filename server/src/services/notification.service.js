@@ -27,14 +27,21 @@ async function deliver(entry, { exceptSid, exceptDeviceKey } = {}) {
       expiresAt: new Date(Date.now() + NOTIFICATION_TTL_MS),
     });
     const payload = toPayload(doc);
-    const live = stream.sendToUser(doc.userId, 'notification', payload, { exceptSid });
-    if (live === 0) {
-      await push.sendToUser(
-        doc.userId,
-        { kind: 'notification', ...payload, tag: `sms-${doc._id}`, url: doc.meta?.url || '/notifications' },
-        { exceptDeviceKey },
-      );
-    }
+    // Deliver over BOTH live SSE (open tabs) AND Web Push (OS browser banner across
+    // backgrounded/minimized/closed tabs). The shared `tag` collapses duplicates cleanly.
+    stream.sendToUser(doc.userId, 'notification', payload, { exceptSid });
+    await push.sendToUser(
+      doc.userId,
+      {
+        kind: 'notification',
+        ...payload,
+        tag: `sms-${doc._id}`,
+        url: doc.meta?.url || '/notifications',
+        requireInteraction: true,
+        renotify: true,
+      },
+      { exceptDeviceKey },
+    );
     return payload;
   } catch (err) {
     // A notice that cannot be stored must never break the action that caused it.

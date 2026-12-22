@@ -361,6 +361,38 @@ export default function Login() {
         >
           Sign in
         </Button>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">Explore Client Demo</p>
+            <Link to="/demo" className="text-[11px] font-semibold text-brand-700 hover:underline">
+              Open full demo hub
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
+            <Link to="/demo?tab=accounts" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
+              All Role Demos
+            </Link>
+            <Link to="/demo?tab=verify" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
+              Verification Code
+            </Link>
+            <Link to="/demo?tab=devices" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
+              2-Device Limit
+            </Link>
+            <Link to="/demo?tab=reset" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
+              Forgot &amp; Reset
+            </Link>
+            <Link to="/demo?tab=assessment" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
+              Demo Assessment
+            </Link>
+            <Link to="/demo?tab=quiz" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
+              Demo Quiz &amp; Lock
+            </Link>
+            <Link to="/demo?tab=push" className="col-span-2 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-center text-brand-800 hover:bg-brand-100">
+              Test Browser Push Notification
+            </Link>
+          </div>
+        </div>
       </form>
     </AuthLayout>
   );
