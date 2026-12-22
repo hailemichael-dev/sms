@@ -78,7 +78,7 @@ export default function RowMenu({ items = [], label = 'Row actions', align = 'ri
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-slate-500 transition hover:bg-white hover:text-slate-800"
+        className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-line-strong bg-white text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink"
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
@@ -90,11 +90,11 @@ export default function RowMenu({ items = [], label = 'Row actions', align = 'ri
               role="menu"
               aria-label={label}
               style={{ left: position.left, top: position.top, bottom: position.bottom, width: MENU_WIDTH }}
-              className="animate-rise fixed z-[60] max-h-[70vh] overflow-y-auto rounded-2xl border border-slate-100 bg-white p-1.5 shadow-2xl thin-scroll"
+              className="animate-rise fixed z-[60] max-h-[70vh] overflow-y-auto rounded-[14px] border border-line bg-white p-1.5 shadow-2xl thin-scroll"
             >
               {visible.map((item, index) =>
                 item.separator ? (
-                  <div key={`separator-${index}`} className="my-1 h-px bg-slate-100" />
+                  <div key={`separator-${index}`} className="my-1 h-px bg-line" />
                 ) : (
                   <button
                     key={item.label}
@@ -105,10 +105,10 @@ export default function RowMenu({ items = [], label = 'Row actions', align = 'ri
                       setOpen(false);
                       item.onClick?.();
                     }}
-                    className={`focus-ring flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                    className={`focus-ring flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                       item.tone === 'danger'
-                        ? 'text-rose-600 hover:bg-rose-50'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                        ? 'text-coral hover:bg-[#fbeee9]'
+                        : 'text-ink-soft hover:bg-paper hover:text-ink'
                     }`}
                   >
                     {item.icon ? <item.icon className="h-4 w-4 shrink-0" /> : null}

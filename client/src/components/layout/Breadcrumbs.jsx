@@ -38,7 +38,7 @@ export default function Breadcrumbs() {
   });
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+    <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
       <Link
         to="/registrar/dashboard"
         className="focus-ring inline-flex items-center gap-1 rounded-md px-1 py-0.5 font-medium transition hover:text-brand-700"
@@ -50,9 +50,9 @@ export default function Breadcrumbs() {
         const last = index === crumbs.length - 1;
         return (
           <span key={crumb.href} className="flex items-center gap-1.5">
-            <ChevronRight className="h-3 w-3 text-slate-300" aria-hidden="true" />
+            <ChevronRight className="h-3 w-3 text-line-strong" aria-hidden="true" />
             {last ? (
-              <span aria-current="page" className="font-semibold capitalize text-slate-600">
+              <span aria-current="page" className="font-semibold capitalize text-ink-soft">
                 {crumb.label}
               </span>
             ) : (

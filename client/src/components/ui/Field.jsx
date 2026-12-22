@@ -1,9 +1,6 @@
 import { forwardRef, useId, useState } from 'react';
 import { CircleAlert, CircleCheck, Eye, EyeOff } from 'lucide-react';
 
-// status is the live verdict while typing: 'ok' or 'error'. It is ignored on
-// password fields, where the toggle button takes that spot and PasswordMeter
-// below the field does the reporting.
 const Field = forwardRef(function Field(
   { label, error, hint, icon: Icon, prefix, status, type = 'text', className = '', children, autoComplete, ...rest },
   ref,
@@ -14,23 +11,23 @@ const Field = forwardRef(function Field(
   const inputType = isPassword && show ? 'text' : type;
 
   const border = error
-    ? 'border-rose-300'
+    ? 'border-coral/60'
     : status === 'ok'
-      ? 'border-emerald-300'
+      ? 'border-teal/50'
       : status === 'error'
-        ? 'border-rose-200'
-        : 'border-slate-200';
+        ? 'border-coral/50'
+        : 'border-line-strong';
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold text-ink-soft">
         {label}
       </label>
 
       <div className="relative">
-        {Icon ? <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /> : null}
+        {Icon ? <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /> : null}
         {prefix ? (
-          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-muted">
             {prefix}
           </span>
         ) : null}
@@ -41,7 +38,7 @@ const Field = forwardRef(function Field(
           type={inputType}
           autoComplete={autoComplete}
           aria-invalid={error ? 'true' : 'false'}
-          className={`focus-ring h-11 w-full rounded-xl border bg-white/85 text-sm text-slate-900 transition placeholder:text-slate-400 ${
+          className={`focus-ring h-12 w-full rounded-[12px] border bg-white text-sm text-ink transition-colors placeholder:text-muted/70 hover:border-ink/25 focus:border-brand-500 ${
             Icon ? 'pl-10' : prefix ? 'pl-16' : 'pl-3.5'
           } ${isPassword || status ? 'pr-11' : 'pr-3.5'} ${border}`}
           {...rest}
@@ -52,15 +49,15 @@ const Field = forwardRef(function Field(
             type="button"
             onClick={() => setShow((v) => !v)}
             aria-label={show ? 'Hide password' : 'Show password'}
-            className="focus-ring absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition hover:text-slate-600"
+            className="focus-ring absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted transition-colors hover:text-ink"
           >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         ) : status ? (
           status === 'ok' ? (
-            <CircleCheck className="animate-pop absolute right-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-emerald-500" />
+            <CircleCheck className="animate-pop absolute right-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-teal" />
           ) : (
-            <CircleAlert className="absolute right-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-rose-400" />
+            <CircleAlert className="absolute right-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-coral" />
           )
         ) : null}
       </div>
@@ -68,9 +65,9 @@ const Field = forwardRef(function Field(
       {children}
 
       {error ? (
-        <p className="animate-rise mt-1.5 text-xs font-medium text-rose-600">{error}</p>
+        <p className="animate-rise mt-1.5 text-xs font-medium text-coral">{error}</p>
       ) : hint ? (
-        <p className="mt-1.5 text-xs text-slate-500">{hint}</p>
+        <p className="mt-1.5 text-xs text-muted">{hint}</p>
       ) : null}
     </div>
   );

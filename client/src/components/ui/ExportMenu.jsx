@@ -11,21 +11,21 @@ const FORMATS = [
     label: 'Excel workbook',
     hint: 'Filter, sort and reuse the data',
     icon: FileSpreadsheet,
-    tone: 'bg-emerald-50 text-emerald-600',
+    tone: 'bg-[#eaf5f2] text-teal',
   },
   {
     key: 'docx',
     label: 'Word document',
     hint: 'A report you can edit or print',
     icon: FileText,
-    tone: 'bg-sky-50 text-sky-600',
+    tone: 'bg-brand-50 text-brand-600',
   },
   {
     key: 'pdf',
     label: 'PDF document',
     hint: 'A fixed copy for sharing',
     icon: File,
-    tone: 'bg-rose-50 text-rose-600',
+    tone: 'bg-[#fbeee9] text-coral',
   },
 ];
 
@@ -184,9 +184,9 @@ export default function ExportMenu({
                 width: MENU_WIDTH,
                 maxHeight: position.maxHeight,
               }}
-              className="animate-rise fixed z-[80] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xl shadow-slate-900/15 thin-scroll"
+              className="animate-rise fixed z-[80] overflow-y-auto rounded-[14px] border border-line bg-white p-1.5 shadow-2xl thin-scroll"
             >
-              <p className="px-3 pb-1.5 pt-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <p className="px-3 pb-1.5 pt-1 text-[11px] font-semibold text-muted">
                 Download this view
               </p>
               {formatOptions.map(({ key, label: formatLabel, hint, icon: Icon, tone }) => (
@@ -195,18 +195,18 @@ export default function ExportMenu({
                   type="button"
                   role="menuitem"
                   onClick={() => download(key)}
-                  className="focus-ring flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50"
+                  className="focus-ring flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors hover:bg-paper"
                 >
-                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+                  <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${tone}`}>
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-semibold text-slate-800">{formatLabel}</span>
-                    <span className="block text-xs text-slate-500">{hint}</span>
+                    <span className="block text-sm font-semibold text-ink">{formatLabel}</span>
+                    <span className="block text-xs text-muted">{hint}</span>
                   </span>
                 </button>
               ))}
-              <p className="border-t border-slate-100 px-3 pb-1 pt-2 text-[11px] leading-relaxed text-slate-400">
+              <p className="border-t border-line px-3 pb-1 pt-2 text-[11px] leading-relaxed text-muted">
                 The download follows the filters on this screen. Every export is recorded in the audit log.
               </p>
             </div>,

@@ -66,17 +66,17 @@ export default function PushToggle() {
   const on = state === 'on';
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-[14px] border border-line bg-paper-2/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
-        <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${on ? 'bg-brand-50 text-brand-600' : 'bg-slate-100 text-slate-500'}`}>
+        <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${on ? 'bg-brand-50 text-brand-600' : 'bg-paper text-muted ring-1 ring-line'}`}>
           {on ? <BellRing className="h-4.5 w-4.5" /> : <BellOff className="h-4.5 w-4.5" />}
         </span>
         <div>
-          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-800">
+          <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
             Notifications on this browser
             <Badge tone={TONE[state] ?? 'neutral'}>{LABEL[state] ?? 'checking…'}</Badge>
           </p>
-          <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-slate-500">
+          <p className="mt-0.5 max-w-xl text-xs leading-relaxed text-muted">
             {state === 'blocked'
               ? 'Your browser is blocking notifications for this site. Allow them in the browser settings, then try again.'
               : 'Notices reach you while the portal is open in a tab, and also when it is closed, through your browser.'}

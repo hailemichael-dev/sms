@@ -1,72 +1,66 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Activity,
   ArrowRight,
-  BarChart3,
   CircleAlert,
-  CircleCheck,
   Clock3,
   Fingerprint,
-  KeyRound,
-  Laptop,
   LogIn,
   MonitorSmartphone,
   RefreshCw,
   ScrollText,
   ShieldCheck,
-  Smartphone,
-  Sparkles,
-  UserRound,
   Users,
+  KeyRound,
+  UserRound,
 } from 'lucide-react';
 import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
   ResponsiveContainer,
-  Tooltip,
+  ComposedChart,
+  Bar,
+  Line,
   XAxis,
   YAxis,
+  CartesianGrid,
+  Tooltip as RechartsTooltip,
 } from 'recharts';
-import { useAuth } from '../store/auth';
 import { api } from '../lib/api';
 import { formatEthiopian, formatEthiopianShort, timeAgo } from '../lib/ethiopianDate';
 import { humanizeAction, number, roleLabel } from '../lib/format';
 import { useNow } from '../lib/useNow';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import Card, { CardBody, CardHeader } from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import LiveStamp from '../components/ui/LiveStamp';
 import StatCard from '../components/ui/StatCard';
-import { Skeleton, SkeletonChart, SkeletonStats } from '../components/ui/Skeleton';
+import { Skeleton, SkeletonStats } from '../components/ui/Skeleton';
 import { EmptyState, ErrorState } from '../components/ui/StatePanel';
-
-const COLORS = {
-  indigo: '#4f46e5',
-  violet: '#8b5cf6',
-  sky: '#0ea5e9',
-  emerald: '#10b981',
-  amber: '#f59e0b',
-  rose: '#f43f5e',
-  slate: '#94a3b8',
-};
+import {
+  C,
+  ChartCard,
+  ChartEmpty,
+  ChartSkeleton,
+  ChartTooltip,
+  DonutChart,
+  StackedBar,
+  HorizontalBars,
+  RadialGauge,
+  PolarFan,
+  ActivityHeatmap,
+  LegendRows,
+  axisTick,
+  gridStroke,
+  tooltipCursorLine,
+} from '../components/charts';
 
 const ROLE_COLORS = {
-  ADMIN: COLORS.indigo,
-  REGISTRAR: COLORS.emerald,
-  TEACHER: COLORS.sky,
-  ACCOUNTANT: COLORS.amber,
+  TEACHER: C.cobalt,
+  REGISTRAR: C.teal,
+  ACCOUNTANT: C.plum,
+  ADMIN: C.gold,
 };
-
-const BAR_COLORS = [COLORS.indigo, COLORS.sky, COLORS.emerald, COLORS.violet, COLORS.amber, COLORS.rose];
 
 const MODULE_LABEL = {
   auth: 'Sign-ins & security',
@@ -75,77 +69,50 @@ const MODULE_LABEL = {
   export: 'Exports',
   notification: 'Notices',
   system: 'System',
+  finance: 'Finance',
+  registrar: 'Registrar',
+  teacher: 'Teaching',
 };
 
-const DEVICE_LABEL = { desktop: 'Desktop', mobile: 'Phone', tablet: 'Tablet', unknown: 'Unknown' };
-const DEVICE_COLORS = { desktop: COLORS.indigo, mobile: COLORS.sky, tablet: COLORS.emerald, unknown: COLORS.slate };
+const DEVICE_LABEL = { desktop: 'Desktop', mobile: 'Phone', tablet: 'Tablet', unknown: 'Other' };
+const DEVICE_COLORS = { desktop: C.cobalt, mobile: C.teal, tablet: C.gold, unknown: C.stone };
 
-const CATEGORY_STYLE = {
-  signin: { icon: LogIn, chip: 'bg-sky-50 text-sky-600 ring-sky-100', dot: 'bg-sky-500' },
-  security: { icon: ShieldCheck, chip: 'bg-rose-50 text-rose-600 ring-rose-100', dot: 'bg-rose-500' },
-  admin: { icon: KeyRound, chip: 'bg-violet-50 text-violet-600 ring-violet-100', dot: 'bg-violet-500' },
-  account: { icon: UserRound, chip: 'bg-emerald-50 text-emerald-600 ring-emerald-100', dot: 'bg-emerald-500' },
-  export: { icon: ScrollText, chip: 'bg-amber-50 text-amber-600 ring-amber-100', dot: 'bg-amber-500' },
-  other: { icon: Activity, chip: 'bg-slate-100 text-slate-500 ring-slate-200', dot: 'bg-slate-400' },
+const CATEGORY_ICON = {
+  signin: LogIn,
+  security: ShieldCheck,
+  admin: KeyRound,
+  account: UserRound,
+  export: ScrollText,
+  other: Activity,
 };
 
-function ActivityTooltip({ active, payload, label }) {
-  if (!active || !payload?.length) return null;
-  const date = new Date(`${label}T12:00:00+03:00`);
+const QUICK_ACTIONS = [
+  { to: '/admin/users', label: 'Manage people', note: 'Create accounts and control access', icon: Users },
+  { to: '/admin/sessions', label: 'Live sessions', note: 'Every device that is signed in', icon: Fingerprint },
+  { to: '/admin/audit-logs', label: 'Audit trail', note: 'Every action, attempt and change', icon: ScrollText },
+];
 
+// Kept in its own component so the one-second clock never re-renders the charts.
+function EthiopianClock() {
+  const now = useNow(15_000);
   return (
-    <div className="rounded-2xl border border-slate-100 bg-white/95 px-3.5 py-3 text-xs shadow-2xl backdrop-blur">
-      <p className="font-semibold text-slate-700">{formatEthiopian(date)}</p>
-      <div className="mt-2 space-y-1">
-        {payload.map((item) => (
-          <p key={item.dataKey} className="flex items-center justify-between gap-5 text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
-              {item.name}
-            </span>
-            <span className="font-semibold text-slate-800">{number(item.value)}</span>
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SliceTooltip({ active, payload }) {
-  if (!active || !payload?.length) return null;
-  const slice = payload[0].payload;
-  return (
-    <div className="rounded-2xl border border-slate-100 bg-white/95 px-3.5 py-2.5 text-xs shadow-2xl backdrop-blur">
-      <p className="font-semibold text-slate-800">{slice.name || slice.type}</p>
-      <p className="mt-0.5 text-slate-500">
-        {number(slice.total ?? slice.count)} {slice.total !== undefined ? 'accounts' : 'sessions'}
-      </p>
-    </div>
-  );
-}
-
-function ChartEmpty({ message = 'No activity has been recorded yet.' }) {
-  return (
-    <div className="flex h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-6 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm">
-        <BarChart3 className="h-5 w-5" />
-      </span>
-      <p className="mt-3 text-sm font-semibold text-slate-700">Nothing to chart yet</p>
-      <p className="mt-1 max-w-xs text-xs leading-relaxed text-slate-500">{message}</p>
-    </div>
+    <span className="inline-flex items-center gap-1.5 font-medium">
+      <Clock3 className="h-3.5 w-3.5" />
+      {formatEthiopian(now, { time: true })}
+    </span>
   );
 }
 
 function RangePicker({ days, onChange }) {
   return (
-    <div className="flex rounded-xl bg-slate-100/90 p-1">
+    <div className="flex rounded-[10px] border border-line bg-paper-2 p-0.5">
       {[7, 14, 30].map((value) => (
         <button
           key={value}
           type="button"
           onClick={() => onChange(value)}
-          className={`focus-ring rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
-            days === value ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+          className={`focus-ring rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${
+            days === value ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'
           }`}
         >
           {value} days
@@ -155,110 +122,43 @@ function RangePicker({ days, onChange }) {
   );
 }
 
-function Devices({ data = [] }) {
-  const total = data.reduce((sum, item) => sum + item.count, 0);
-  if (!total) return <ChartEmpty message="No device is signed in at the moment." />;
-
+function RecentActivity({ rows = [] }) {
+  if (!rows.length) {
+    return <EmptyState title="No activity yet" message="Sign-ins and account changes will appear here." icon={Activity} />;
+  }
   return (
-    <div className="space-y-4 py-2">
-      {data.map((item) => {
-        const label = DEVICE_LABEL[item.type] ?? item.type;
-        const color = DEVICE_COLORS[item.type] ?? COLORS.indigo;
-        const width = Math.max(4, Math.round((item.count / total) * 100));
-        const Icon = item.type === 'mobile' ? Smartphone : item.type === 'desktop' ? Laptop : MonitorSmartphone;
+    <div className="space-y-0.5">
+      {rows.slice(0, 7).map((row) => {
+        const Icon = CATEGORY_ICON[row.category] ?? CATEGORY_ICON.other;
         return (
-          <div key={item.type}>
-            <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
-              <span className="flex items-center gap-2 font-medium text-slate-600">
-                <Icon className="h-3.5 w-3.5" style={{ color }} />
-                {label}
-              </span>
-              <span className="font-semibold text-slate-800">{number(item.count)}</span>
+          <div key={row.id} className="flex items-center gap-3 rounded-[10px] px-2 py-2 transition-colors hover:bg-paper">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-paper-2 text-ink-soft ring-1 ring-line">
+              <Icon className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold text-ink">{humanizeAction(row.action)}</p>
+              <p className="truncate text-[11.5px] text-muted">
+                {row.actor?.name || row.actor?.email || 'System'}
+                {row.status === 'fail' ? ' · failed' : ''}
+              </p>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className="h-full rounded-full transition-all duration-700"
-                style={{ width: `${width}%`, backgroundColor: color }}
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="text-[11px] text-muted">{timeAgo(row.createdAt)}</span>
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${row.status === 'fail' ? 'bg-coral' : 'bg-teal'}`}
+                aria-hidden="true"
               />
             </div>
           </div>
         );
       })}
-      <p className="pt-1 text-[11px] text-slate-400">{number(total)} live devices across all signed-in accounts.</p>
     </div>
   );
 }
-
-function RecentActivity({ rows = [] }) {
-  if (!rows.length) {
-    return <EmptyState title="No activity yet" message="Sign-ins and account changes will appear here." icon={Activity} />;
-  }
-
-  return (
-    <div className="space-y-1.5">
-      {rows.map((row, index) => {
-        const style = CATEGORY_STYLE[row.category] ?? CATEGORY_STYLE.other;
-        const Icon = style.icon;
-        return (
-          <div
-            key={row.id}
-            className="animate-rise flex items-center gap-3 rounded-2xl px-2.5 py-2.5 transition hover:bg-slate-50/80"
-            style={{ animationDelay: `${index * 40}ms` }}
-          >
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${style.chip}`}>
-              <Icon className="h-4 w-4" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-800">{humanizeAction(row.action)}</p>
-              <p className="truncate text-xs text-slate-500">
-                {row.actor?.name || row.actor?.email || 'System'}
-                {row.targetType ? ` · ${row.targetType}` : ''}
-                {row.status === 'fail' ? ' · failed' : ''}
-              </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <p className="text-[11px] text-slate-400">{timeAgo(row.createdAt)}</p>
-              <span className={`mt-1 inline-block h-1.5 w-1.5 rounded-full ${row.status === 'fail' ? 'bg-rose-500' : style.dot}`} />
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-const QUICK_ACTIONS = [
-  {
-    to: '/admin/users',
-    label: 'Manage people',
-    note: 'Create accounts and control access',
-    icon: Users,
-    chip: 'bg-indigo-50 text-indigo-600 ring-indigo-100',
-    glow: 'from-indigo-500/10',
-  },
-  {
-    to: '/admin/sessions',
-    label: 'Live sessions',
-    note: 'See every device that is signed in',
-    icon: Fingerprint,
-    chip: 'bg-sky-50 text-sky-600 ring-sky-100',
-    glow: 'from-sky-500/10',
-  },
-  {
-    to: '/admin/audit-logs',
-    label: 'Audit trail',
-    note: 'Read every action, attempt and change',
-    icon: ScrollText,
-    chip: 'bg-violet-50 text-violet-600 ring-violet-100',
-    glow: 'from-violet-500/10',
-  },
-];
 
 export default function AdminDashboard() {
-  const user = useAuth((state) => state.user);
   const [days, setDays] = useState(14);
   const reduceMotion = useReducedMotion();
-  const now = useNow(1000);
 
   const overview = useQuery({
     queryKey: ['admin-overview', days],
@@ -271,48 +171,81 @@ export default function AdminDashboard() {
   const sessions = data?.sessions;
   const signins = data?.signins;
   const activity = data?.activity;
-  const firstName = user?.name?.split(' ')[0] || 'there';
+
+  const daily = useMemo(() => {
+    const rows = activity?.daily ?? [];
+    const windowSize = days <= 7 ? 3 : 7;
+    return rows.map((row, i) => {
+      const start = Math.max(0, i - windowSize + 1);
+      const slice = rows.slice(start, i + 1);
+      const avg = slice.reduce((sum, item) => sum + (item.total || 0), 0) / Math.max(1, slice.length);
+      return { ...row, avg: Math.round(avg * 10) / 10 };
+    });
+  }, [activity?.daily, days]);
+
+  const hasDaily = daily.some((day) => day.total > 0);
+  const avgWindow = days <= 7 ? 3 : 7;
+  const busiestDay = daily.reduce((best, row) => (row.total > (best?.total ?? -1) ? row : best), null);
+
+  if (overview.isError && !data) {
+    return (
+      <Card>
+        <ErrorState message="The dashboard could not be loaded. Check the connection and try again." onRetry={() => overview.refetch()} />
+      </Card>
+    );
+  }
 
   const roleData = (staff?.roles ?? [])
     .filter((row) => row.total > 0)
     .map((row) => ({
-      ...row,
-      name: roleLabel(row.role),
-      color: ROLE_COLORS[row.role] ?? COLORS.indigo,
+      label: roleLabel(row.role),
+      value: row.total,
+      color: ROLE_COLORS[row.role] ?? C.cobalt,
     }));
+  const roleTotal = roleData.reduce((s, r) => s + r.value, 0);
 
-  const moduleData = (activity?.modules ?? []).slice(0, 6).map((row, index) => ({
-    name: MODULE_LABEL[row.key] ?? row.key,
-    count: row.count,
-    color: BAR_COLORS[index % BAR_COLORS.length],
+  const moduleData = (activity?.modules ?? []).slice(0, 6).map((row) => ({
+    label: MODULE_LABEL[row.key] ?? row.key,
+    value: row.count,
   }));
 
-  const hasDaily = (activity?.daily ?? []).some((day) => day.total > 0);
+  const deviceData = (sessions?.devices ?? [])
+    .filter((d) => d.count > 0)
+    .map((d) => ({
+      label: DEVICE_LABEL[d.type] ?? d.type,
+      value: d.count,
+      color: DEVICE_COLORS[d.type] ?? C.cobalt,
+    }));
+
+  const statusSegments = staff
+    ? [
+        { label: 'Active', value: staff.active, color: C.cobalt },
+        { label: 'Pending setup', value: staff.pending, color: C.gold },
+        { label: 'Disabled', value: staff.disabled, color: C.stone },
+      ]
+    : [];
+  const statusTotal = statusSegments.reduce((s, x) => s + x.value, 0);
+  const onlinePct = sessions?.active ? Math.round((sessions.online / sessions.active) * 100) : 0;
 
   return (
     <div className="space-y-6">
-      <header className="animate-rise flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
-              <Clock3 className="h-4 w-4 text-brand-500" />
-              {formatEthiopian(now, { time: true })}
-            </p>
+      <header className="animate-rise flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
+            <span className="tassel-tick" aria-hidden="true" />
+            Administration
+            <span className="text-line-strong">·</span>
+            <EthiopianClock />
             <LiveStamp updatedAt={overview.dataUpdatedAt} label="Live" />
-          </div>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">
-            Good to see you, <span className="text-brand-gradient">{firstName}</span>
+          </p>
+          <h1 className="font-display mt-1.5 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
+            Operations overview
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-            A live picture of the school’s accounts, sessions and security activity. Every number below is read from the database.
+          <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-ink-soft">
+            Accounts, sessions and security activity across the college. Figures come straight from live records and refresh every 30 seconds.
           </p>
         </div>
-
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="success" className="hidden sm:inline-flex">
-            <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-current" />
-            Live data
-          </Badge>
           <RangePicker days={days} onChange={setDays} />
           <Button variant="secondary" size="sm" onClick={() => overview.refetch()} loading={overview.isFetching}>
             <RefreshCw className="h-3.5 w-3.5" />
@@ -321,270 +254,321 @@ export default function AdminDashboard() {
         </div>
       </header>
 
-      {overview.isError && !data ? (
-        <Card className="p-2">
-          <ErrorState message="The dashboard could not be loaded. Check the connection and try again." onRetry={() => overview.refetch()} />
-        </Card>
-      ) : overview.isLoading ? (
+      {overview.isLoading || !data ? (
         <>
           <SkeletonStats />
-          <div className="grid gap-5 lg:grid-cols-3">
-            <Card className="p-6 lg:col-span-2">
+          <div className="grid gap-5 lg:grid-cols-12">
+            <Card className="p-6 lg:col-span-8">
               <Skeleton className="h-5 w-44" />
-              <SkeletonChart height={240} compact />
+              <ChartSkeleton height={280} />
             </Card>
-            <Card className="p-6">
+            <Card className="p-6 lg:col-span-4">
               <Skeleton className="h-5 w-32" />
-              <div className="mt-8 flex justify-center">
-                <Skeleton className="h-40 w-40 rounded-full" />
-              </div>
+              <ChartSkeleton height={280} />
             </Card>
           </div>
         </>
-      ) : data ? (
+      ) : (
         <>
+          {/* Stats — numbers only */}
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
-              icon={Users}
-              tone="indigo"
               label="Staff accounts"
               value={number(staff.total)}
               hint={`${number(staff.active)} active · ${number(staff.pending)} awaiting setup`}
-              style={{ animationDelay: '0ms' }}
+              tone="indigo"
             />
             <StatCard
-              icon={MonitorSmartphone}
-              tone="sky"
               label="Online now"
               value={number(sessions.online)}
               hint={`${number(sessions.signedIn)} people signed in · ${number(sessions.active)} live sessions`}
-              style={{ animationDelay: '60ms' }}
-              badge={
-                sessions.away ? (
-                  <Badge tone="neutral">{number(sessions.away)} away</Badge>
-                ) : (
-                  <Badge tone="success">Everyone is active</Badge>
-                )
-              }
+              tone="emerald"
             />
             <StatCard
-              icon={LogIn}
-              tone="emerald"
-              label={`Sign-ins · ${days} days`}
+              label={`Sign-in success · ${days} days`}
               value={signins.rate === null ? '—' : `${signins.rate}%`}
               hint={`${number(signins.success)} successful · ${number(signins.failed)} failed`}
-              style={{ animationDelay: '120ms' }}
+              tone="amber"
             />
             <StatCard
-              icon={CircleAlert}
-              tone="rose"
               label={`Failed actions · ${days} days`}
               value={number(activity.failed)}
               hint={`${number(staff.locked)} locked · ${number(sessions.terminated)} sessions ended`}
-              style={{ animationDelay: '180ms' }}
+              tone="rose"
             />
           </section>
 
-          <section className="grid gap-5 lg:grid-cols-3">
-            <Card className="overflow-hidden lg:col-span-2">
-              <CardHeader
-                icon={Activity}
-                title="Platform activity"
-                subtitle={`Every action recorded in the last ${days} days.`}
-                action={
-                  <div className="hidden items-center gap-3 text-[11px] font-medium text-slate-500 sm:flex">
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS.indigo }} />
-                      Successful
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: COLORS.rose }} />
-                      Failed
-                    </span>
-                  </div>
-                }
-              />
-              <CardBody>
-                {hasDaily ? (
-                  <div className="h-[260px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={activity.daily} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="success-fill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor={COLORS.indigo} stopOpacity={0.34} />
-                            <stop offset="100%" stopColor={COLORS.indigo} stopOpacity={0.02} />
-                          </linearGradient>
-                          <linearGradient id="fail-fill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor={COLORS.rose} stopOpacity={0.26} />
-                            <stop offset="100%" stopColor={COLORS.rose} stopOpacity={0.02} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="4 7" vertical={false} stroke="#e2e8f0" />
-                        <XAxis
-                          dataKey="date"
-                          tickFormatter={(value) => formatEthiopianShort(new Date(`${value}T12:00:00+03:00`))}
-                          tick={{ fontSize: 11, fill: '#94a3b8' }}
-                          axisLine={false}
-                          tickLine={false}
-                          minTickGap={24}
-                        />
-                        <YAxis
-                          allowDecimals={false}
-                          tick={{ fontSize: 11, fill: '#94a3b8' }}
-                          axisLine={false}
-                          tickLine={false}
-                          width={38}
-                        />
-                        <Tooltip content={<ActivityTooltip />} cursor={{ stroke: '#c7d2fe', strokeWidth: 1 }} />
-                        <Area
-                          type="monotone"
-                          dataKey="success"
-                          name="Successful"
-                          stroke={COLORS.indigo}
-                          strokeWidth={2.5}
-                          fill="url(#success-fill)"
-                          isAnimationActive={!reduceMotion}
-                          animationDuration={900}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="fail"
-                          name="Failed"
-                          stroke={COLORS.rose}
-                          strokeWidth={2}
-                          fill="url(#fail-fill)"
-                          isAnimationActive={!reduceMotion}
-                          animationDuration={1100}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
-                ) : (
-                  <ChartEmpty />
-                )}
-              </CardBody>
-            </Card>
+          {/* Row A: hero activity + team mix */}
+          <section className="grid gap-5 lg:grid-cols-12">
+            <ChartCard
+              className="lg:col-span-12 xl:col-span-8"
+              title="Platform activity"
+              subtitle={`Successful and failed actions recorded each day over the last ${days} days.`}
+              icon={Activity}
+              action={
+                <div className="hidden items-center gap-3 text-[11px] font-medium text-muted sm:flex">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: C.cobalt }} />
+                    Successful
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: C.coral }} />
+                    Failed
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: C.gold }} />
+                    {avgWindow}-day average
+                  </span>
+                </div>
+              }
+              bodyClassName="pt-4"
+            >
+              {hasDaily ? (
+                <div className="h-[290px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={daily} margin={{ top: 8, right: 8, left: -18, bottom: 0 }} barGap={2}>
+                      <CartesianGrid stroke={gridStroke} vertical={false} />
+                      <XAxis
+                        dataKey="date"
+                        tickFormatter={(value) => formatEthiopianShort(new Date(`${value}T12:00:00+03:00`))}
+                        tick={axisTick}
+                        axisLine={false}
+                        tickLine={false}
+                        minTickGap={26}
+                      />
+                      <YAxis allowDecimals={false} tick={axisTick} axisLine={false} tickLine={false} width={42} />
+                      <RechartsTooltip
+                        cursor={tooltipCursorLine}
+                        content={
+                          <ChartTooltip
+                            labelFormatter={(label) => formatEthiopian(new Date(`${label}T12:00:00+03:00`))}
+                            formatValue={(v) => number(v)}
+                          />
+                        }
+                      />
+                      <Bar
+                        dataKey="success"
+                        name="Successful"
+                        fill={C.cobalt}
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={18}
+                        isAnimationActive={!reduceMotion}
+                        animationDuration={800}
+                      />
+                      <Bar
+                        dataKey="fail"
+                        name="Failed"
+                        fill={C.coral}
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={18}
+                        isAnimationActive={!reduceMotion}
+                        animationDuration={900}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="avg"
+                        name={`${avgWindow}-day average`}
+                        stroke={C.gold}
+                        strokeWidth={2}
+                        dot={false}
+                        activeDot={{ r: 4, fill: C.gold, stroke: '#fff', strokeWidth: 2 }}
+                        isAnimationActive={!reduceMotion}
+                        animationDuration={1000}
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <ChartEmpty message="No actions were recorded in this window." height={290} />
+              )}
+            </ChartCard>
 
-            <Card>
-              <CardHeader icon={Users} title="Team mix" subtitle="Accounts by role." />
-              <CardBody>
-                {roleData.length ? (
-                  <>
-                    <div className="relative h-[196px]">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={roleData}
-                            dataKey="total"
-                            nameKey="name"
-                            innerRadius={58}
-                            outerRadius={82}
-                            paddingAngle={4}
-                            cornerRadius={7}
-                            stroke="none"
-                            isAnimationActive={!reduceMotion}
-                            animationDuration={900}
-                          >
-                            {roleData.map((entry) => (
-                              <Cell key={entry.role} fill={entry.color} />
-                            ))}
-                          </Pie>
-                          <Tooltip content={<SliceTooltip />} />
-                        </PieChart>
-                      </ResponsiveContainer>
-                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                        <p className="text-2xl font-bold text-slate-900">{number(staff.total)}</p>
-                        <p className="text-[11px] font-medium text-slate-400">staff accounts</p>
+            <ChartCard
+              className="lg:col-span-12 xl:col-span-4"
+              title="Staff by role"
+              subtitle="Accounts across the four college roles."
+              icon={Users}
+              bodyClassName="flex flex-col justify-between gap-4 pt-4"
+            >
+              {roleTotal ? (
+                <>
+                  <DonutChart
+                    data={roleData}
+                    centerValue={number(staff.total)}
+                    centerLabel="staff accounts"
+                    formatValue={(v) => number(v)}
+                    size={190}
+                    thickness={24}
+                  />
+                  <LegendRows
+                    columns={1}
+                    formatValue={(v) => number(v)}
+                    items={roleData.map((r) => ({
+                      label: r.label,
+                      value: r.value,
+                      color: r.color,
+                      share: Math.round((r.value / roleTotal) * 100),
+                    }))}
+                  />
+                </>
+              ) : (
+                <ChartEmpty message="Accounts will appear here as the team is added." height={270} />
+              )}
+            </ChartCard>
+          </section>
+
+          {/* Row B: status, areas, presence */}
+          <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-12">
+            <ChartCard
+              className="xl:col-span-4"
+              title="Account status"
+              subtitle="How staff accounts stand right now."
+              icon={ShieldCheck}
+              bodyClassName="flex flex-col gap-5"
+            >
+              {statusTotal ? (
+                <>
+                  <div>
+                    <p className="tabular text-[28px] font-semibold leading-none tracking-[-0.02em] text-ink">
+                      {number(staff.active)}
+                      <span className="ml-2 text-[13px] font-medium text-muted">of {number(statusTotal)} active</span>
+                    </p>
+                    <StackedBar className="mt-4" segments={statusSegments} height={12} />
+                  </div>
+                  <LegendRows
+                    columns={1}
+                    formatValue={(v) => number(v)}
+                    items={statusSegments.map((s) => ({
+                      label: s.label,
+                      value: s.value,
+                      color: s.color,
+                      share: statusTotal ? Math.round((s.value / statusTotal) * 100) : 0,
+                    }))}
+                  />
+                  <div className="grid grid-cols-3 gap-3 border-t border-line/80 pt-4">
+                    {[
+                      { label: 'Verified', value: number(staff.verified) },
+                      { label: `New · ${days}d`, value: number(staff.new) },
+                      { label: 'Locked', value: number(staff.locked) },
+                    ].map((item) => (
+                      <div key={item.label}>
+                        <p className="tabular font-mono text-[15px] font-semibold text-ink">{item.value}</p>
+                        <p className="mt-0.5 text-[11px] text-muted">{item.label}</p>
                       </div>
-                    </div>
-                    <ul className="mt-1 grid grid-cols-2 gap-x-3 gap-y-2">
-                      {roleData.map((entry) => (
-                        <li key={entry.role} className="flex items-center gap-2 text-xs">
-                          <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
-                          <span className="min-w-0 flex-1 truncate text-slate-500">{entry.name}</span>
-                          <span className="font-semibold text-slate-700">{number(entry.total)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : (
-                  <ChartEmpty message="Accounts will appear here as the team is added." />
-                )}
-              </CardBody>
-            </Card>
-          </section>
-
-          <section className="grid gap-5 lg:grid-cols-3">
-            <Card className="overflow-hidden lg:col-span-2">
-              <CardHeader
-                icon={BarChart3}
-                title="Activity by area"
-                subtitle="Where the last few weeks of changes happened."
-                action={<Badge tone="brand">{number(activity.total)} events</Badge>}
-              />
-              <CardBody>
-                {moduleData.length ? (
-                  <div className="h-[250px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={moduleData} layout="vertical" margin={{ top: 2, right: 16, left: 4, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="4 7" horizontal={false} stroke="#e2e8f0" />
-                        <XAxis type="number" hide allowDecimals={false} />
-                        <YAxis
-                          type="category"
-                          dataKey="name"
-                          width={124}
-                          tick={{ fontSize: 11, fill: '#64748b' }}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip
-                          cursor={{ fill: 'rgba(99, 102, 241, 0.06)' }}
-                          contentStyle={{
-                            borderRadius: 16,
-                            border: '1px solid #f1f5f9',
-                            boxShadow: '0 20px 45px -25px rgba(15,23,42,.45)',
-                            fontSize: 12,
-                          }}
-                        />
-                        <Bar
-                          dataKey="count"
-                          name="Actions"
-                          radius={[0, 8, 8, 0]}
-                          barSize={18}
-                          isAnimationActive={!reduceMotion}
-                          animationDuration={850}
-                        >
-                          {moduleData.map((entry) => (
-                            <Cell key={entry.name} fill={entry.color} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
+                    ))}
                   </div>
-                ) : (
-                  <ChartEmpty message="No audited action has been recorded in this window." />
-                )}
-              </CardBody>
-            </Card>
+                </>
+              ) : (
+                <ChartEmpty message="No staff accounts recorded yet." height={250} />
+              )}
+            </ChartCard>
 
-            <Card>
-              <CardHeader icon={Fingerprint} title="Signed-in devices" subtitle="Live sessions by type." />
-              <CardBody>
-                <Devices data={sessions.devices} />
-              </CardBody>
-            </Card>
+            <ChartCard
+              className="xl:col-span-4"
+              title="Activity by area"
+              subtitle="Where changes happened in this window."
+              icon={Activity}
+              action={<span className="tabular font-mono text-[11px] text-muted">{number(activity.total)} events</span>}
+            >
+              {moduleData.length ? (
+                <HorizontalBars data={moduleData} formatValue={(v) => number(v)} accentIndex={0} className="pt-1" />
+              ) : (
+                <ChartEmpty message="No audited action has been recorded in this window." height={250} />
+              )}
+            </ChartCard>
+
+            <ChartCard
+              className="md:col-span-2 xl:col-span-4"
+              title="Session presence"
+              subtitle="People online out of every live session."
+              icon={MonitorSmartphone}
+              bodyClassName="flex flex-col items-center justify-between gap-3"
+            >
+              <RadialGauge
+                value={onlinePct}
+                displayValue={number(sessions.online)}
+                label="people online now"
+                sublabel={`${onlinePct}% of ${number(sessions.active)} live sessions`}
+                size={196}
+                thickness={13}
+                color={C.cobalt}
+              />
+              <div className="grid w-full grid-cols-3 gap-3 border-t border-line/80 pt-4">
+                {[
+                  { label: 'Signed in', value: number(sessions.signedIn) },
+                  { label: 'Away', value: number(sessions.away) },
+                  { label: `Ended · ${days}d`, value: number(sessions.terminated) },
+                ].map((item) => (
+                  <div key={item.label} className="text-center">
+                    <p className="tabular font-mono text-[15px] font-semibold text-ink">{item.value}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">{item.label}</p>
+                  </div>
+                ))}
+              </div>
+            </ChartCard>
           </section>
 
-          <section className="grid gap-5 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
+          {/* Row C: devices, heatmap, recent activity */}
+          <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-12">
+            <ChartCard
+              className="xl:col-span-4"
+              title="Signed-in devices"
+              subtitle="Live sessions by device type."
+              icon={Fingerprint}
+              bodyClassName="flex flex-col justify-center gap-2"
+            >
+              {deviceData.length ? (
+                <PolarFan
+                  data={deviceData}
+                  centerValue={number(sessions.active)}
+                  centerLabel="live sessions"
+                  formatValue={(v) => number(v)}
+                  columns={1}
+                />
+              ) : (
+                <ChartEmpty message="No device is signed in at the moment." height={250} />
+              )}
+            </ChartCard>
+
+            <ChartCard
+              className="xl:col-span-4"
+              title="Activity calendar"
+              subtitle={`Daily action volume over the last ${days} days.`}
+              icon={Clock3}
+              bodyClassName="flex flex-col justify-center"
+            >
+              {hasDaily ? (
+                <>
+                  <div className="mx-auto w-full max-w-[300px]">
+                    <ActivityHeatmap days={activity.daily} />
+                  </div>
+                  <div className="mt-5 grid w-full grid-cols-3 gap-3 border-t border-line/80 pt-4">
+                    {[
+                      { label: 'Total actions', value: number(activity.total) },
+                      { label: 'Busiest day', value: busiestDay ? number(busiestDay.total) : '—' },
+                      { label: 'Failed', value: number(activity.failed) },
+                    ].map((item) => (
+                      <div key={item.label} className="text-center">
+                        <p className="tabular font-mono text-[15px] font-semibold text-ink">{item.value}</p>
+                        <p className="mt-0.5 text-[11px] text-muted">{item.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <ChartEmpty message="Daily activity will appear here." height={230} />
+              )}
+            </ChartCard>
+
+            <Card className="flex flex-col overflow-hidden xl:col-span-4">
               <CardHeader
-                icon={ShieldCheck}
                 title="Recent activity"
-                subtitle="The latest audited actions across the system."
+                subtitle="Latest audited actions across the system."
+                icon={ShieldCheck}
                 action={
                   <Link
-                    to="/admin/audit"
-                    className="focus-ring inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold text-brand-600 transition hover:bg-brand-50"
+                    to="/admin/audit-logs"
+                    className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-brand-700 transition-colors hover:bg-brand-50"
                   >
                     Open audit
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -595,36 +579,34 @@ export default function AdminDashboard() {
                 <RecentActivity rows={activity.recent} />
               </CardBody>
             </Card>
-
-            <Card>
-              <CardHeader icon={Sparkles} title="Quick actions" subtitle="The tools used most." />
-              <CardBody className="space-y-2.5">
-                {QUICK_ACTIONS.map((action) => (
-                  <Link
-                    key={action.to}
-                    to={action.to}
-                    className="hover-lift group flex items-center gap-3 rounded-2xl border border-slate-100 bg-white/70 p-3.5"
-                  >
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${action.chip}`}>
-                      <action.icon className="h-4.5 w-4.5" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-slate-800">{action.label}</span>
-                      <span className="mt-0.5 block truncate text-xs text-slate-500">{action.note}</span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-500" />
-                  </Link>
-                ))}
-              </CardBody>
-            </Card>
           </section>
 
-          <p className="flex items-center justify-center gap-2 pt-1 text-center text-[11px] text-slate-400">
-            <CircleCheck className="h-3.5 w-3.5 text-emerald-500" />
-            All figures come from live accounts, sessions and audit records. Counts refresh every 30 seconds.
+          {/* Quick actions */}
+          <section className="grid gap-4 sm:grid-cols-3">
+            {QUICK_ACTIONS.map((action) => (
+              <Link
+                key={action.to}
+                to={action.to}
+                className="focus-ring group flex items-center gap-3 rounded-[16px] border border-line bg-white px-4 py-3.5 transition-colors hover:border-ink/20 hover:bg-paper-2"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-paper-2 text-ink-soft ring-1 ring-line">
+                  <action.icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold text-ink">{action.label}</span>
+                  <span className="mt-0.5 block truncate text-[11.5px] text-muted">{action.note}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+              </Link>
+            ))}
+          </section>
+
+          <p className="flex items-center justify-center gap-2 pt-1 text-center text-[11px] text-muted">
+            <CircleAlert className="h-3.5 w-3.5 text-gold-600" />
+            Counts come from live accounts, sessions and audit records.
           </p>
         </>
-      ) : null}
+      )}
     </div>
   );
 }

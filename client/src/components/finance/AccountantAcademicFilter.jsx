@@ -46,7 +46,7 @@ export default function AccountantAcademicFilter({
   }, [structureData?.batches]);
 
   const departments = structureData?.departments || [];
-  const programs = structureData?.programs || [];
+  const programs = useMemo(() => structureData?.programs || [], [structureData?.programs]);
 
   // Cascading programmes for selected batch / department
   const filteredPrograms = useMemo(() => {
@@ -107,19 +107,19 @@ export default function AccountantAcademicFilter({
   const canApply = Boolean(selectedBatch || selectedDepartment || selectedProgram);
 
   return (
-    <Card className="border-slate-200 shadow-sm">
+    <Card>
       <CardBody className="p-4 sm:p-5">
         <div className="flex flex-col gap-4">
           {/* Header indicator */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-800 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-ink-soft">
               <Filter className="h-4 w-4 text-brand-600" />
-              <span>Academic Filter: Batch → Department → Programme</span>
+              <span>Academic filter: batch, department, programme</span>
             </div>
             {isApplied && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Active Filter Applied
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf5f2] px-2.5 py-0.5 text-[11px] font-semibold text-teal ring-1 ring-[#cfe5df]">
+                <span className="h-1.5 w-1.5 rounded-full bg-teal" />
+                Active filter applied
               </span>
             )}
           </div>
@@ -128,17 +128,17 @@ export default function AccountantAcademicFilter({
           <div className="grid gap-3 sm:grid-cols-3">
             {/* 1. Batch */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1 flex items-center gap-1.5">
+              <label className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-ink-soft">
                 <Layers className="h-3.5 w-3.5 text-brand-600" />
-                <span>1. Batch <span className="text-rose-500">*</span></span>
+                <span>1. Batch <span className="text-coral">*</span></span>
               </label>
               <select
                 value={selectedBatch}
                 onChange={(e) => handleBatchChange(e.target.value)}
                 disabled={isLoading}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50"
+                className="focus-ring w-full rounded-[10px] border border-line-strong bg-white px-3 py-2 text-xs font-medium text-ink transition-colors focus:border-brand-400 disabled:bg-paper-2 disabled:text-muted"
               >
-                <option value="">-- Select Batch --</option>
+                <option value="">Select a batch</option>
                 {batches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.code ? `${b.code} — ` : ''}{b.name} ({String(b.category || 'regular').toUpperCase()})
@@ -149,17 +149,17 @@ export default function AccountantAcademicFilter({
 
             {/* 2. Department */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1 flex items-center gap-1.5">
-                <Building2 className="h-3.5 w-3.5 text-indigo-600" />
+              <label className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-ink-soft">
+                <Building2 className="h-3.5 w-3.5 text-teal" />
                 <span>2. Department</span>
               </label>
               <select
                 value={selectedDepartment}
                 onChange={(e) => handleDepartmentChange(e.target.value)}
                 disabled={isLoading}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50"
+                className="focus-ring w-full rounded-[10px] border border-line-strong bg-white px-3 py-2 text-xs font-medium text-ink transition-colors focus:border-brand-400 disabled:bg-paper-2 disabled:text-muted"
               >
-                <option value="">-- Select Department --</option>
+                <option value="">Select a department</option>
                 {departments.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name} {d.code ? `(${d.code})` : ''}
@@ -170,17 +170,17 @@ export default function AccountantAcademicFilter({
 
             {/* 3. Programme */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1 flex items-center gap-1.5">
-                <BookOpen className="h-3.5 w-3.5 text-cyan-600" />
+              <label className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold text-ink-soft">
+                <BookOpen className="h-3.5 w-3.5 text-gold-600" />
                 <span>3. Programme</span>
               </label>
               <select
                 value={selectedProgram}
                 onChange={(e) => setSelectedProgram(e.target.value)}
                 disabled={isLoading}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:bg-slate-50"
+                className="focus-ring w-full rounded-[10px] border border-line-strong bg-white px-3 py-2 text-xs font-medium text-ink transition-colors focus:border-brand-400 disabled:bg-paper-2 disabled:text-muted"
               >
-                <option value="">All Programmes</option>
+                <option value="">All programmes</option>
                 {filteredPrograms.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -192,13 +192,13 @@ export default function AccountantAcademicFilter({
 
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-muted">
               {!selectedBatch ? (
-                <span>Step 1: Select a <strong className="text-slate-700">Batch</strong> to initiate filtering.</span>
+                <span>Step 1: select a <strong className="font-semibold text-ink-soft">batch</strong> to begin filtering.</span>
               ) : !selectedDepartment ? (
-                <span>Step 2: Confirm or choose the target <strong className="text-slate-700">Department</strong>.</span>
+                <span>Step 2: confirm or choose the target <strong className="font-semibold text-ink-soft">department</strong>.</span>
               ) : (
-                <span>Step 3: Choose a specific <strong className="text-slate-700">Programme</strong> or leave as all programmes.</span>
+                <span>Step 3: choose a specific <strong className="font-semibold text-ink-soft">programme</strong>, or leave it as all programmes.</span>
               )}
             </p>
 
@@ -211,7 +211,7 @@ export default function AccountantAcademicFilter({
                   onClick={onReset}
                   className="text-xs"
                 >
-                  <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                  <RotateCcw className="mr-1 h-3.5 w-3.5" />
                   Reset
                 </Button>
               )}
@@ -222,10 +222,10 @@ export default function AccountantAcademicFilter({
                 size="sm"
                 onClick={onApply}
                 disabled={!canApply}
-                className="text-xs font-semibold px-4"
+                className="px-4 text-xs font-semibold"
               >
-                <Eye className="h-3.5 w-3.5 mr-1.5" />
-                View Records
+                <Eye className="mr-1.5 h-3.5 w-3.5" />
+                View records
               </Button>
             </div>
           </div>
@@ -235,15 +235,15 @@ export default function AccountantAcademicFilter({
   );
 }
 
-export function SelectToViewCard({ title = 'Select to View', message = 'Please select a Batch, Department, or Programme in the filter above, then click View Records to display matching data.' }) {
+export function SelectToViewCard({ title = 'Select to view', message = 'Please select a batch, department, or programme in the filter above, then click View records to display matching data.' }) {
   return (
-    <Card className="border-dashed border-slate-200 bg-slate-50/50">
+    <Card className="border-dashed bg-paper-2/50">
       <CardBody className="py-16 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 shadow-sm">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[14px] bg-paper text-brand-600 ring-1 ring-line">
           <Filter className="h-7 w-7" />
         </div>
-        <h3 className="mt-4 text-base font-bold text-slate-800">{title}</h3>
-        <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
+        <h3 className="mt-4 text-base font-semibold text-ink">{title}</h3>
+        <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-muted">
           {message}
         </p>
       </CardBody>

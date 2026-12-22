@@ -15,7 +15,7 @@ function pageItems(page, pages) {
 }
 
 const arrow =
-  'focus-ring inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-slate-500 transition hover:bg-white hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-40';
+  'focus-ring inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-line-strong bg-white text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function Pagination({ page, pages, total, limit, onPage, onLimit, className = '' }) {
   if (!total) return null;
@@ -24,17 +24,17 @@ export default function Pagination({ page, pages, total, limit, onPage, onLimit,
   const to = Math.min(total, page * limit);
 
   return (
-    <div className={`flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between ${className}`}>
-      <p className="text-xs text-slate-500">
-        Showing <span className="font-semibold text-slate-700">{from}</span>–
-        <span className="font-semibold text-slate-700">{to}</span> of{' '}
-        <span className="font-semibold text-slate-700">{total}</span>
+    <div className={`flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between ${className}`}>
+      <p className="text-xs text-muted">
+        Showing <span className="font-semibold text-ink">{from}</span>–
+        <span className="font-semibold text-ink">{to}</span> of{' '}
+        <span className="font-semibold text-ink">{total}</span>
         {onLimit ? (
           <select
             value={limit}
             onChange={(event) => onLimit(Number(event.target.value))}
             aria-label="Rows per page"
-            className="focus-ring ml-2 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-600"
+            className="focus-ring ml-2 rounded-lg border border-line-strong bg-white px-2 py-1 text-xs font-semibold text-ink-soft"
           >
             {[10, 20, 25, 50].map((size) => (
               <option key={size} value={size}>
@@ -63,16 +63,16 @@ export default function Pagination({ page, pages, total, limit, onPage, onLimit,
               type="button"
               onClick={() => onPage(item)}
               aria-current={item === page ? 'page' : undefined}
-              className={`focus-ring inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-xs font-semibold transition ${
+              className={`focus-ring inline-flex h-9 min-w-9 items-center justify-center rounded-[10px] px-2 text-xs font-semibold transition-colors ${
                 item === page
-                  ? 'brand-gradient text-white shadow-md shadow-brand-600/20'
-                  : 'border border-slate-200 bg-white/80 text-slate-500 hover:bg-white hover:text-slate-800'
+                  ? 'bg-brand-600 text-white'
+                  : 'border border-line-strong bg-white text-ink-soft hover:bg-paper-2 hover:text-ink'
               }`}
             >
               {item}
             </button>
           ) : (
-            <span key={item} className="px-1 text-xs text-slate-400" aria-hidden="true">
+            <span key={item} className="px-1 text-xs text-muted" aria-hidden="true">
               …
             </span>
           ),

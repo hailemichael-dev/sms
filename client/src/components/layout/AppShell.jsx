@@ -89,7 +89,7 @@ export default function AppShell() {
     <div className="min-h-screen">
       {/* Wide screens: a column that never moves and never scrolls with the page. */}
       <aside
-        className={`glass-header fixed inset-y-0 left-0 z-30 hidden border-r border-white/70 transition-[width] duration-300 lg:block ${
+        className={`glass-header fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-300 lg:block ${
           collapsed ? 'w-20' : 'w-64'
         }`}
       >
@@ -109,7 +109,7 @@ export default function AppShell() {
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Open menu"
-              className="focus-ring rounded-xl p-2.5 text-slate-500 transition hover:bg-white/80 lg:hidden"
+              className="focus-ring rounded-[10px] p-2.5 text-ink-soft transition-colors hover:bg-paper lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -125,7 +125,7 @@ export default function AppShell() {
               }}
               aria-label="Go back"
               title="Go back to previous page"
-              className="focus-ring inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/70 px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur transition hover:bg-white hover:text-slate-900"
+              className="focus-ring inline-flex items-center gap-1.5 rounded-[10px] border border-line-strong bg-white px-2.5 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">Back</span>
@@ -142,9 +142,9 @@ export default function AppShell() {
         </header>
 
         {maintenance?.enabled ? (
-          <div className="border-b border-amber-200/80 bg-amber-50/90">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 text-xs text-amber-900 sm:px-6">
-              <Wrench className="h-4 w-4 shrink-0 text-amber-600" />
+          <div className="border-b border-[#f1e3bc] bg-[#fbf3df]">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-2.5 text-xs text-[#6b5200] sm:px-6">
+              <Wrench className="h-4 w-4 shrink-0 text-gold-600" />
               <p className="min-w-0 flex-1">
                 <span className="font-semibold">Maintenance mode is on.</span> {maintenance.message}
                 {maintenance.until ? ` It is planned to end ${new Date(maintenance.until).toLocaleString()}.` : ''}
@@ -153,7 +153,7 @@ export default function AppShell() {
                 <NavLink
                   to="/admin/settings"
                   state={{ tab: 'maintenance' }}
-                  className="focus-ring rounded-lg bg-white/80 px-2.5 py-1 font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-white"
+                  className="focus-ring rounded-lg bg-white/80 px-2.5 py-1 font-semibold text-[#6b5200] ring-1 ring-[#f1e3bc] hover:bg-white"
                 >
                   Open settings
                 </NavLink>
@@ -162,23 +162,23 @@ export default function AppShell() {
           </div>
         ) : null}
 
-        <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <main className="mx-auto max-w-[1440px] px-4 py-7 sm:px-6 sm:py-8 lg:px-8">
           <Breadcrumbs />
           <Outlet />
         </main>
 
-        <footer className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <footer className="mx-auto max-w-[1440px] px-4 pb-10 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
             <p className="flex flex-wrap items-center gap-2">
               <Badge tone="neutral">SMS - PORTAL</Badge>
               <span>All times shown in the Ethiopian calendar, Africa/Addis_Ababa.</span>
             </p>
             <p className="flex items-center gap-2">
-              <NavLink to="/privacy" className="transition hover:text-slate-600">
+              <NavLink to="/privacy" className="transition-colors hover:text-ink">
                 Privacy
               </NavLink>
               <span aria-hidden="true">·</span>
-              <NavLink to="/terms" className="transition hover:text-slate-600">
+              <NavLink to="/terms" className="transition-colors hover:text-ink">
                 Terms
               </NavLink>
             </p>
@@ -193,7 +193,7 @@ export default function AppShell() {
             type="button"
             aria-label="Close menu"
             onClick={close}
-            className="absolute inset-0 cursor-default bg-slate-900/30 backdrop-blur-sm"
+            className="absolute inset-0 cursor-default bg-ink/35 backdrop-blur-sm"
           />
           <div className="animate-slide-left glass absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-2xl">
             <Sidebar role={user?.role} user={user} onNavigate={close} onClose={close} onSignOut={signOut} />

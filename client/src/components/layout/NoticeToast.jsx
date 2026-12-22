@@ -24,14 +24,14 @@ export default function NoticeToast({ id, notice }) {
   };
 
   return (
-    <div className="animate-rise flex w-full items-start gap-3 rounded-2xl border border-slate-100 bg-white/95 px-4 py-3.5 shadow-2xl backdrop-blur">
-      <span className="brand-gradient mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white">
+    <div className="animate-rise flex w-full items-start gap-3 rounded-[16px] border border-line bg-white px-4 py-3.5 shadow-2xl">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 text-white">
         <Icon className="h-4 w-4" />
       </span>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold leading-snug text-slate-800">{notice?.title}</p>
-        {notice?.body ? <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-slate-500">{notice.body}</p> : null}
+        <p className="text-sm font-semibold leading-snug text-ink">{notice?.title}</p>
+        {notice?.body ? <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">{notice.body}</p> : null}
         <button
           type="button"
           onClick={open}
@@ -46,7 +46,7 @@ export default function NoticeToast({ id, notice }) {
         type="button"
         onClick={() => toast.dismiss(id)}
         aria-label="Dismiss this notice"
-        className="focus-ring rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+        className="focus-ring rounded-[8px] p-1 text-muted transition-colors hover:bg-paper hover:text-ink"
       >
         <X className="h-4 w-4" />
       </button>

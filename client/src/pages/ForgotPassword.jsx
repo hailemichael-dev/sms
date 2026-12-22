@@ -196,9 +196,9 @@ export default function ForgotPassword() {
         ].map(({ n, label }) => (
           <div key={n} className="flex flex-1 flex-col gap-1.5">
             <span
-              className={`h-1.5 w-full rounded-full transition-colors ${STEPS[step] >= n ? 'bg-brand-600' : 'bg-slate-200'}`}
+              className={`h-1.5 w-full rounded-full transition-colors ${STEPS[step] >= n ? 'bg-brand-600' : 'bg-line'}`}
             />
-            <span className={`text-[11px] font-semibold ${STEPS[step] >= n ? 'text-brand-700' : 'text-slate-400'}`}>
+            <span className={`text-[11px] font-semibold ${STEPS[step] >= n ? 'text-brand-700' : 'text-muted'}`}>
               {label}
             </span>
           </div>
@@ -243,7 +243,7 @@ export default function ForgotPassword() {
             Verify code
           </Button>
 
-          <div className="text-center text-sm text-slate-500">
+          <div className="text-center text-sm text-muted">
             {timer.left > 0 ? (
               <span>You can ask for another code in {formatWait(timer.left)}.</span>
             ) : (
@@ -286,7 +286,7 @@ export default function ForgotPassword() {
             {confirm.length > 0 ? (
               <p
                 className={`animate-rise mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${
-                  matches ? 'text-emerald-600' : 'text-rose-500'
+                  matches ? 'text-teal' : 'text-coral'
                 }`}
               >
                 {matches ? <CircleCheck className="animate-pop h-3.5 w-3.5" /> : <TriangleAlert className="h-3.5 w-3.5" />}

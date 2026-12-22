@@ -16,20 +16,18 @@ export default function Brand({
   return (
     <div className={layout === 'row' ? 'flex items-center gap-3' : 'flex flex-col items-center gap-3 text-center'}>
       <span
-        className={`flex ${s.box} shrink-0 items-center justify-center overflow-hidden rounded-xl border ${
-          dark ? 'border-white/15 bg-white p-1' : 'border-slate-200 bg-white p-0.5'
+        className={`flex ${s.box} shrink-0 items-center justify-center overflow-hidden rounded-[10px] border ${
+          dark ? 'border-white/15 bg-white p-1' : 'border-line bg-white p-0.5'
         }`}
       >
         <img src="/icon_logo.png" alt="SMS Portal logo" className="h-full w-full object-contain" />
       </span>
       {compact ? null : (
-        <div>
-          <p className={`${s.title} font-bold tracking-tight ${dark ? 'text-white' : 'text-navy-900'}`}>
-            <span className={dark ? 'text-white' : 'text-brand-700'}>SMS</span>
-            <span className={dark ? 'text-white/40' : 'text-slate-300'}> · </span>
-            <span className={dark ? 'text-white/90' : 'text-slate-800'}>PORTAL</span>
+        <div className="min-w-0">
+          <p className={`${s.title} font-bold leading-tight tracking-[-0.01em] ${dark ? 'text-white' : 'text-ink'}`}>
+            SMS Portal
           </p>
-          <p className={`${s.sub} ${dark ? 'text-slate-300' : 'text-slate-500'}`}>{subtitle}</p>
+          <p className={`${s.sub} truncate ${dark ? 'text-white/60' : 'text-muted'}`}>{subtitle}</p>
         </div>
       )}
     </div>

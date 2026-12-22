@@ -24,9 +24,9 @@ export default function CodeInput({ value, onChange, disabled = false, autoFocus
         {chars.map((c, i) => (
           <div
             key={i}
-            className={`flex h-14 flex-1 items-center justify-center rounded-xl border text-2xl font-bold transition ${
-              c ? 'border-brand-200 bg-brand-50 text-brand-800' : 'border-slate-200 bg-white/80 text-slate-900'
-            } ${!disabled && i === activeIndex && !c ? 'border-brand-400 ring-2 ring-brand-100' : ''}`}
+            className={`flex h-14 flex-1 items-center justify-center rounded-[12px] border text-2xl font-bold transition ${
+              c ? 'border-brand-200 bg-brand-50 text-brand-800' : 'border-line-strong bg-white text-ink'
+            } ${!disabled && i === activeIndex && !c ? 'border-brand-500 ring-2 ring-brand-100' : ''}`}
           >
             {c ? (
               <span key={c} className="animate-pop">

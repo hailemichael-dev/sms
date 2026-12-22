@@ -145,12 +145,12 @@ export default function CommandPalette() {
           setTerm('');
           setActive(0);
         }}
-        className="focus-ring hidden h-9 items-center gap-2 rounded-xl border border-slate-200 bg-white/70 px-2.5 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-800 sm:inline-flex"
+        className="focus-ring hidden h-9 items-center gap-2 rounded-[10px] border border-line-strong bg-white px-2.5 text-xs font-medium text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink sm:inline-flex"
         aria-label="Open command menu"
       >
         <Command className="h-3.5 w-3.5" />
         <span className="hidden md:inline">Jump to</span>
-        <kbd className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">Ctrl K</kbd>
+        <kbd className="rounded-[6px] border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">Ctrl K</kbd>
       </button>
 
       {open
@@ -160,16 +160,16 @@ export default function CommandPalette() {
                 type="button"
                 aria-label="Close command menu"
                 onClick={() => setOpen(false)}
-                className="absolute inset-0 cursor-default bg-slate-950/35 backdrop-blur-sm"
+                className="absolute inset-0 cursor-default bg-ink/35 backdrop-blur-sm"
               />
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-label="Command menu"
-                className="animate-rise relative w-full max-w-xl overflow-hidden rounded-3xl border border-white/80 bg-white shadow-2xl"
+                className="animate-rise relative w-full max-w-xl overflow-hidden rounded-[20px] border border-line bg-white shadow-2xl"
               >
-                <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3.5">
-                  <Search className="h-4 w-4 shrink-0 text-brand-500" />
+                <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
+                  <Search className="h-4 w-4 shrink-0 text-brand-600" />
                   <input
                     ref={input}
                     value={term}
@@ -180,12 +180,12 @@ export default function CommandPalette() {
                     onKeyDown={onPaletteKeyDown}
                     placeholder="Go to a page or search the admin workspace"
                     aria-label="Search pages"
-                    className="h-8 min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+                    className="h-8 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted"
                   />
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="focus-ring rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                    className="focus-ring rounded-[8px] p-1.5 text-muted hover:bg-paper hover:text-ink"
                     aria-label="Close"
                   >
                     <X className="h-4 w-4" />
@@ -200,37 +200,37 @@ export default function CommandPalette() {
                         type="button"
                         onClick={() => go(row.to)}
                         onMouseEnter={() => setActive(index)}
-                        className={`focus-ring flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${
-                          index === active ? 'bg-brand-50 text-brand-800' : 'text-slate-600 hover:bg-slate-50'
+                        className={`focus-ring flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left transition-colors ${
+                          index === active ? 'bg-brand-50 text-brand-800' : 'text-ink-soft hover:bg-paper-2'
                         }`}
                       >
                         <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                            index === active ? 'bg-white text-brand-600 shadow-sm' : 'bg-slate-100 text-slate-500'
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${
+                            index === active ? 'bg-white text-brand-600 ring-1 ring-line' : 'bg-paper text-ink-soft ring-1 ring-line'
                           }`}
                         >
                           <row.icon className="h-4 w-4" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-semibold">{row.label}</span>
-                          <span className="mt-0.5 block truncate text-xs text-slate-500">{row.hint}</span>
+                          <span className="mt-0.5 block truncate text-xs text-muted">{row.hint}</span>
                         </span>
-                        <span className="hidden shrink-0 text-[10px] font-medium text-slate-400 sm:block">{row.keys}</span>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-300" />
+                        <span className="hidden shrink-0 font-mono text-[10px] font-medium text-muted sm:block">{row.keys}</span>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-line-strong" />
                       </button>
                     ))
                   ) : (
                     <div className="px-6 py-10 text-center">
-                      <p className="text-sm font-semibold text-slate-700">Nothing matches</p>
-                      <p className="mt-1 text-xs text-slate-500">Try "users", "maintenance" or "export".</p>
+                      <p className="text-sm font-semibold text-ink">Nothing matches</p>
+                      <p className="mt-1 text-xs text-muted">Try "users", "maintenance" or "export".</p>
                     </div>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-paper-2 px-4 py-2.5 text-[11px] text-muted">
                   <span className="flex items-center gap-3">
-                    <span><kbd className="rounded border border-slate-200 bg-white px-1 py-0.5 font-mono">↑↓</kbd> move</span>
-                    <span><kbd className="rounded border border-slate-200 bg-white px-1 py-0.5 font-mono">↵</kbd> open</span>
+                    <span><kbd className="rounded-[5px] border border-line bg-white px-1 py-0.5 font-mono">↑↓</kbd> move</span>
+                    <span><kbd className="rounded-[5px] border border-line bg-white px-1 py-0.5 font-mono">↵</kbd> open</span>
                   </span>
                   <button
                     type="button"
@@ -238,7 +238,7 @@ export default function CommandPalette() {
                       setOpen(false);
                       setSheet(true);
                     }}
-                    className="focus-ring inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 font-semibold text-brand-600 hover:bg-brand-50"
+                    className="focus-ring inline-flex items-center gap-1.5 rounded-[8px] px-1.5 py-1 font-semibold text-brand-600 hover:bg-brand-50/70"
                   >
                     <Keyboard className="h-3.5 w-3.5" />
                     All shortcuts
@@ -257,24 +257,27 @@ export default function CommandPalette() {
                 type="button"
                 aria-label="Close shortcuts"
                 onClick={() => setSheet(false)}
-                className="absolute inset-0 cursor-default bg-slate-950/40 backdrop-blur-sm"
+                className="absolute inset-0 cursor-default bg-ink/40 backdrop-blur-sm"
               />
               <div
                 role="dialog"
                 aria-modal="true"
                 aria-label="Keyboard shortcuts"
-                className="animate-rise relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl thin-scroll"
+                className="animate-rise relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-[20px] border border-line bg-white p-6 shadow-2xl thin-scroll"
               >
                 <header className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-600">Work faster</p>
-                    <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900">Keyboard shortcuts</h2>
-                    <p className="mt-1 text-sm text-slate-500">They work anywhere in the admin workspace, except while you are typing.</p>
+                    <p className="flex items-center gap-2 text-[11px] font-semibold text-brand-700">
+                      <span className="tassel-tick" aria-hidden="true" />
+                      Work faster
+                    </p>
+                    <h2 className="font-display mt-1 text-xl font-semibold tracking-tight text-ink">Keyboard shortcuts</h2>
+                    <p className="mt-1 text-sm text-muted">They work anywhere in the admin workspace, except while you are typing.</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSheet(false)}
-                    className="focus-ring rounded-xl p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+                    className="focus-ring rounded-[8px] p-2 text-muted hover:bg-paper hover:text-ink"
                     aria-label="Close"
                   >
                     <X className="h-5 w-5" />
@@ -283,36 +286,36 @@ export default function CommandPalette() {
 
                 <div className="mt-6 grid gap-6 sm:grid-cols-2">
                   <section>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Anywhere</h3>
-                    <div className="mt-2 divide-y divide-slate-100 rounded-2xl border border-slate-100">
+                    <h3 className="text-xs font-semibold text-muted">Anywhere</h3>
+                    <div className="mt-2 divide-y divide-line rounded-[14px] border border-line">
                       {[
                         ['Ctrl / ⌘ + K', 'Open the command menu'],
                         ['?', 'Open this shortcut sheet'],
                         ['Esc', 'Close a menu or dialog'],
                       ].map(([key, text]) => (
                         <div key={key} className="flex items-center justify-between gap-4 px-3.5 py-2.5 text-sm">
-                          <span className="text-slate-600">{text}</span>
-                          <kbd className="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">{key}</kbd>
+                          <span className="text-ink-soft">{text}</span>
+                          <kbd className="rounded-[6px] border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">{key}</kbd>
                         </div>
                       ))}
                     </div>
                   </section>
 
                   <section>
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Go to</h3>
-                    <div className="mt-2 divide-y divide-slate-100 rounded-2xl border border-slate-100">
+                    <h3 className="text-xs font-semibold text-muted">Go to</h3>
+                    <div className="mt-2 divide-y divide-line rounded-[14px] border border-line">
                       {PAGES.map((page) => (
                         <button
                           key={page.to}
                           type="button"
                           onClick={() => go(page.to)}
-                          className="focus-ring flex w-full items-center justify-between gap-4 px-3.5 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50"
+                          className="focus-ring flex w-full items-center justify-between gap-4 px-3.5 py-2.5 text-left text-sm text-ink-soft transition-colors hover:bg-paper-2"
                         >
                           <span className="flex items-center gap-2">
-                            <page.icon className="h-3.5 w-3.5 text-slate-400" />
+                            <page.icon className="h-3.5 w-3.5 text-muted" />
                             {page.label}
                           </span>
-                          <kbd className="rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">{page.keys}</kbd>
+                          <kbd className="rounded-[6px] border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">{page.keys}</kbd>
                         </button>
                       ))}
                     </div>

@@ -62,16 +62,16 @@ const navItems = () => [
 ];
 
 const itemClass = ({ isActive }, collapsed) =>
-  `focus-ring group relative flex items-center rounded-2xl text-sm font-medium transition ${
-    collapsed ? 'h-11 w-11 justify-center self-center px-0' : 'gap-3 px-3.5 py-2.5'
+  `focus-ring group relative flex items-center rounded-[10px] text-sm font-medium transition-colors ${
+    collapsed ? 'h-10 w-10 justify-center self-center px-0' : 'gap-3 px-3 py-2'
   } ${
     isActive
-      ? 'brand-gradient text-white shadow-lg shadow-brand-600/25'
-      : 'text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm'
+      ? 'bg-brand-600 text-white'
+      : 'text-ink-soft hover:bg-paper hover:text-ink'
   }`;
 
 const iconClass = ({ isActive }, collapsed) =>
-  `${collapsed ? 'h-5 w-5' : 'h-4 w-4'} shrink-0 transition ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-brand-500'}`;
+  `${collapsed ? 'h-5 w-5' : 'h-4 w-4'} shrink-0 transition-colors ${isActive ? 'text-white' : 'text-muted group-hover:text-ink'}`;
 
 function NavItems({ role, onNavigate, collapsed }) {
   const unread = useUnread({ enabled: role === 'TEACHER' });
@@ -95,12 +95,12 @@ function NavItems({ role, onNavigate, collapsed }) {
             {collapsed ? null : <span className="min-w-0 flex-1 truncate">{item.label}</span>}
             {item.showUnread && unreadCount > 0 ? (
               <span
-                className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                className={`tabular inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
                   collapsed
-                    ? 'absolute right-1 top-1 bg-rose-500 text-white'
+                    ? 'absolute right-1 top-1 bg-coral text-white'
                     : isActive
                       ? 'bg-white/25 text-white'
-                      : 'bg-rose-500 text-white'
+                      : 'bg-coral text-white'
                 }`}
               >
                 {unreadCount > 9 ? '9+' : unreadCount}
@@ -125,7 +125,7 @@ export default function Sidebar({ role, user, onNavigate, onClose, onSignOut, co
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="focus-ring rounded-xl p-2 text-slate-500 transition hover:bg-white"
+            className="focus-ring rounded-xl p-2 text-ink-soft transition hover:bg-white"
           >
             <X className="h-5 w-5" />
           </button>
@@ -135,7 +135,7 @@ export default function Sidebar({ role, user, onNavigate, onClose, onSignOut, co
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
             title={collapsed ? 'Expand menu' : 'Collapse menu'}
-            className="focus-ring rounded-xl p-2 text-slate-500 transition hover:bg-white hover:text-slate-800"
+            className="focus-ring rounded-xl p-2 text-ink-soft transition hover:bg-white hover:text-ink"
           >
             {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
           </button>
@@ -144,7 +144,7 @@ export default function Sidebar({ role, user, onNavigate, onClose, onSignOut, co
 
       <nav className="flex flex-col gap-1.5">
         {collapsed ? null : (
-          <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menu</p>
+          <p className="px-3.5 pb-1 text-[11px] font-semibold text-muted">Menu</p>
         )}
         {role === 'REGISTRAR' ? (
           <RegistrarNav onNavigate={onNavigate} collapsed={collapsed} onExpand={onToggleCollapse} />
@@ -155,10 +155,10 @@ export default function Sidebar({ role, user, onNavigate, onClose, onSignOut, co
         )}
       </nav>
 
-      <div className={`mt-auto rounded-3xl border border-white/70 bg-white/70 shadow-sm ${collapsed ? 'p-2' : 'p-3'}`}>
+      <div className={`mt-auto rounded-[14px] border border-line bg-paper-2 ${collapsed ? 'p-2' : 'p-3'}`}>
         <div className={`flex items-center gap-3 ${collapsed ? 'justify-center' : ''}`}>
           <span
-            className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white"
             title={collapsed ? user?.name || user?.email : undefined}
           >
             {(user?.name || user?.email || 'U')
@@ -172,8 +172,8 @@ export default function Sidebar({ role, user, onNavigate, onClose, onSignOut, co
           {collapsed ? null : (
             <>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-800">{user?.name || user?.email}</p>
-                {user?.name ? <p className="truncate text-xs text-slate-500">{user?.email}</p> : null}
+                <p className="truncate text-sm font-semibold text-ink">{user?.name || user?.email}</p>
+                {user?.name ? <p className="truncate text-xs text-ink-soft">{user?.email}</p> : null}
               </div>
               <RoleBadge role={user?.role} />
             </>
@@ -185,7 +185,7 @@ export default function Sidebar({ role, user, onNavigate, onClose, onSignOut, co
           onClick={onSignOut}
           title={collapsed ? 'Sign out' : undefined}
           aria-label={collapsed ? 'Sign out' : undefined}
-          className={`focus-ring mt-3 flex items-center justify-center gap-2 rounded-2xl bg-slate-900 text-sm font-semibold text-white transition hover:bg-slate-800 ${
+          className={`focus-ring mt-3 flex items-center justify-center gap-2 rounded-[10px] bg-ink text-sm font-semibold text-white transition-colors hover:bg-ink/85 ${
             collapsed ? 'h-10 w-full px-0' : 'w-full px-3 py-2.5'
           }`}
         >

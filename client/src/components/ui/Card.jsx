@@ -1,30 +1,34 @@
 export default function Card({ children, className = '', ...rest }) {
   return (
-    <section className={`glass rounded-3xl ${className}`} {...rest}>
+    <section className={`glass rounded-[20px] ${className}`} {...rest}>
       {children}
     </section>
   );
 }
 
-export function CardHeader({ title, subtitle, icon: Icon, action }) {
+export function CardHeader({ title, subtitle, icon: Icon, action, kicker }) {
   return (
-    <header className="flex items-start justify-between gap-4 border-b border-slate-100/80 px-6 py-5">
-      <div className="flex items-start gap-3">
+    <header className="flex items-start justify-between gap-4 border-b border-line/80 px-5 py-4 sm:px-6">
+      <div className="flex min-w-0 items-start gap-3">
         {Icon ? (
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-            <Icon className="h-4.5 w-4.5" />
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-paper-2 text-ink-soft ring-1 ring-line">
+            <Icon className="h-4 w-4" />
           </span>
         ) : null}
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-          {subtitle ? <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p> : null}
+        <div className="min-w-0">
+          {kicker ? <p className="mb-0.5 text-[11px] font-semibold text-muted">{kicker}</p> : null}
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink">
+            {!Icon ? <span className="tassel-tick" aria-hidden="true" /> : null}
+            <span className="truncate">{title}</span>
+          </h2>
+          {subtitle ? <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{subtitle}</p> : null}
         </div>
       </div>
-      {action}
+      {action ? <div className="shrink-0">{action}</div> : null}
     </header>
   );
 }
 
 export function CardBody({ children, className = '' }) {
-  return <div className={`px-6 py-5 ${className}`}>{children}</div>;
+  return <div className={`px-5 py-5 sm:px-6 ${className}`}>{children}</div>;
 }

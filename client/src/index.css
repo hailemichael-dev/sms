@@ -1,22 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-sans: "Manrope", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
 
-  --color-brand-50: #eff4ff;
-  --color-brand-100: #dce7ff;
-  --color-brand-200: #b9cffd;
-  --color-brand-300: #87aff8;
-  --color-brand-400: #4c82eb;
-  --color-brand-500: #1f5fd8;
-  --color-brand-600: #0a46c2;
-  --color-brand-700: #08369a;
-  --color-brand-800: #072c7d;
-  --color-brand-900: #0b1f4b;
-  --color-navy-900: #0b1f4b;
-  --color-gold-500: #f5b301;
-  --color-sky-brand: #0a46c2;
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dbe6ff;
+  --color-brand-200: #b8ccff;
+  --color-brand-300: #8aa8fb;
+  --color-brand-400: #527fef;
+  --color-brand-500: #2a5ce0;
+  --color-brand-600: #1b49c8;
+  --color-brand-700: #163ca6;
+  --color-brand-800: #133187;
+  --color-brand-900: #0f245f;
+
+  --color-navy-900: #101b3a;
+  --color-gold-500: #e3a008;
+  --color-gold-600: #c98a00;
+  --color-sky-brand: #1b49c8;
+
+  --color-paper: #f4f1ea;
+  --color-paper-2: #faf8f3;
+  --color-ink: #1a1c21;
+  --color-ink-soft: #4c5059;
+  --color-muted: #7c7f87;
+  --color-line: #e6e1d6;
+  --color-line-strong: #d6d0c2;
+  --color-teal: #0e7c72;
+  --color-coral: #c8553d;
+  --color-plum: #6b4ea8;
+  --color-moss: #5f7a3d;
 }
 
 :root {
@@ -32,64 +48,85 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  color: #0f172a;
-  background-color: #f4f6fa;
+  color: #1a1c21;
+  background-color: #f4f1ea;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01" on, "cv11" on;
 }
 
-/* Flat solid canvas — zero gradients or floating blur blobs. */
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat paper canvas. */
 .bg-ambient {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background-color: #f4f6fa;
+  background-color: #f4f1ea;
 }
 
-/* Clean flat elevated surfaces per DESIGN.md. */
+/* Paper surfaces with hairline borders and a quiet shadow. */
 .glass {
   background: #ffffff;
-  border: 1px solid #dde3ee;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  border: 1px solid #e6e1d6;
+  box-shadow: 0 1px 2px rgba(26, 28, 33, 0.03), 0 10px 28px -24px rgba(26, 28, 33, 0.22);
 }
 
 .glass-header {
-  background: #ffffff;
-  border-bottom: 1px solid #dde3ee;
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid #e6e1d6;
+  backdrop-filter: blur(10px);
 }
 
 .glass-soft {
-  background: #f8fafc;
-  border: 1px solid #dde3ee;
+  background: #faf8f3;
+  border: 1px solid #e6e1d6;
 }
 
 .brand-gradient {
-  background-color: #0a46c2;
+  background-color: #1b49c8;
 }
 
 .text-brand-gradient {
-  color: #0b1f4b;
+  color: #1b49c8;
 }
 
 .focus-ring:focus-visible {
-  outline: 2px solid #0a46c2;
+  outline: 2px solid #1b49c8;
   outline-offset: 2px;
 }
 
-/* Shimmer skeleton */
+/* The signature detail: a small gold tassel tick before section headings. */
+.tassel-tick {
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: #e3a008;
+  flex-shrink: 0;
+}
+
+/* Skeleton */
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: #e2e8f0;
+  background: #ebe6db;
 }
 
 .skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: #eef2f7;
-  opacity: 0.65;
+  background: #f5f1e8;
+  opacity: 0.7;
   animation: pulse-skeleton 1.5s ease-in-out infinite;
 }
 
@@ -116,7 +153,6 @@ body {
   animation: fade-in 0.3s ease both;
 }
 
-/* Motion. Every one of these is switched off for people who ask for less motion. */
 .animate-pop {
   animation: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
@@ -138,33 +174,6 @@ body {
   40%, 60% { transform: translateX(7px); }
 }
 
-.animate-float {
-  animation: float 5.5s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-8px) rotate(-2deg); }
-}
-
-.animate-bob {
-  animation: bob 3.6s ease-in-out infinite;
-}
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
-.animate-pulse-ring {
-  animation: pulse-ring 3s ease-out infinite;
-}
-
-@keyframes pulse-ring {
-  0% { transform: scale(0.85); opacity: 0.5; }
-  70%, 100% { transform: scale(1.3); opacity: 0; }
-}
-
 .animate-pulse-dot {
   animation: pulse-dot 1.8s ease-in-out infinite;
 }
@@ -172,32 +181,6 @@ body {
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.4; transform: scale(0.7); }
-}
-
-.animate-sweep {
-  background-size: 220% 100%;
-  animation: sweep 7s ease-in-out infinite;
-}
-
-/* A line drawing itself. Every path that uses this sets pathLength="1", which saves
-   measuring anything: the dash is the whole path, and it is pulled back to nothing. */
-.animate-draw {
-  stroke-dasharray: 1;
-  animation: draw 1.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes draw {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-
-.animate-orbit {
-  transform-origin: 50% 50%;
-  animation: orbit 22s linear infinite;
-}
-
-@keyframes orbit {
-  to { transform: rotate(360deg); }
 }
 
 .animate-slide-left {
@@ -209,14 +192,28 @@ body {
   to { opacity: 1; transform: none; }
 }
 
-/* Disabled gradient shine for clean flat UI */
-.btn-shine::after {
-  display: none;
+/* Chart primitives */
+.chart-anim {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes sweep {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+.chart-bar-grow {
+  transform-origin: left center;
+  animation: bar-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes scene-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-scene {
+  animation: scene-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -227,23 +224,18 @@ body {
   .animate-fade,
   .animate-pop,
   .animate-shake,
-  .animate-float,
-  .animate-bob,
-  .animate-pulse-ring,
   .animate-pulse-dot,
-  .animate-sweep,
-  .animate-draw,
-  .animate-orbit,
-  .animate-slide-left {
+  .animate-slide-left,
+  .animate-scene,
+  .chart-bar-grow {
     animation: none !important;
   }
 
-  .btn-shine::after {
-    display: none;
+  .chart-anim {
+    transition: none !important;
   }
 }
 
-/* A tab strip scrolls sideways on a phone without showing a second scrollbar. */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -253,14 +245,13 @@ body {
   display: none;
 }
 
-/* Clean flat hover micro-elevation */
 .hover-lift {
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .hover-lift:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 22px -14px rgba(26, 28, 33, 0.24);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -269,7 +260,7 @@ body {
   }
 }
 
-/* Print styles — force black/white, remove backgrounds, show tables cleanly */
+/* Print styles */
 @media print {
   .bg-ambient,
   .bg-ambient::before,
@@ -297,7 +288,6 @@ body {
     display: block !important;
   }
 
-  /* Force tables to print with borders */
   table {
     border-collapse: collapse !important;
     width: 100% !important;
@@ -311,18 +301,15 @@ body {
     print-color-adjust: exact !important;
   }
 
-  /* Hide shadows/gradients */
   * {
     box-shadow: none !important;
     text-shadow: none !important;
   }
 
-  /* Page breaks */
   .avoid-break {
     page-break-inside: avoid;
   }
 
-  /* Receipt card */
   .print\:rounded-none {
     border-radius: 0 !important;
   }
@@ -339,7 +326,6 @@ body {
     background: white !important;
   }
 
-  /* Clean print view: hide navigation, headers, sidebars, buttons, and decorative elements */
   #root {
     width: 100% !important;
     margin: 0 !important;
@@ -351,7 +337,6 @@ body {
     display: none !important;
   }
 
-  /* Printable receipt voucher layout */
   .print-receipt {
     display: block !important;
     width: 100% !important;
@@ -371,14 +356,13 @@ body {
   }
 }
 
-/* Scrollbars, but only where they are ours */
 .thin-scroll::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.5);
+  background: rgba(148, 143, 130, 0.45);
   border-radius: 9999px;
   border: 3px solid transparent;
   background-clip: content-box;

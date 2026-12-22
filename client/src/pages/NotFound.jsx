@@ -6,14 +6,15 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 px-4 text-center">
       <Brand size="lg" layout="col" />
-      <p className="text-6xl font-bold tracking-tight text-brand-gradient">404</p>
+      <span className="tassel-tick h-4" aria-hidden="true" />
+      <p className="font-display text-6xl font-semibold tracking-tight text-ink">404</p>
       <div>
-        <h1 className="text-xl font-bold text-slate-900">We could not find that page</h1>
-        <p className="mt-1.5 text-sm text-slate-600">The link may be old, or the address may have a typo in it.</p>
+        <h1 className="text-xl font-semibold text-ink">We could not find that page</h1>
+        <p className="mt-1.5 text-sm text-muted">The link may be old, or the address may have a typo in it.</p>
       </div>
       <Link
         to="/"
-        className="focus-ring brand-gradient inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:brightness-110"
+        className="focus-ring inline-flex items-center gap-2 rounded-[10px] bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to the dashboard

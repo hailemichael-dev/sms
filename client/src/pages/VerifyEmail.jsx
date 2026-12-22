@@ -134,8 +134,8 @@ export default function VerifyEmail() {
     return (
       <AuthLayout title="Confirming your email" subtitle="One moment while we check that link.">
         <div className="flex flex-col items-center gap-4 py-6">
-          <LoaderCircle className="h-10 w-10 animate-spin text-brand-500" />
-          <p className="text-sm text-slate-500">This only takes a second.</p>
+          <LoaderCircle className="h-10 w-10 animate-spin text-brand-600" />
+          <p className="text-sm text-muted">This only takes a second.</p>
         </div>
       </AuthLayout>
     );
@@ -186,7 +186,7 @@ export default function VerifyEmail() {
             {confirm.length > 0 ? (
               <p
                 className={`animate-rise mt-1.5 flex items-center gap-1.5 text-xs font-semibold ${
-                  matches ? 'text-emerald-600' : 'text-rose-500'
+                  matches ? 'text-teal' : 'text-coral'
                 }`}
               >
                 {matches ? <CircleCheck className="animate-pop h-3.5 w-3.5" /> : <TriangleAlert className="h-3.5 w-3.5" />}
@@ -207,12 +207,12 @@ export default function VerifyEmail() {
     return (
       <AuthLayout title="Email confirmed" subtitle={message} footer={null}>
         <div className="space-y-5">
-          <div className="flex flex-col items-center gap-3 rounded-3xl bg-emerald-50 px-6 py-8 text-center ring-1 ring-emerald-100">
-            <span className="animate-pop flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-emerald-600 shadow-sm">
+          <div className="flex flex-col items-center gap-3 rounded-[20px] bg-[#eaf5f2] px-6 py-8 text-center ring-1 ring-[#cfe5df]">
+            <span className="animate-pop flex h-14 w-14 items-center justify-center rounded-[14px] bg-white text-teal shadow-sm">
               <CircleCheck className="h-7 w-7" />
             </span>
-            <p className="text-base font-semibold text-emerald-800">Your account is ready.</p>
-            <p className="max-w-sm text-sm leading-relaxed text-emerald-700">Sign in with the password you chose.</p>
+            <p className="text-base font-semibold text-ink">Your account is ready.</p>
+            <p className="max-w-sm text-sm leading-relaxed text-ink-soft">Sign in with the password you chose.</p>
           </div>
 
           <Button size="lg" className="w-full" onClick={() => navigate('/login', { replace: true, state: { email } })}>
@@ -242,14 +242,14 @@ export default function VerifyEmail() {
             {message} Sign in again and we will email you a fresh link.
           </Alert>
         ) : (
-          <div className="animate-rise flex items-center gap-2.5 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+          <div className="animate-rise flex items-center gap-2.5 rounded-[12px] border border-line bg-paper-2 px-4 py-3 text-sm text-ink-soft">
             {left > 0 ? (
-              <MailCheck className="animate-pop h-4 w-4 shrink-0 text-brand-500" />
+              <MailCheck className="animate-pop h-4 w-4 shrink-0 text-brand-600" />
             ) : (
-              <MailWarning className="h-4 w-4 shrink-0 text-amber-500" />
+              <MailWarning className="h-4 w-4 shrink-0 text-gold-600" />
             )}
             <span>
-              Link sent to <span className="font-semibold text-slate-800">{email}</span>
+              Link sent to <span className="font-semibold text-ink">{email}</span>
             </span>
           </div>
         )}
@@ -262,12 +262,12 @@ export default function VerifyEmail() {
           </Button>
         ) : (
           <>
-            <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
-              <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
+              <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-600" />
               Open the link in this browser. It works once, and only for a few hours.
             </p>
 
-            <div className="text-center text-sm text-slate-500">
+            <div className="text-center text-sm text-muted">
               {left > 0 ? (
                 <span>You can ask for another link in {formatWait(left)}.</span>
               ) : (

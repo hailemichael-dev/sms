@@ -43,11 +43,11 @@ export default function NotificationBell() {
         onClick={() => setOpen((value) => !value)}
         aria-label={count ? `Notifications, ${count} unread` : 'Notifications'}
         title="Notifications"
-        className="focus-ring relative rounded-xl p-2.5 text-slate-500 transition hover:bg-white/80 hover:text-brand-600"
+        className="focus-ring relative rounded-[10px] p-2.5 text-ink-soft transition-colors hover:bg-paper hover:text-ink"
       >
         {count ? <BellRing className="h-4.5 w-4.5 animate-pop" /> : <Bell className="h-4.5 w-4.5" />}
         {count ? (
-          <span className="brand-gradient absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white shadow-sm">
+          <span className="tabular absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1 font-mono text-[10px] font-semibold leading-none text-white ring-2 ring-paper-2">
             {count > 9 ? '9+' : count}
           </span>
         ) : null}
@@ -61,10 +61,10 @@ export default function NotificationBell() {
             onClick={() => setOpen(false)}
             className="fixed inset-0 z-40 cursor-default"
           />
-          <div className="animate-rise absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
-              <p className="text-sm font-semibold text-slate-800">
-                Notifications {count ? <span className="text-brand-600">({count})</span> : null}
+          <div className="animate-rise absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-[18px] border border-line bg-white shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+              <p className="text-sm font-semibold text-ink">
+                Notifications {count ? <span className="tabular font-mono text-xs text-brand-600">({count})</span> : null}
               </p>
               {count ? (
                 <button
@@ -80,11 +80,11 @@ export default function NotificationBell() {
             </div>
 
             {latest.isLoading ? (
-              <p className="px-4 py-8 text-center text-sm text-slate-400">Loading…</p>
+              <p className="px-4 py-8 text-center text-sm text-muted">Loading…</p>
             ) : rows.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-slate-400">Nothing yet. You are all caught up.</p>
+              <p className="px-4 py-8 text-center text-sm text-muted">Nothing yet. You are all caught up.</p>
             ) : (
-              <ul className="max-h-80 divide-y divide-slate-50 overflow-y-auto">
+              <ul className="max-h-80 divide-y divide-line/70 overflow-y-auto">
                 {rows.map((item) => {
                   const Icon = iconFor(item.type);
                   return (
@@ -92,15 +92,15 @@ export default function NotificationBell() {
                       <Link
                         to={item.meta?.url || '/notifications'}
                         onClick={() => setOpen(false)}
-                        className={`flex gap-3 px-4 py-3 transition hover:bg-slate-50 ${item.readAt ? '' : 'bg-brand-50/40'}`}
+                        className={`flex gap-3 px-4 py-3 transition-colors hover:bg-paper-2 ${item.readAt ? '' : 'bg-brand-50/50'}`}
                       >
-                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-paper text-ink-soft ring-1 ring-line">
                           <Icon className="h-4 w-4" />
                         </span>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold leading-snug text-slate-800">{item.title}</p>
-                          {item.body ? <p className="mt-0.5 truncate text-xs text-slate-500">{item.body}</p> : null}
-                          <p className="mt-0.5 text-[11px] text-slate-400">{timeAgo(item.createdAt)}</p>
+                          <p className="text-sm font-semibold leading-snug text-ink">{item.title}</p>
+                          {item.body ? <p className="mt-0.5 truncate text-xs text-muted">{item.body}</p> : null}
+                          <p className="mt-0.5 text-[11px] text-muted">{timeAgo(item.createdAt)}</p>
                         </div>
                       </Link>
                     </li>
@@ -112,7 +112,7 @@ export default function NotificationBell() {
             <Link
               to="/notifications"
               onClick={() => setOpen(false)}
-              className="focus-ring flex items-center justify-center gap-1.5 border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-sm font-semibold text-brand-600 transition hover:bg-slate-100"
+              className="focus-ring flex items-center justify-center gap-1.5 border-t border-line bg-paper-2 px-4 py-3 text-sm font-semibold text-brand-600 transition-colors hover:bg-paper"
             >
               See all notifications
               <ArrowRight className="h-4 w-4" />

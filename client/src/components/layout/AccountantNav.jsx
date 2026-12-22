@@ -4,13 +4,11 @@ import {
   CalendarDays,
   Receipt,
   BookOpen,
-  UserCheck,
   AlertTriangle,
   Gift,
   Trophy,
   FileBarChart,
   Settings,
-  Sparkles,
   BarChart3,
   Megaphone,
 } from 'lucide-react';
@@ -45,17 +43,17 @@ const financeNavSections = [
 ];
 
 const itemClass = ({ isActive }, collapsed) =>
-  `focus-ring group relative flex items-center rounded-2xl text-sm font-medium transition ${
-    collapsed ? 'h-11 w-11 justify-center self-center px-0' : 'gap-3 px-3.5 py-2.5'
+  `focus-ring group relative flex items-center rounded-[10px] text-sm font-medium transition ${
+    collapsed ? 'h-10 w-10 justify-center self-center px-0' : 'gap-3 px-3 py-2'
   } ${
     isActive
-      ? 'brand-gradient text-white shadow-lg shadow-brand-600/25'
-      : 'text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm'
+      ? 'bg-brand-600 text-white'
+      : 'text-ink-soft hover:bg-paper hover:text-ink'
   }`;
 
 const iconClass = ({ isActive }, collapsed) =>
   `${collapsed ? 'h-5 w-5' : 'h-4 w-4'} shrink-0 transition ${
-    isActive ? 'text-white' : 'text-slate-400 group-hover:text-brand-500'
+    isActive ? 'text-white' : 'text-muted group-hover:text-ink'
   }`;
 
 export default function AccountantNav({ onNavigate, collapsed }) {
@@ -64,7 +62,7 @@ export default function AccountantNav({ onNavigate, collapsed }) {
       {financeNavSections.map((section) => (
         <div key={section.title} className="flex flex-col gap-1">
           {collapsed ? null : (
-            <p className="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <p className="px-3.5 pb-1 text-[11px] font-semibold text-muted">
               {section.title}
             </p>
           )}

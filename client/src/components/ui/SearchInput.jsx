@@ -20,7 +20,7 @@ export default function SearchInput({
       <label className="sr-only" htmlFor={id}>
         {label || placeholder}
       </label>
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
       <input
         id={id}
         type="search"
@@ -28,18 +28,18 @@ export default function SearchInput({
         onChange={handleChange}
         placeholder={placeholder}
         aria-label={label || placeholder}
-        className="focus-ring h-11 w-full rounded-xl border border-slate-200 bg-white/85 pl-10 pr-10 text-sm text-slate-800 transition placeholder:text-slate-400 [&::-webkit-search-cancel-button]:hidden"
+        className="focus-ring h-11 w-full rounded-[12px] border border-line-strong bg-white pl-10 pr-10 text-sm text-ink transition placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
         {...rest}
       />
       <span className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin text-brand-500" aria-label="Searching" />
+          <Loader2 className="h-4 w-4 animate-spin text-brand-600" aria-label="Searching" />
         ) : value ? (
           <button
             type="button"
             onClick={() => onChange?.({ target: { value: '' } })}
             aria-label="Clear search"
-            className="focus-ring rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            className="focus-ring rounded-lg p-1 text-muted transition-colors hover:bg-paper hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>

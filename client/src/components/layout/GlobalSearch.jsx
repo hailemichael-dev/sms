@@ -131,7 +131,7 @@ export default function GlobalSearch() {
         Search
       </label>
       <div className="group relative">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition group-focus-within:text-brand-500" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted transition-colors group-focus-within:text-brand-600" />
         <input
           id="global-search"
           ref={input}
@@ -149,22 +149,22 @@ export default function GlobalSearch() {
           role="combobox"
           aria-expanded={open && ready}
           aria-controls="global-search-results"
-          className="focus-ring w-full rounded-2xl border border-slate-200/80 bg-white/80 py-2.5 pl-10 pr-16 text-sm text-slate-800 shadow-inner shadow-slate-900/5 transition placeholder:text-slate-400 hover:bg-white focus:border-brand-300 focus:bg-white"
+          className="focus-ring w-full rounded-[12px] border border-line-strong bg-white py-2.5 pl-10 pr-16 text-sm text-ink transition-colors placeholder:text-muted hover:border-line-strong focus:border-brand-400"
         />
 
         <span className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
-          {isFetching && ready ? <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-500" /> : null}
+          {isFetching && ready ? <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-600" /> : null}
           {term ? (
             <button
               type="button"
               onClick={clear}
               aria-label="Clear search"
-              className="focus-ring rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+              className="focus-ring rounded-[8px] p-1 text-muted transition-colors hover:bg-paper hover:text-ink"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <kbd className="hidden rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:block">
+            <kbd className="hidden rounded-[6px] border border-line bg-paper-2 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted sm:block">
               {SHORTCUT}
             </kbd>
           )}
@@ -175,14 +175,14 @@ export default function GlobalSearch() {
         <div
           id="global-search-results"
           role="listbox"
-          className="animate-rise absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl"
+          className="animate-rise absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-[18px] border border-line bg-white shadow-2xl"
         >
           {!ready ? (
-            <p className="px-4 py-6 text-center text-sm text-slate-400">Keep typing…</p>
+            <p className="px-4 py-6 text-center text-sm text-muted">Keep typing…</p>
           ) : isFetching && !results.length ? (
-            <p className="px-4 py-6 text-center text-sm text-slate-400">Looking…</p>
+            <p className="px-4 py-6 text-center text-sm text-muted">Looking…</p>
           ) : results.length === 0 ? (
-            <p className="px-4 py-6 text-center text-sm text-slate-400">Nothing matches “{q}”.</p>
+            <p className="px-4 py-6 text-center text-sm text-muted">Nothing matches “{q}”.</p>
           ) : (
             <ul className="max-h-80 overflow-y-auto py-1 thin-scroll">
               {results.map((item, index) => {
@@ -191,7 +191,7 @@ export default function GlobalSearch() {
                 return (
                   <Fragment key={item.key}>
                     {first ? (
-                      <li className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      <li className="px-4 pb-1 pt-3 text-[11px] font-semibold text-muted">
                         {isRegistrar
                           ? { student: 'Students', programme: 'Programmes', curriculum: 'Curriculum' }[item.kind] ?? 'Results'
                           : item.kind === 'person'
@@ -204,47 +204,47 @@ export default function GlobalSearch() {
                         type="button"
                         onMouseEnter={() => setActive(index)}
                         onClick={() => go(item)}
-                        className={`focus-ring flex w-full items-center gap-3 px-4 py-2.5 text-left transition ${
-                          highlight ? 'bg-brand-50/70' : 'hover:bg-slate-50'
+                        className={`focus-ring flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors ${
+                          highlight ? 'bg-brand-50/70' : 'hover:bg-paper-2'
                         }`}
                       >
                         {item.kind === 'person' ? (
                           <>
-                            <span className="brand-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 text-[11px] font-semibold text-white">
                               {initials(item.name || item.email)}
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-semibold text-slate-800">
+                              <span className="block truncate text-sm font-semibold text-ink">
                                 {item.name || item.email}
                               </span>
                               {item.name ? (
-                                <span className="block truncate text-xs text-slate-500">{item.email}</span>
+                                <span className="block truncate text-xs text-muted">{item.email}</span>
                               ) : null}
                             </span>
                             <RoleBadge role={item.role} />
                           </>
                         ) : isRegistrar ? (
                           <>
-                            <span className="brand-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 text-[11px] font-semibold text-white">
                               {item.kind === 'student' ? initials(item.title) : <UserRound className="h-4 w-4" />}
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-semibold text-slate-800">{item.title}</span>
-                              <span className="block truncate text-xs text-slate-500">{item.detail}</span>
+                              <span className="block truncate text-sm font-semibold text-ink">{item.title}</span>
+                              <span className="block truncate text-xs text-muted">{item.detail}</span>
                             </span>
                           </>
                         ) : (
                           <>
-                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-paper text-ink-soft ring-1 ring-line">
                               <Bell className="h-4 w-4" />
                             </span>
                             <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-semibold text-slate-800">{item.title}</span>
-                              <span className="block truncate text-xs text-slate-500">
+                              <span className="block truncate text-sm font-semibold text-ink">{item.title}</span>
+                              <span className="block truncate text-xs text-muted">
                                 {item.body || timeAgo(item.createdAt)}
                               </span>
                             </span>
-                            <span className="shrink-0 text-[11px] text-slate-400">{timeAgo(item.createdAt)}</span>
+                            <span className="shrink-0 text-[11px] text-muted">{timeAgo(item.createdAt)}</span>
                           </>
                         )}
                       </button>
@@ -255,7 +255,7 @@ export default function GlobalSearch() {
             </ul>
           )}
 
-          <p className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-400">
+          <p className="flex items-center justify-between gap-2 border-t border-line bg-paper-2 px-4 py-2.5 text-[11px] text-muted">
             <span className="flex items-center gap-1.5">
               <CornerDownLeft className="h-3 w-3" />
               to open

@@ -225,7 +225,7 @@ export default function Login() {
           </div>
 
           {loginTimer.left > 0 ? (
-            <p className="text-center text-xs text-slate-400">You can ask for another code in {formatWait(loginTimer.left)}.</p>
+            <p className="text-center text-xs text-muted">You can ask for another code in {formatWait(loginTimer.left)}.</p>
           ) : null}
         </div>
       </AuthLayout>
@@ -234,24 +234,24 @@ export default function Login() {
 
   const deviceLimitModal = deviceLimitInfo ? (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1f4b]/75 p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-6 backdrop-blur-sm"
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="device-limit-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-2xl">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-700">
+      <div className="w-full max-w-md rounded-[20px] border border-line bg-white p-8 text-center shadow-2xl">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#f3d6cc] bg-[#fbece7] text-coral">
           <MonitorX className="h-7 w-7" />
         </div>
-        <h2 id="device-limit-title" className="mt-5 text-2xl font-bold tracking-tight text-slate-900">
-          Device Limit Reached
+        <h2 id="device-limit-title" className="font-display mt-5 text-2xl font-semibold tracking-tight text-ink">
+          Device limit reached
         </h2>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">
+        <p className="mt-3 text-sm leading-relaxed text-ink-soft">
           This account is already signed in on the maximum of{' '}
-          <strong className="text-slate-900">{deviceLimitInfo.limit} active devices</strong>.
+          <strong className="text-ink">{deviceLimitInfo.limit} active devices</strong>.
         </p>
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-xs leading-relaxed text-amber-900">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-[12px] border border-[#f1e3bc] bg-[#fbf3df] p-4 text-left text-xs leading-relaxed text-[#7a5800]">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />
           <span>
             Existing logged-in devices remain active and protected. Please sign out from one of your other devices, or wait until an inactive device signs out automatically after {deviceLimitInfo.idleTimeoutHours} hours of inactivity.
           </span>
@@ -262,7 +262,7 @@ export default function Login() {
           className="mt-6 w-full"
           onClick={() => setDeviceLimitInfo(null)}
         >
-          Back to Sign In
+          Back to sign in
         </Button>
       </div>
     </div>
@@ -271,9 +271,9 @@ export default function Login() {
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Sign in to access your workspace."
+      subtitle="Sign in to your academic workspace."
       footer={
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
           <span>Accounts are created by your school administrator.</span>
           <Link to="/forgot-password" className="font-semibold text-brand-700 hover:underline">
             Need help signing in?
@@ -338,7 +338,7 @@ export default function Login() {
         />
 
         <div className="flex items-center justify-between gap-2 text-xs">
-          <Link to="/verify-email" state={{ email: getValues('email') || undefined }} className="focus-ring rounded font-medium text-slate-500 hover:text-slate-800">
+          <Link to="/verify-email" state={{ email: getValues('email') || undefined }} className="focus-ring rounded font-medium text-muted hover:text-ink">
             Verify email
           </Link>
           <Link to="/forgot-password" className="focus-ring rounded font-semibold text-brand-700 hover:text-brand-800">

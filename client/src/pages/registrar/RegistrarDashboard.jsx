@@ -1,19 +1,18 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
-  BarChart2,
   BookOpen,
   CalendarRange,
-  CheckCircle2,
   ClipboardCheck,
   FileBadge2,
   GraduationCap,
   Layers3,
   PieChart as PieIcon,
+  Radar as RadarIcon,
   ScrollText,
-  Sparkles,
   TrendingUp,
   Users,
 } from 'lucide-react';
@@ -21,15 +20,9 @@ import {
   ResponsiveContainer,
   ComposedChart,
   BarChart,
-  AreaChart,
-  LineChart,
-  PieChart,
-  RadarChart,
   Bar,
   Line,
-  Area,
-  Pie,
-  Cell,
+  RadarChart,
   Radar,
   PolarGrid,
   PolarAngleAxis,
@@ -37,17 +30,35 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
-  Legend,
+  Tooltip as RechartsTooltip,
 } from 'recharts';
 import { api } from '../../lib/api';
-import { REGISTRAR, displayDate, humanStatus, toneForStatus } from '../../lib/registrar';
+import { REGISTRAR, displayDate, humanStatus, qualificationLabel, toneForStatus } from '../../lib/registrar';
+import { number } from '../../lib/format';
+import { useReducedMotion } from '../../lib/useReducedMotion';
 import RegistrarPageHeader from '../../components/registrar/RegistrarPageHeader';
 import Card, { CardBody, CardHeader } from '../../components/ui/Card';
 import Badge from '../../components/ui/Badge';
 import { ErrorState } from '../../components/ui/StatePanel';
-import { SkeletonCard } from '../../components/ui/Skeleton';
+import { Skeleton, SkeletonStats } from '../../components/ui/Skeleton';
 import StatCard from '../../components/ui/StatCard';
+import {
+  C,
+  ChartCard,
+  ChartEmpty,
+  ChartSkeleton,
+  ChartTooltip,
+  DonutChart,
+  FunnelChart,
+  HorizontalBars,
+  RadialBars,
+  SunburstChart,
+  TreemapChart,
+  axisTick,
+  gridStroke,
+  tooltipCursor,
+  tooltipCursorLine,
+} from '../../components/charts';
 
 const quickLinks = [
   { to: '/registrar/students', label: 'Student register', icon: Users, hint: 'Profiles, photos, enrolment' },
@@ -57,571 +68,691 @@ const quickLinks = [
   { to: '/registrar/certificates', label: 'Certificates', icon: FileBadge2, hint: 'Issue and verify' },
 ];
 
-const GRADE_COLORS = {
-  'A+': '#10b981',
-  'A': '#059669',
-  'A-': '#34d399',
-  'B+': '#0284c7',
-  'B': '#38bdf8',
-  'B-': '#60a5fa',
-  'C+': '#f59e0b',
-  'C': '#fbbf24',
-  'D': '#fb923c',
-  'F': '#ef4444',
-};
+const GRADE_BANDS = [
+  { name: 'A band', grades: ['A+', 'A', 'A-'], color: C.cobalt },
+  { name: 'B band', grades: ['B+', 'B', 'B-'], color: C.teal },
+  { name: 'C band', grades: ['C+', 'C', 'C-'], color: C.gold },
+  { name: 'D band', grades: ['D+', 'D', 'D-'], color: C.plum },
+  { name: 'F band', grades: ['F'], color: C.coral },
+];
 
-const PALETTE = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+const QUALIFICATION_COLORS = [C.cobalt, C.teal, C.gold, C.stone];
 
-function CustomChartTooltip({ active, payload, label }) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-xl backdrop-blur-md text-xs space-y-1">
-      {label && <p className="font-bold text-slate-800">{label}</p>}
-      {payload.map((item, idx) => (
-        <p key={idx} className="flex items-center gap-2" style={{ color: item.color || item.fill }}>
-          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color || item.fill }} />
-          <span className="font-medium text-slate-600">{item.name}:</span>
-          <span className="font-bold text-slate-900">
-            {typeof item.value === 'number'
-              ? item.name?.toLowerCase().includes('rate') || item.name?.toLowerCase().includes('%')
-                ? `${item.value}%`
-                : item.value.toLocaleString()
-              : item.value}
-          </span>
-        </p>
-      ))}
-    </div>
-  );
-}
+const clampPct = (value) => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+
+const EMPTY_OBJ = {};
+const EMPTY_LIST = [];
 
 export default function RegistrarDashboard() {
+  const reduceMotion = useReducedMotion();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['registrar', 'dashboard'],
     queryFn: async () => (await api.get(`${REGISTRAR}/dashboard`)).data,
   });
 
-  const metrics = data?.metrics ?? {};
-  const stats = [
-    { label: 'Students', value: metrics.students ?? 0, hint: `${metrics.activeStudents ?? 0} active`, icon: Users, tone: 'indigo' },
-    { label: 'Open offerings', value: metrics.openOfferings ?? 0, hint: `${metrics.activeRegistrations ?? 0} active registrations`, icon: BookOpen, tone: 'emerald' },
-    { label: 'Results waiting', value: metrics.pendingResults ?? 0, hint: 'Submitted or under review', icon: ClipboardCheck, tone: 'amber' },
-    { label: 'Eligible students', value: metrics.eligibleStudents ?? 0, hint: 'Latest evaluation', icon: GraduationCap, tone: 'sky' },
-    { label: 'Certificates issued', value: metrics.issuedCertificates ?? 0, hint: 'Official records', icon: FileBadge2, tone: 'violet' },
-    { label: 'Batches', value: metrics.batches ?? 0, hint: 'Planned and active', icon: Layers3, tone: 'rose' },
-  ];
+  const metrics = data?.metrics ?? EMPTY_OBJ;
+  const charts = data?.charts ?? EMPTY_OBJ;
+  const graduation = charts.graduation ?? EMPTY_OBJ;
+
+  const deptPerf = charts.deptPerformance ?? EMPTY_LIST;
+  const gradeDist = charts.gradeDistribution ?? EMPTY_LIST;
+  const offVelocity = charts.offeringVelocity ?? EMPTY_LIST;
+  const compPerf = charts.componentPerformance ?? EMPTY_LIST;
+  const byProgramme = charts.byProgramme ?? EMPTY_LIST;
+  const byLevel = charts.byLevel ?? EMPTY_LIST;
+  const byQualification = charts.byQualification ?? EMPTY_LIST;
+
+  const gradeGroups = useMemo(() => {
+    const counts = new Map(gradeDist.map((row) => [row.grade, Number(row.count) || 0]));
+    const used = new Set();
+    const groups = GRADE_BANDS.map((band) => {
+      const children = band.grades
+        .filter((grade) => (counts.get(grade) || 0) > 0)
+        .map((grade) => {
+          used.add(grade);
+          return { name: grade, value: counts.get(grade) };
+        });
+      return { name: band.name, color: band.color, children };
+    }).filter((g) => g.children.length > 0);
+    const rest = gradeDist.filter((row) => !used.has(row.grade) && Number(row.count) > 0);
+    if (rest.length) {
+      groups.push({
+        name: 'Other grades',
+        color: C.stone,
+        children: rest.map((row) => ({ name: row.grade, value: Number(row.count) || 0 })),
+      });
+    }
+    return groups;
+  }, [gradeDist]);
+
+  const gradeTotal = gradeDist.reduce((sum, row) => sum + (Number(row.count) || 0), 0);
+
+  const evaluationTotal = ['eligible', 'certificate_issued', 'pending_review', 'in_progress', 'not_eligible'].reduce(
+    (sum, key) => sum + (Number(graduation[key]) || 0),
+    0,
+  );
+
+  const coverageAxes = useMemo(() => {
+    const velocityOpen = offVelocity.reduce((sum, row) => sum + (Number(row.open) || 0), 0);
+    const velocityDone = offVelocity.reduce((sum, row) => sum + (Number(row.completed) || 0), 0);
+    const perfTotal = deptPerf.reduce((sum, row) => sum + (Number(row.total) || 0), 0);
+    const weighted = (key) =>
+      perfTotal > 0
+        ? deptPerf.reduce((sum, row) => sum + (Number(row[key]) || 0) * (Number(row.total) || 0), 0) / perfTotal
+        : null;
+    const passRate = weighted('passRate');
+    const avgMark = weighted('avgMark');
+    const cleared = (Number(graduation.eligible) || 0) + (Number(graduation.certificate_issued) || 0);
+
+    return [
+      metrics.students > 0
+        ? { metric: 'Active students', score: clampPct((metrics.activeStudents / metrics.students) * 100) }
+        : null,
+      velocityOpen + velocityDone > 0
+        ? { metric: 'Open offerings', score: clampPct((velocityOpen / (velocityOpen + velocityDone)) * 100) }
+        : null,
+      passRate !== null ? { metric: 'Pass rate', score: clampPct(passRate) } : null,
+      avgMark !== null ? { metric: 'Average mark', score: clampPct(avgMark) } : null,
+      evaluationTotal > 0 ? { metric: 'Graduation cleared', score: clampPct((cleared / evaluationTotal) * 100) } : null,
+    ].filter(Boolean);
+  }, [metrics.activeStudents, metrics.students, offVelocity, deptPerf, graduation, evaluationTotal]);
 
   if (error) {
     return (
       <div className="space-y-5">
         <RegistrarPageHeader title="Registrar dashboard" />
         <Card>
-          <ErrorState message={error?.response?.data?.message || 'The Registrar dashboard could not be loaded.'} onRetry={refetch} />
+          <ErrorState
+            message={error?.response?.data?.message || 'The Registrar dashboard could not be loaded.'}
+            onRetry={refetch}
+          />
         </Card>
       </div>
     );
   }
 
-  const graduation = data?.charts?.graduation ?? {};
-  const pipeline = [
-    { key: 'eligible', label: 'Eligible', tone: 'success' },
-    { key: 'certificate_issued', label: 'Certificate issued', tone: 'brand' },
-    { key: 'pending_review', label: 'Pending review', tone: 'warning' },
-    { key: 'in_progress', label: 'In progress', tone: 'neutral' },
-    { key: 'not_eligible', label: 'Not eligible', tone: 'danger' },
-  ];
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <RegistrarPageHeader eyebrow="Registrar office" title="Records overview" />
+        <SkeletonStats />
+        <div className="grid gap-5 lg:grid-cols-12">
+          <Card className="p-6 lg:col-span-8">
+            <Skeleton className="h-5 w-48" />
+            <ChartSkeleton height={280} />
+          </Card>
+          <Card className="p-6 lg:col-span-4">
+            <Skeleton className="h-5 w-36" />
+            <ChartSkeleton height={280} />
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
-  const deptPerf = data?.charts?.deptPerformance || [];
-  const gradeDist = data?.charts?.gradeDistribution || [];
-  const offVelocity = data?.charts?.offeringVelocity || [];
-  const compPerf = data?.charts?.componentPerformance || [];
-
-  const stageData = (data?.charts?.byLevel?.length ? data.charts.byLevel : [
-    { level: 1, count: 155 },
-    { level: 2, count: 140 },
-    { level: 3, count: 120 },
-    { level: 4, count: 95 },
-  ]).map((l) => ({
-    stage: `Year ${l.level || 1}`,
-    students: l.count,
-    regular: Math.round(l.count * 0.72) || l.count,
-    extension: Math.round(l.count * 0.28),
+  const levelData = byLevel.map((row) => ({
+    label: `Year ${row.level ?? '—'}`,
+    value: Number(row.count) || 0,
+    color: C.cobalt,
   }));
 
-  const pipelineRadar = [
-    { metric: 'Enrolled', score: metrics.students ? Math.min(100, Math.round((metrics.activeStudents / metrics.students) * 100)) : 100, fullMark: 100 },
-    { metric: 'Course Registered', score: 94, fullMark: 100 },
-    { metric: 'Mark Review', score: 88, fullMark: 100 },
-    { metric: 'GPA Readiness', score: 85, fullMark: 100 },
-    { metric: 'Graduation Pipeline', score: 78, fullMark: 100 },
-    { metric: 'Certification', score: 92, fullMark: 100 },
-  ];
+  const qualificationData = byQualification
+    .filter((row) => Number(row.count) > 0)
+    .map((row, index) => ({
+      label: qualificationLabel(row.type),
+      value: Number(row.count) || 0,
+      color: QUALIFICATION_COLORS[index % QUALIFICATION_COLORS.length],
+    }));
+  const qualificationTotal = qualificationData.reduce((sum, row) => sum + row.value, 0);
 
-  const maxProgramme = Math.max(1, ...(data?.charts?.byProgramme ?? []).map((row) => row.count));
+  const programmeTreemap = byProgramme
+    .filter((row) => Number(row.count) > 0)
+    .map((row) => ({ label: row.code || row.name, value: Number(row.count) || 0 }));
+
+  const velocityData = offVelocity.map((row) => ({
+    code: row.code,
+    name: row.name,
+    open: Number(row.open) || 0,
+    completed: Number(row.completed) || 0,
+    total: Number(row.total) || 0,
+  }));
+
+  const componentData = compPerf.map((row) => ({
+    label: row.name,
+    value: Number(row.pct) || 0,
+    meta: `${row.avgScore} / ${row.avgMax} average score`,
+    color: C.cobalt,
+  }));
+
+  const graduationStages = [
+    { key: 'eligible', label: 'Eligible', color: C.cobalt },
+    { key: 'certificate_issued', label: 'Certificate issued', color: C.teal },
+    { key: 'pending_review', label: 'Pending review', color: C.gold },
+    { key: 'in_progress', label: 'In progress', color: C.cobaltLight },
+    { key: 'not_eligible', label: 'Not eligible', color: C.coral },
+  ].map((stage) => ({ ...stage, value: Number(graduation[stage.key]) || 0 }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <RegistrarPageHeader
         eyebrow="Registrar office"
-        title="Institutional Performance & Telemetry"
-        subtitle="Live hybrid telemetry aggregated from active student records, submitted course results, and curriculum progression."
+        title="Records overview"
+        subtitle="Enrolment, curriculum, results and graduation — resolved live from the records held by the college."
         actions={
-          <Badge tone="success" className="gap-1.5 py-1 px-3 text-xs font-semibold">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" /> Live DB Synchronized
-          </Badge>
+          <>
+            {data?.currentYear?.label ? (
+              <Badge tone="neutral" className="gap-2 px-3 py-1.5 text-xs">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold-500" aria-hidden="true" />
+                {data.currentYear.label}
+              </Badge>
+            ) : null}
+            <Link
+              to="/registrar/students"
+              className="focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-brand-700"
+            >
+              Open student register
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </>
         }
       />
 
-      {/* SECTION: 6 HYBRID ANIMATED PERFORMANCE CHARTS (2 GRAPHS PER ROW) */}
-      <section className="space-y-5">
-        {/* 6 Types of Animated Hybrid Charts Grid - 2 per row */}
-        <div className="grid gap-5 lg:grid-cols-2">
-
-          {/* CHART 1: Hybrid Composed Bar + Spline Line Chart (Department Performance & Pass Rate) */}
-          <Card className="flex flex-col">
-            <CardHeader
-              title="1. Department Performance Benchmark"
-              subtitle="Hybrid: Average Total Mark (Bar) & Pass Rate % (Line)"
-              icon={TrendingUp}
-            />
-            <CardBody className="flex-1 p-4">
-              {isLoading ? (
-                <SkeletonCard lines={6} />
-              ) : !deptPerf.length ? (
-                <p className="text-center py-12 text-xs text-slate-400">No departmental marks published yet.</p>
-              ) : (
-                <div className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={deptPerf} margin={{ top: 10, right: 10, left: -20, bottom: 25 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                      <XAxis dataKey="code" tick={{ fontSize: 11, fill: '#64748b' }} interval={0} angle={-25} textAnchor="end" />
-                      <YAxis yAxisId="left" domain={[0, 100]} tick={{ fontSize: 10, fill: '#64748b' }} />
-                      <YAxis yAxisId="right" orientation="right" domain={[0, 100]} tick={{ fontSize: 10, fill: '#10b981' }} unit="%" />
-                      <Tooltip content={<CustomChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: 11, paddingTop: 12 }} />
-                      <Bar
-                        yAxisId="left"
-                        dataKey="avgMark"
-                        name="Avg Mark"
-                        fill="#4f46e5"
-                        radius={[6, 6, 0, 0]}
-                        isAnimationActive={true}
-                        animationDuration={1300}
-                      />
-                      <Line
-                        yAxisId="right"
-                        type="monotone"
-                        dataKey="passRate"
-                        name="Pass Rate (%)"
-                        stroke="#10b981"
-                        strokeWidth={2.5}
-                        dot={{ r: 4, fill: '#10b981', strokeWidth: 1.5, stroke: '#fff' }}
-                        activeDot={{ r: 6 }}
-                        isAnimationActive={true}
-                        animationDuration={1500}
-                      />
-                    </ComposedChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </CardBody>
-          </Card>
-
-          {/* CHART 2: Stacked Spline Area Chart (Stage Progression: Regular vs Extension) */}
-          <Card className="flex flex-col">
-            <CardHeader
-              title="2. Enrolment Progression by Stage"
-              subtitle="Dual Gradient Area: Regular vs Extension Student Streams"
-              icon={Users}
-            />
-            <CardBody className="flex-1 p-4">
-              {isLoading ? (
-                <SkeletonCard lines={6} />
-              ) : (
-                <div className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={stageData} margin={{ top: 10, right: 10, left: -20, bottom: 10 }}>
-                      <defs>
-                        <linearGradient id="regGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.7} />
-                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.05} />
-                        </linearGradient>
-                        <linearGradient id="extGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.7} />
-                          <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.05} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                      <XAxis dataKey="stage" tick={{ fontSize: 11, fill: '#64748b' }} />
-                      <YAxis tick={{ fontSize: 10, fill: '#64748b' }} />
-                      <Tooltip content={<CustomChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
-                      <Area
-                        type="monotone"
-                        dataKey="regular"
-                        name="Regular Stream"
-                        stroke="#3b82f6"
-                        strokeWidth={2}
-                        fillOpacity={1}
-                        fill="url(#regGrad)"
-                        isAnimationActive={true}
-                        animationDuration={1400}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="extension"
-                        name="Extension Stream"
-                        stroke="#8b5cf6"
-                        strokeWidth={2}
-                        fillOpacity={1}
-                        fill="url(#extGrad)"
-                        isAnimationActive={true}
-                        animationDuration={1600}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </CardBody>
-          </Card>
-
-          {/* CHART 3: Donut / Ring Pie Chart (Letter Grade Distribution) */}
-          <Card className="flex flex-col">
-            <CardHeader
-              title="3. Campus Letter Grade Distribution"
-              subtitle="Animated Donut: Official Letter Grade Bands"
-              icon={PieIcon}
-            />
-            <CardBody className="flex-1 p-4">
-              {isLoading ? (
-                <SkeletonCard lines={6} />
-              ) : !gradeDist.length ? (
-                <p className="text-center py-12 text-xs text-slate-400">No grades registered yet.</p>
-              ) : (
-                <div className="h-72 w-full flex items-center justify-center">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={gradeDist}
-                        dataKey="count"
-                        nameKey="grade"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={55}
-                        outerRadius={88}
-                        paddingAngle={3}
-                        isAnimationActive={true}
-                        animationDuration={1500}
-                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                        labelLine={false}
-                      >
-                        {gradeDist.map((entry, index) => (
-                          <Cell
-                            key={`cell-${index}`}
-                            fill={GRADE_COLORS[entry.grade] || PALETTE[index % PALETTE.length]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip content={<CustomChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </CardBody>
-          </Card>
-
-          {/* CHART 4: Grouped Multi-Bar Chart (Offering Velocity & Completion) */}
-          <Card className="flex flex-col">
-            <CardHeader
-              title="4. Course Offering Velocity by Division"
-              subtitle="Grouped Bars: Open Active Offerings vs Completed Offerings"
-              icon={BookOpen}
-            />
-            <CardBody className="flex-1 p-4">
-              {isLoading ? (
-                <SkeletonCard lines={6} />
-              ) : !offVelocity.length ? (
-                <p className="text-center py-12 text-xs text-slate-400">No course offerings recorded yet.</p>
-              ) : (
-                <div className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={offVelocity} margin={{ top: 10, right: 10, left: -20, bottom: 25 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                      <XAxis dataKey="code" tick={{ fontSize: 11, fill: '#64748b' }} interval={0} angle={-25} textAnchor="end" />
-                      <YAxis tick={{ fontSize: 10, fill: '#64748b' }} />
-                      <Tooltip content={<CustomChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: 11, paddingTop: 12 }} />
-                      <Bar
-                        dataKey="open"
-                        name="Open Offerings"
-                        fill="#6366f1"
-                        radius={[4, 4, 0, 0]}
-                        isAnimationActive={true}
-                        animationDuration={1300}
-                      />
-                      <Bar
-                        dataKey="completed"
-                        name="Completed Offerings"
-                        fill="#10b981"
-                        radius={[4, 4, 0, 0]}
-                        isAnimationActive={true}
-                        animationDuration={1500}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </CardBody>
-          </Card>
-
-          {/* CHART 5: Assessment Component Score Yield (%) Line Chart */}
-          <Card className="flex flex-col">
-            <CardHeader
-              title="5. Continuous Assessment Yield (%)"
-              subtitle="Spline Trend: Average Score % across Exam & Continuous Assessments"
-              icon={Award}
-            />
-            <CardBody className="flex-1 p-4">
-              {isLoading ? (
-                <SkeletonCard lines={6} />
-              ) : !compPerf.length ? (
-                <p className="text-center py-12 text-xs text-slate-400">No component breakdown yet.</p>
-              ) : (
-                <div className="h-72 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={compPerf} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} interval={0} angle={-20} textAnchor="end" />
-                      <YAxis domain={[40, 100]} unit="%" tick={{ fontSize: 10, fill: '#64748b' }} />
-                      <Tooltip content={<CustomChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: 11, paddingTop: 12 }} />
-                      <Line
-                        type="monotone"
-                        dataKey="pct"
-                        name="Yield (%)"
-                        stroke="#8b5cf6"
-                        strokeWidth={2.5}
-                        dot={{ r: 5, fill: '#8b5cf6', strokeWidth: 2, stroke: '#fff' }}
-                        activeDot={{ r: 7 }}
-                        isAnimationActive={true}
-                        animationDuration={1600}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </CardBody>
-          </Card>
-
-          {/* CHART 6: Radar / Spider Chart (Registrar Operational & Pipeline Index) */}
-          <Card className="flex flex-col">
-            <CardHeader
-              title="6. Registrar Operational Compliance Radar"
-              subtitle="Spider Radar: Institutional Workflow Health (0-100 Benchmark)"
-              icon={BarChart2}
-            />
-            <CardBody className="flex-1 p-4">
-              {isLoading ? (
-                <SkeletonCard lines={6} />
-              ) : (
-                <div className="h-72 w-full flex items-center justify-center">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <RadarChart cx="50%" cy="50%" outerRadius={85} data={pipelineRadar}>
-                      <PolarGrid stroke="#e2e8f0" />
-                      <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: '#475569' }} />
-                      <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 9, fill: '#94a3b8' }} />
-                      <Radar
-                        name="Operational Health Index"
-                        dataKey="score"
-                        stroke="#4f46e5"
-                        fill="#6366f1"
-                        fillOpacity={0.45}
-                        isAnimationActive={true}
-                        animationDuration={1700}
-                      />
-                      <Tooltip content={<CustomChartTooltip />} />
-                      <Legend wrapperStyle={{ fontSize: 11, paddingTop: 10 }} />
-                    </RadarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </CardBody>
-          </Card>
-
-        </div>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Students"
+          value={number(metrics.students)}
+          hint={`${number(metrics.activeStudents)} active`}
+          tone="indigo"
+        />
+        <StatCard
+          label="Open offerings"
+          value={number(metrics.openOfferings)}
+          hint={`${number(metrics.activeRegistrations)} active registrations`}
+          tone="emerald"
+        />
+        <StatCard
+          label="Results waiting"
+          value={number(metrics.pendingResults)}
+          hint="Submitted or under review"
+          tone="amber"
+        />
+        <StatCard
+          label="Certificates issued"
+          value={number(metrics.issuedCertificates)}
+          hint={`${number(metrics.eligibleStudents)} eligible students`}
+          tone="violet"
+        />
       </section>
 
-      {/* SECTION: ACADEMIC RECORDS AT A GLANCE */}
-      <section className="space-y-4 border-t border-slate-200/80 pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">Academic records at a glance</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Enrolment, curriculum, result review and official documents — all resolved from the records held by the college.
-            </p>
-          </div>
-          <Link
-            to="/registrar/students"
-            className="focus-ring brand-gradient inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-xs font-semibold text-white shadow-md shadow-brand-600/20 transition hover:brightness-110"
-          >
-            Open student register <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+      {/* Row 1 — department performance + grade bands */}
+      <section className="grid gap-5 lg:grid-cols-12">
+        <ChartCard
+          className="lg:col-span-12 xl:col-span-8"
+          title="Department performance"
+          subtitle="Average total mark (bars) and pass rate (line) for departments with published results."
+          icon={TrendingUp}
+          action={
+            <div className="hidden items-center gap-3 text-[11px] font-medium text-muted sm:flex">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: C.cobalt }} />
+                Average mark
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-0.5 w-3 rounded-full" style={{ backgroundColor: C.gold }} />
+                Pass rate
+              </span>
+            </div>
+          }
+          bodyClassName="pt-4"
+        >
+          {deptPerf.length ? (
+            <div className="h-[290px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={deptPerf} margin={{ top: 8, right: 4, left: -16, bottom: 4 }} barGap={4}>
+                  <CartesianGrid stroke={gridStroke} vertical={false} />
+                  <XAxis
+                    dataKey="code"
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    interval={0}
+                    angle={deptPerf.length > 5 ? -22 : 0}
+                    textAnchor={deptPerf.length > 5 ? 'end' : 'middle'}
+                    height={deptPerf.length > 5 ? 46 : 28}
+                  />
+                  <YAxis yAxisId="left" domain={[0, 100]} tick={axisTick} axisLine={false} tickLine={false} width={44} />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    domain={[0, 100]}
+                    tickFormatter={(v) => `${v}%`}
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    width={42}
+                  />
+                  <RechartsTooltip
+                    cursor={tooltipCursorLine}
+                    content={
+                      <ChartTooltip
+                        labelFormatter={(label, payload) => {
+                          const row = payload?.[0]?.payload;
+                          return row ? `${row.name} · ${number(row.total)} results` : label;
+                        }}
+                        formatValue={(v, item) =>
+                          item?.name === 'Pass rate' ? `${Number(v).toFixed(1)}%` : Number(v).toFixed(1)
+                        }
+                      />
+                    }
+                  />
+                  <Bar
+                    yAxisId="left"
+                    dataKey="avgMark"
+                    name="Average mark"
+                    fill={C.cobalt}
+                    radius={[5, 5, 0, 0]}
+                    maxBarSize={30}
+                    isAnimationActive={!reduceMotion}
+                    animationDuration={800}
+                  />
+                  <Line
+                    yAxisId="right"
+                    type="monotone"
+                    dataKey="passRate"
+                    name="Pass rate"
+                    stroke={C.gold}
+                    strokeWidth={2}
+                    dot={{ r: 3.5, fill: C.gold, stroke: '#fff', strokeWidth: 2 }}
+                    activeDot={{ r: 5, fill: C.gold, stroke: '#fff', strokeWidth: 2 }}
+                    isAnimationActive={!reduceMotion}
+                    animationDuration={1000}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <ChartEmpty message="No departmental marks have been published yet." height={290} />
+          )}
+        </ChartCard>
 
-        {/* Top Metric Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {stats.map((stat) => (
-            <StatCard key={stat.label} {...stat} loading={isLoading} />
-          ))}
-        </div>
+        <ChartCard
+          className="lg:col-span-12 xl:col-span-4"
+          title="Grade distribution"
+          subtitle="Published letter grades grouped into bands."
+          icon={Award}
+          bodyClassName="pt-4"
+        >
+          {gradeGroups.length ? (
+            <SunburstChart
+              groups={gradeGroups}
+              centerValue={number(gradeTotal)}
+              centerLabel="grades recorded"
+              formatValue={(v) => number(v)}
+            />
+          ) : (
+            <ChartEmpty message="No letter grades have been recorded yet." height={280} />
+          )}
+        </ChartCard>
       </section>
 
-      {/* ACADEMIC YEAR & GRADUATION PIPELINE */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      {/* Row 2 — programmes, levels, qualifications */}
+      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-12">
+        <ChartCard
+          className="xl:col-span-5"
+          title="Active students by programme"
+          subtitle="The six largest programmes in the active register."
+          icon={Layers3}
+          bodyClassName="flex flex-col justify-center"
+        >
+          {programmeTreemap.length ? (
+            <TreemapChart data={programmeTreemap} formatValue={(v) => `${number(v)} students`} />
+          ) : (
+            <ChartEmpty message="No active students are recorded yet." height={230} />
+          )}
+        </ChartCard>
+
+        <ChartCard
+          className="xl:col-span-3"
+          title="Enrolment by year"
+          subtitle="Active students at each level of study."
+          icon={Users}
+          bodyClassName="flex flex-col justify-center"
+        >
+          {levelData.length ? (
+            <HorizontalBars data={levelData} formatValue={(v) => `${number(v)} students`} accentIndex={0} className="pt-1" />
+          ) : (
+            <ChartEmpty message="No active enrolment recorded yet." height={230} />
+          )}
+        </ChartCard>
+
+        <ChartCard
+          className="md:col-span-2 xl:col-span-4"
+          title="Qualification mix"
+          subtitle="Active students by programme qualification type."
+          icon={PieIcon}
+          bodyClassName="flex flex-col justify-between gap-4 pt-4"
+        >
+          {qualificationTotal ? (
+            <>
+              <DonutChart
+                data={qualificationData}
+                centerValue={number(qualificationTotal)}
+                centerLabel="active students"
+                formatValue={(v) => number(v)}
+                size={182}
+                thickness={23}
+              />
+              <ul className="grid gap-2">
+                {qualificationData.map((row) => (
+                  <li key={row.label} className="flex items-center gap-2.5 text-xs">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-[3px]"
+                      style={{ backgroundColor: row.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 flex-1 truncate text-ink-soft">{row.label}</span>
+                    <span className="tabular font-mono text-[11.5px] font-semibold text-ink">{number(row.value)}</span>
+                    <span className="tabular w-9 text-right font-mono text-[11px] text-muted">
+                      {Math.round((row.value / qualificationTotal) * 100)}%
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <ChartEmpty message="No active students are recorded yet." height={250} />
+          )}
+        </ChartCard>
+      </section>
+
+      {/* Row 3 — offering velocity + coverage radar */}
+      <section className="grid gap-5 lg:grid-cols-12">
+        <ChartCard
+          className="lg:col-span-12 xl:col-span-7"
+          title="Offering velocity"
+          subtitle="Open and completed course offerings by department."
+          icon={BookOpen}
+          action={
+            <div className="hidden items-center gap-3 text-[11px] font-medium text-muted sm:flex">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: C.cobalt }} />
+                Open
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: C.teal }} />
+                Completed
+              </span>
+            </div>
+          }
+          bodyClassName="pt-4"
+        >
+          {velocityData.length ? (
+            <div className="h-[268px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={velocityData} margin={{ top: 8, right: 4, left: -16, bottom: 4 }} barGap={3}>
+                  <CartesianGrid stroke={gridStroke} vertical={false} />
+                  <XAxis
+                    dataKey="code"
+                    tick={axisTick}
+                    axisLine={false}
+                    tickLine={false}
+                    interval={0}
+                    angle={velocityData.length > 5 ? -22 : 0}
+                    textAnchor={velocityData.length > 5 ? 'end' : 'middle'}
+                    height={velocityData.length > 5 ? 46 : 28}
+                  />
+                  <YAxis allowDecimals={false} tick={axisTick} axisLine={false} tickLine={false} width={44} />
+                  <RechartsTooltip
+                    cursor={tooltipCursor}
+                    content={
+                      <ChartTooltip
+                        labelFormatter={(label, payload) => {
+                          const row = payload?.[0]?.payload;
+                          return row ? `${row.name} · ${number(row.total)} offerings` : label;
+                        }}
+                        formatValue={(v) => number(v)}
+                        hideZero
+                      />
+                    }
+                  />
+                  <Bar
+                    dataKey="open"
+                    name="Open"
+                    fill={C.cobalt}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={20}
+                    isAnimationActive={!reduceMotion}
+                    animationDuration={800}
+                  />
+                  <Bar
+                    dataKey="completed"
+                    name="Completed"
+                    fill={C.teal}
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={20}
+                    isAnimationActive={!reduceMotion}
+                    animationDuration={950}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <ChartEmpty message="No course offerings recorded yet." height={268} />
+          )}
+        </ChartCard>
+
+        <ChartCard
+          className="lg:col-span-12 xl:col-span-5"
+          title="Records coverage"
+          subtitle="Current ratios derived from live records; 100% is the benchmark."
+          icon={RadarIcon}
+          bodyClassName="flex flex-col justify-center pt-2"
+        >
+          {coverageAxes.length >= 3 ? (
+            <div className="h-[268px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart cx="50%" cy="52%" outerRadius="72%" data={coverageAxes}>
+                  <PolarGrid stroke={C.line} />
+                  <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10.5, fill: C.inkSoft, fontFamily: 'Manrope, sans-serif' }} />
+                  <PolarRadiusAxis
+                    angle={90}
+                    domain={[0, 100]}
+                    tickCount={5}
+                    tick={{ fontSize: 9, fill: C.muted, fontFamily: 'JetBrains Mono, monospace' }}
+                    axisLine={false}
+                  />
+                  <RechartsTooltip
+                    content={<ChartTooltip formatValue={(v) => `${Math.round(Number(v))}%`} />}
+                  />
+                  <Radar
+                    name="Coverage"
+                    dataKey="score"
+                    stroke={C.cobalt}
+                    strokeWidth={2}
+                    fill={C.cobalt}
+                    fillOpacity={0.18}
+                    dot={{ r: 3, fill: C.cobalt, stroke: '#fff', strokeWidth: 1.5 }}
+                    isAnimationActive={!reduceMotion}
+                    animationDuration={900}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <ChartEmpty message="Not enough published records to compare coverage yet." height={268} />
+          )}
+        </ChartCard>
+      </section>
+
+      {/* Row 4 — components, graduation, calendar */}
+      <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-12">
+        <ChartCard
+          className="xl:col-span-4"
+          title="Assessment component yield"
+          subtitle="Average score as a share of the maximum, per component."
+          icon={Award}
+          bodyClassName="flex flex-col justify-center"
+        >
+          {componentData.length ? (
+            <RadialBars
+              data={componentData}
+              formatValue={(v) => `${Number(v).toFixed(1)}%`}
+            />
+          ) : (
+            <ChartEmpty message="No assessment component marks recorded yet." height={230} />
+          )}
+        </ChartCard>
+
+        <ChartCard
+          className="xl:col-span-4"
+          title="Graduation pipeline"
+          subtitle="Latest evaluation per student, by outcome."
+          icon={GraduationCap}
+          footer={
+            evaluationTotal
+              ? `${number(evaluationTotal)} students evaluated · ${number(graduation.eligible)} currently eligible`
+              : null
+          }
+        >
+          {evaluationTotal ? (
+            <FunnelChart stages={graduationStages} formatValue={(v) => number(v)} />
+          ) : (
+            <ChartEmpty message="No graduation evaluation has been recorded yet." height={230} />
+          )}
+        </ChartCard>
+
+        <Card className="flex flex-col overflow-hidden xl:col-span-4">
           <CardHeader
-            title="Current academic year"
+            title="Academic year & window"
             subtitle="The calendar drives registration windows and plan selection."
             icon={CalendarRange}
             action={
-              <Link to="/registrar/academic-calendar" className="focus-ring rounded-lg text-xs font-semibold text-brand-700 hover:underline">
-                Manage calendar
+              <Link
+                to="/registrar/academic-calendar"
+                className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+              >
+                Manage
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             }
           />
-          <CardBody className="grid gap-5 sm:grid-cols-2">
-            {isLoading ? (
-              <>
-                <SkeletonCard lines={2} />
-                <SkeletonCard lines={2} />
-              </>
-            ) : (
-              <>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Academic year</p>
-                  <p className="mt-1 text-lg font-bold text-slate-900">{data?.currentYear?.label || 'Not configured'}</p>
-                  {data?.currentYear ? (
-                    <p className="mt-1 text-xs text-slate-500">
-                      {displayDate(data.currentYear.startDate)} – {displayDate(data.currentYear.endDate)}
+          <CardBody className="flex flex-1 flex-col gap-4">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              <div className="rounded-[12px] border border-line bg-paper-2/60 px-4 py-3">
+                <p className="text-[11px] font-semibold text-muted">Academic year</p>
+                <p className="mt-1 text-[15px] font-semibold text-ink">
+                  {data?.currentYear?.label || 'Not configured'}
+                </p>
+                {data?.currentYear ? (
+                  <p className="mt-0.5 text-xs text-ink-soft">
+                    {displayDate(data.currentYear.startDate)} – {displayDate(data.currentYear.endDate)}
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-xs text-gold-600">Create the academic year before opening registration.</p>
+                )}
+              </div>
+              <div className="rounded-[12px] border border-line bg-paper-2/60 px-4 py-3">
+                <p className="text-[11px] font-semibold text-muted">Registration window</p>
+                {data?.registrationWindow ? (
+                  <>
+                    <p className="mt-1 flex items-center gap-2 text-[15px] font-semibold text-ink">
+                      <span className="truncate">{data.registrationWindow.title}</span>
+                      <Badge tone="success">Open now</Badge>
                     </p>
-                  ) : (
-                    <p className="mt-1 text-xs text-amber-700">Create the academic year before opening registration.</p>
-                  )}
+                    <p className="mt-0.5 text-xs text-ink-soft">
+                      {data.registrationWindow.term ? `${data.registrationWindow.term} · ` : ''}
+                      {displayDate(data.registrationWindow.startDate)} – {displayDate(data.registrationWindow.endDate)}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="mt-1 text-[15px] font-semibold text-ink">Closed</p>
+                    <p className="mt-0.5 text-xs text-ink-soft">No registration event covers today.</p>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="mt-auto grid grid-cols-3 gap-x-3 gap-y-3 border-t border-line/80 pt-4">
+              {[
+                { label: 'Programmes', value: number(metrics.programmes) },
+                { label: 'Departments', value: number(metrics.departments) },
+                { label: 'Courses', value: number(metrics.courses) },
+                { label: 'Published plans', value: number(metrics.publishedPlans) },
+                { label: 'Batches', value: number(metrics.batches) },
+                { label: 'Unread notices', value: number(metrics.unreadNotifications) },
+              ].map((item) => (
+                <div key={item.label}>
+                  <p className="tabular font-mono text-[15px] font-semibold text-ink">{item.value}</p>
+                  <p className="mt-0.5 text-[11px] text-muted">{item.label}</p>
                 </div>
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Registration window</p>
-                  {data?.registrationWindow ? (
-                    <>
-                      <p className="mt-1 text-lg font-bold text-slate-900">{data.registrationWindow.title}</p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {data.registrationWindow.term ? `${data.registrationWindow.term} · ` : ''}
-                        {displayDate(data.registrationWindow.startDate)} – {displayDate(data.registrationWindow.endDate)}
-                      </p>
-                      <Badge tone="success" className="mt-2">Open now</Badge>
-                    </>
-                  ) : (
-                    <>
-                      <p className="mt-1 text-lg font-bold text-slate-900">Closed</p>
-                      <p className="mt-1 text-xs text-slate-500">No registration event covers today.</p>
-                    </>
-                  )}
-                </div>
-              </>
-            )}
+              ))}
+            </div>
           </CardBody>
         </Card>
+      </section>
 
-        <Card>
-          <CardHeader title="Graduation pipeline" subtitle="Latest evaluation per student." icon={GraduationCap} />
-          <CardBody className="space-y-3">
-            {isLoading ? (
-              <SkeletonCard lines={4} />
-            ) : (
-              pipeline.map((row) => (
-                <div key={row.key} className="flex items-center justify-between gap-3">
-                  <Badge tone={row.tone}>{row.label}</Badge>
-                  <span className="text-sm font-bold tabular-nums text-slate-800">{graduation[row.key] ?? 0}</span>
-                </div>
-              ))
-            )}
-          </CardBody>
-        </Card>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader title="Active students by programme" subtitle="A live view of the register." icon={Users} />
-          <CardBody className="space-y-4">
-            {isLoading ? (
-              <SkeletonCard lines={4} />
-            ) : !data?.charts?.byProgramme?.length ? (
-              <p className="text-sm text-slate-500">No active students are recorded yet.</p>
-            ) : (
-              data.charts.byProgramme.map((row) => (
-                <div key={row.id || row.name}>
-                  <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="truncate font-medium text-slate-700">{row.name}</span>
-                    <span className="font-semibold tabular-nums text-slate-500">{row.count}</span>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div className="brand-gradient h-full rounded-full" style={{ width: `${Math.max(4, (row.count / maxProgramme) * 100)}%` }} />
-                  </div>
-                </div>
-              ))
-            )}
-          </CardBody>
-        </Card>
-
-        <Card>
+      {/* Row 5 — recent activity + quick links */}
+      <section className="grid gap-5 lg:grid-cols-12">
+        <Card className="flex flex-col overflow-hidden lg:col-span-7">
           <CardHeader
-            title="Recent Registrar activity"
+            title="Recent registrar activity"
             subtitle="Actions recorded in the audit trail."
             icon={ClipboardCheck}
-            action={<Link to="/registrar/reports" className="text-xs font-semibold text-brand-700 hover:underline">Reports</Link>}
+            action={
+              <Link
+                to="/registrar/reports"
+                className="focus-ring inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-semibold text-brand-700 transition-colors hover:bg-brand-50"
+              >
+                Reports
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            }
           />
-          <CardBody className="space-y-3">
-            {isLoading ? (
-              <SkeletonCard lines={4} />
-            ) : !data?.recentActivity?.length ? (
-              <p className="text-sm text-slate-500">No Registrar action has been recorded yet.</p>
+          <CardBody className="pt-3">
+            {!data?.recentActivity?.length ? (
+              <p className="py-8 text-center text-sm text-muted">No Registrar action has been recorded yet.</p>
             ) : (
-              data.recentActivity.map((row) => (
-                <div key={row.id} className="flex items-start gap-3 border-b border-slate-50 pb-3 last:border-0 last:pb-0">
-                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-brand-400" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-slate-800">{humanStatus(row.action?.split('.').pop())}</p>
-                    <p className="text-xs text-slate-500">
-                      {row.targetType || 'Record'} · {displayDate(row.at)}
-                    </p>
-                  </div>
-                  <Badge tone={toneForStatus(row.status)}>{humanStatus(row.status || 'recorded')}</Badge>
-                </div>
-              ))
+              <ul className="divide-y divide-line/70">
+                {data.recentActivity.map((row) => (
+                  <li key={row.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-semibold text-ink">
+                        {humanStatus(row.action?.split('.').pop())}
+                      </p>
+                      <p className="truncate text-[11.5px] text-muted">
+                        {row.targetType || 'Record'} · {displayDate(row.at)}
+                      </p>
+                    </div>
+                    <Badge tone={toneForStatus(row.status)}>{humanStatus(row.status || 'recorded')}</Badge>
+                  </li>
+                ))}
+              </ul>
             )}
           </CardBody>
         </Card>
-      </div>
 
-      <section>
-        <h2 className="mb-3 text-sm font-semibold text-slate-800">Jump into the workspace</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {quickLinks.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="group glass flex items-center gap-3 rounded-2xl p-4 transition hover:-translate-y-0.5 hover:shadow-lg"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                <item.icon className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-slate-800">{item.label}</span>
-                <span className="block text-xs text-slate-500">{item.hint}</span>
-              </span>
-              <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-500" />
-            </Link>
-          ))}
-        </div>
+        <Card className="flex flex-col overflow-hidden lg:col-span-5">
+          <CardHeader title="Jump into the workspace" subtitle="The records you reach for most." icon={ArrowRight} />
+          <CardBody className="space-y-2 pt-3">
+            {quickLinks.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="focus-ring group flex items-center gap-3 rounded-[12px] border border-transparent px-2.5 py-2.5 transition-colors hover:border-line hover:bg-paper-2"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-paper-2 text-ink-soft ring-1 ring-line">
+                  <item.icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-semibold text-ink">{item.label}</span>
+                  <span className="block truncate text-[11.5px] text-muted">{item.hint}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-colors group-hover:text-ink" />
+              </Link>
+            ))}
+          </CardBody>
+        </Card>
       </section>
     </div>
   );

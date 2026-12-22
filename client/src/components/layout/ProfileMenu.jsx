@@ -44,9 +44,9 @@ export default function ProfileMenu() {
         aria-label="Your menu"
         aria-expanded={open}
         title="Your menu"
-        className="focus-ring flex items-center rounded-full p-0.5 transition hover:bg-white/70"
+        className="focus-ring flex items-center rounded-full p-0.5 transition-colors hover:bg-paper"
       >
-        <span className="brand-gradient flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
           {initials(label)}
         </span>
       </button>
@@ -59,40 +59,40 @@ export default function ProfileMenu() {
             onClick={() => setOpen(false)}
             className="fixed inset-0 z-40 cursor-default"
           />
-          <div className="animate-rise absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-3xl border border-slate-100 bg-white p-2 shadow-2xl">
+          <div className="animate-rise absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-[18px] border border-line bg-white p-2 shadow-2xl">
             <div className="px-3 py-2.5">
               <p className="flex items-center gap-2">
-                <span className="truncate text-sm font-semibold text-slate-800">{user?.name || user?.email}</span>
+                <span className="truncate text-sm font-semibold text-ink">{user?.name || user?.email}</span>
                 <RoleBadge role={user?.role} />
               </p>
-              {user?.name ? <p className="mt-0.5 truncate text-xs text-slate-500">{user?.email}</p> : null}
+              {user?.name ? <p className="mt-0.5 truncate text-xs text-muted">{user?.email}</p> : null}
             </div>
 
-            <div className="my-1 h-px bg-slate-100" />
+            <div className="my-1 h-px bg-line" />
 
             {personalItems(user?.role).map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className="focus-ring flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                className="focus-ring flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:bg-paper hover:text-ink"
               >
                 <item.icon className="h-4 w-4" />
                 {item.label}
                 {item.to.endsWith('/notifications') && count ? (
-                  <span className="brand-gradient ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white">
+                  <span className="tabular ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1.5 font-mono text-[10px] font-semibold leading-none text-white">
                     {count > 9 ? '9+' : count}
                   </span>
                 ) : null}
               </Link>
             ))}
 
-            <div className="my-1 h-px bg-slate-100" />
+            <div className="my-1 h-px bg-line" />
 
             <button
               type="button"
               onClick={signOut}
-              className="focus-ring flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+              className="focus-ring flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-sm font-medium text-coral transition-colors hover:bg-[#fbeee9]"
             >
               <LogOut className="h-4 w-4" />
               Sign out
