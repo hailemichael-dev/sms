@@ -5,7 +5,7 @@ import { User } from '../models/User.js';
 // Anything that changes a user's status must call forgetUser() in the same request
 // that makes the change, exactly like forgetSession().
 const CACHE_MS = 30_000;
-const cache = new Map(); // userId -> { status, mustChangePassword, deleted, until }
+const cache = new Map(); // userId -> { status, mustChangePassword, deleted, isDemo, until }
 
 export const forgetUser = (id) => cache.delete(String(id));
 
@@ -16,7 +16,7 @@ export async function userFlags(userId) {
   if (hit && hit.until > now) return hit;
 
   if (!mongoose.isValidObjectId(key)) return null;
-  const user = await User.findById(key).select('status mustChangePassword deletedAt').lean();
+  const user = await User.findById(key).select('status mustChangePassword deletedAt isDemo').lean();
   if (!user) {
     cache.delete(key);
     return null;
@@ -26,6 +26,7 @@ export async function userFlags(userId) {
     status: user.status,
     mustChangePassword: !!user.mustChangePassword,
     deleted: !!user.deletedAt,
+    isDemo: !!user.isDemo,
     until: now + CACHE_MS,
   };
   cache.set(key, flags);

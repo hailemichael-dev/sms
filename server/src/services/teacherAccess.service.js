@@ -2,12 +2,21 @@ import { Program } from '../models/AcademicStructure.js';
 import { TeacherProgramAssignment } from '../models/Teaching.js';
 import { CourseAssignment } from '../models/CourseAssignment.js';
 import { notifyUser } from './notification.service.js';
+import { userFlags } from './user.service.js';
 import { ownFilter } from './registrar.helpers.js';
 import { AppError } from '../utils/AppError.js';
 
 const idOf = (value) => String(value?._id ?? value ?? '');
 
 export async function activeProgramIdsForTeacher(teacherId) {
+  const flags = await userFlags(teacherId);
+  if (flags?.isDemo) {
+    const all = await Program.find(ownFilter({ active: { $ne: false } }))
+      .select('_id')
+      .lean();
+    return all.map((row) => idOf(row._id)).filter(Boolean);
+  }
+
   const rows = await TeacherProgramAssignment.find(
     ownFilter({ teacher: teacherId, status: 'active' }),
   )

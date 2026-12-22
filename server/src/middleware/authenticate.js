@@ -1,7 +1,10 @@
 import { verifyAccess } from '../services/token.service.js';
 import { isSessionActive } from '../services/session.service.js';
 import { userFlags } from '../services/user.service.js';
+import { DEMO_ALLOWED_POST_PATHS } from '../services/demo.service.js';
 import { AppError } from '../utils/AppError.js';
+
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export async function authenticate(req, res, next) {
   try {
@@ -29,7 +32,25 @@ export async function authenticate(req, res, next) {
       throw new AppError(401, 'SESSION_ENDED', 'This account is not available. Please contact the administrator.');
     }
 
-    req.user = { id: payload.sub, role: payload.role, sid: payload.sid, mustChangePassword: flags.mustChangePassword };
+    // Global strict read-only guard for demo accounts across EVERY authenticated route.
+    if (flags.isDemo && !READ_METHODS.has(req.method)) {
+      const cleanPath = String(req.originalUrl || req.url || '').split('?')[0].replace(/\/+$/, '');
+      if (!DEMO_ALLOWED_POST_PATHS.has(cleanPath)) {
+        throw new AppError(
+          403,
+          'DEMO_READ_ONLY',
+          'Read-only demo mode: you can explore all pages, but saving or editing is disabled.',
+        );
+      }
+    }
+
+    req.user = {
+      id: payload.sub,
+      role: payload.role,
+      sid: payload.sid,
+      mustChangePassword: flags.mustChangePassword,
+      isDemo: flags.isDemo,
+    };
     next();
   } catch (err) {
     next(err);

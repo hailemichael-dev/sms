@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Menu, Wrench } from 'lucide-react';
+import { ArrowLeft, Eye, Menu, Wrench } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../lib/api';
 import { useAuth } from '../../store/auth';
@@ -60,8 +60,17 @@ export default function AppShell() {
       navigate('/maintenance', { replace: true, state: { maintenance: event.detail } });
       void logout();
     };
+    const onDemoReadOnly = (event) => {
+      toast.info(event.detail || 'Read-only demo mode: changes cannot be saved.', {
+        id: 'demo-readonly-notice',
+      });
+    };
     window.addEventListener('sms:maintenance', onMaintenance);
-    return () => window.removeEventListener('sms:maintenance', onMaintenance);
+    window.addEventListener('sms:demo-readonly', onDemoReadOnly);
+    return () => {
+      window.removeEventListener('sms:maintenance', onMaintenance);
+      window.removeEventListener('sms:demo-readonly', onDemoReadOnly);
+    };
   }, [isAdmin, logout, navigate]);
 
   const signOut = async () => {
@@ -140,6 +149,26 @@ export default function AppShell() {
             </div>
           </div>
         </header>
+
+        {user?.isDemo ? (
+          <div className="border-b border-amber-200 bg-amber-50">
+            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-amber-900 sm:px-6 lg:px-8">
+              <div className="flex items-center gap-2">
+                <Eye className="h-4 w-4 shrink-0 text-amber-700" />
+                <span>
+                  <strong>READ-ONLY DEMO MODE</strong> · Signed in as demo <strong>{user.role}</strong>. You can explore every page, but saving, editing, and deleting are disabled.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={signOut}
+                className="focus-ring rounded-md border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100"
+              >
+                Exit demo
+              </button>
+            </div>
+          </div>
+        ) : null}
 
         {maintenance?.enabled ? (
           <div className="border-b border-[#ffe2b8] bg-[#fff7ea]">

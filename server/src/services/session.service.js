@@ -96,8 +96,9 @@ export async function createSession({ user, deviceId, fingerprint, info }) {
 
   const limit = deviceLimitFor(user.role);
   // Count other active devices only — never spoil or touch existing sessions.
+  // Demo accounts are shared across multiple client reviewers, so they bypass the device slot cap.
   const otherDevices = new Set(live.map((s) => deviceKey(s.fingerprint, s.deviceId)).filter((k) => k !== key));
-  if (otherDevices.size >= limit) {
+  if (!user.isDemo && otherDevices.size >= limit) {
     throw new AppError(
       403,
       'DEVICE_LIMIT',

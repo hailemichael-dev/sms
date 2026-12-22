@@ -10,6 +10,7 @@ import { ownFilter } from './registrar.helpers.js';
 import { StudentCharge } from '../models/Finance.js';
 import { getQuizAllocation } from './quiz.service.js';
 import { syncCourseMarksForOffering } from './courseMarkSync.service.js';
+import { userFlags } from './user.service.js';
 import {
   ASSIGNMENT_POPULATE,
   activeEnrollments,
@@ -294,8 +295,13 @@ export async function saveCourseMarkPolicy(teacherId, assignmentId, payload) {
 export async function courseMarksDetail(teacherId, assignmentId) {
   const assignment = await assignmentForTeacher(teacherId, assignmentId);
   await requirePolicy(assignmentId);
-  // Automatically synchronize finalized online quizzes & graded assessments before reading!
-  const syncResult = await syncCourseMarksForOffering(assignmentId, { actorId: teacherId, write: true });
+  // Automatically synchronize finalized online quizzes & graded assessments before reading.
+  // Demo read-only accounts inspect calculated results without writing back to MongoDB.
+  const flags = await userFlags(teacherId);
+  const syncResult = await syncCourseMarksForOffering(assignmentId, {
+    actorId: teacherId,
+    write: !flags?.isDemo,
+  });
   const [policy, grading, enrollments, results, quizAllocation] = await Promise.all([
     requirePolicy(assignmentId),
     gradingPolicy(),

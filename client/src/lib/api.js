@@ -152,6 +152,17 @@ api.interceptors.response.use(
       throw error;
     }
 
+    if (status === 403 && code === 'DEMO_READ_ONLY') {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('sms:demo-readonly', {
+            detail: response?.data?.message || 'Read-only demo mode: saving or editing is disabled.',
+          }),
+        );
+      }
+      throw error;
+    }
+
     if (status !== 401 || !config) throw error;
     if (String(config.url || '').includes('/auth/refresh')) throw error;
 

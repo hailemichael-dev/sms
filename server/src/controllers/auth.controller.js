@@ -26,6 +26,7 @@ import {
 } from '../services/session.service.js';
 import { isNewDevice, rememberDevice, forgetDevicesForUser } from '../services/device.service.js';
 import { forgetUser } from '../services/user.service.js';
+import { DEMO_EMAIL_SET, ensureDemoAccountByEmail } from '../services/demo.service.js';
 import { removeForDevice, removeAllForUser } from '../services/push.service.js';
 import { notifySignIn, notifyEmailVerified, notifyPasswordChanged } from '../services/notification.service.js';
 import { sendLoginAlert, sendPasswordChanged } from '../services/mail.service.js';
@@ -78,6 +79,7 @@ export const safeUser = (u) => ({
   name: u.name,
   email: u.email,
   role: u.role,
+  isDemo: Boolean(u.isDemo),
   emailVerified: u.emailVerified,
   twoStepEnabled: u.twoStepEnabled,
   mustChangePassword: !!u.mustChangePassword,
@@ -155,7 +157,7 @@ function finishLoginInBackground({ req, user, session, info, deviceId, fingerpri
     // A name the person gave this browser is what the alert should say, not the system label.
     const detail = { ...enriched, deviceLabel: session.deviceLabel };
     const settings = await getSettings().catch(() => null);
-    if (wantsSecurityEmail(user, settings)) {
+    if (!user.isDemo && wantsSecurityEmail(user, settings)) {
       void sendLoginAlert({ to: user.email, name: user.name, ...detail, at: new Date() }).catch((err) => {
         logger.warn({ err: err.message }, 'sign-in alert could not be sent');
       });
@@ -278,6 +280,11 @@ export const login = asyncHandler(async (req, res) => {
   const started = performance.now();
   const { email, password } = req.body;
 
+  // Auto-provision read-only demo accounts on demand when a client signs in with a demo email.
+  if (DEMO_EMAIL_SET.has(String(email || '').trim().toLowerCase())) {
+    await ensureDemoAccountByEmail(email);
+  }
+
   // The settings read and the person lookup do not depend on each other. Doing them
   // together removes one database round trip from every sign-in.
   const dbStarted = performance.now();
@@ -287,7 +294,7 @@ export const login = asyncHandler(async (req, res) => {
   ]);
   const dbMs = performance.now() - dbStarted;
 
-  if (user?.lockUntil && user.lockUntil > new Date()) {
+  if (!user?.isDemo && user?.lockUntil && user.lockUntil > new Date()) {
     throw new AppError(
       429,
       'ACCOUNT_LOCKED',
@@ -311,7 +318,7 @@ export const login = asyncHandler(async (req, res) => {
   const passwordOk = await argon2.verify(user?.passwordHash ?? DUMMY_HASH, password);
   const hashMs = performance.now() - hashStarted;
   if (!user || !passwordOk) {
-    if (user) {
+    if (user && !user.isDemo) {
       const updated = await User.findOneAndUpdate({ _id: user._id }, { $inc: { failedLogins: 1 } }, { returnDocument: 'after' });
       if (updated?.failedLogins >= policy.lockoutAttempts) {
         await User.updateOne(
@@ -358,9 +365,9 @@ export const login = asyncHandler(async (req, res) => {
     throw err;
   }
 
-  // A code is asked for when the account turned 2-step on, when the administrator
-  // requires it for everybody, or when this browser has never signed in before.
-  if (policy.requireTwoStep || user.twoStepEnabled || fresh) {
+  // Demo accounts skip 2FA/new-device email codes so clients can sign in directly
+  // with email & password and browse all pages in strict read-only mode.
+  if (!user.isDemo && (policy.requireTwoStep || user.twoStepEnabled || fresh)) {
     await sendCode(user, 'login_2fa');
     const totalMs = performance.now() - started;
     timingHeader(res, { db: dbMs, hash: hashMs, total: totalMs });

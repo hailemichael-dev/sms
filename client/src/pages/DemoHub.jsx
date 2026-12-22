@@ -119,8 +119,9 @@ function AccountsDemo() {
               </div>
               <h3 className="mt-3 text-base font-bold text-slate-900">{item.title}</h3>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">{item.desc}</p>
-              <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700">
-                Email: <strong>{item.email}</strong>
+              <div className="mt-3 space-y-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700">
+                <p>Email: <strong>{item.email}</strong></p>
+                <p>Password: <strong>Demo@2026!</strong> (read-only)</p>
               </div>
               <ul className="mt-3 grid grid-cols-2 gap-1.5 text-xs text-slate-600">
                 {item.features.map((f) => (

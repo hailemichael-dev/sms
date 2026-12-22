@@ -61,6 +61,7 @@ export default function Login() {
     register,
     handleSubmit,
     getValues,
+    setValue,
     control,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -362,34 +363,40 @@ export default function Login() {
           Sign in
         </Button>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        <div className="border-t border-slate-200 pt-4">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">Explore Client Demo</p>
-            <Link to="/demo" className="text-[11px] font-semibold text-brand-700 hover:underline">
-              Open full demo hub
-            </Link>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Read-Only Demo Accounts
+            </p>
+            <span className="font-mono text-[11px] text-slate-500">Password: <strong>Demo@2026!</strong></span>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
-            <Link to="/demo?tab=accounts" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
-              All Role Demos
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            {[
+              { label: 'Admin', email: 'demo.admin@gmail.com' },
+              { label: 'Registrar', email: 'demo.registrar@gmail.com' },
+              { label: 'Teacher', email: 'demo.teacher@gmail.com' },
+              { label: 'Accountant', email: 'demo.accountant@gmail.com' },
+            ].map((demo) => (
+              <button
+                key={demo.email}
+                type="button"
+                onClick={() => {
+                  setValue('email', demo.email, { shouldValidate: true });
+                  setValue('password', 'Demo@2026!', { shouldValidate: true });
+                  toast.info(`${demo.label} read-only demo filled. Complete verification and click Sign in.`);
+                }}
+                className="focus-ring rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700"
+              >
+                {demo.label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <Link to="/demo?tab=assessment" className="font-medium text-slate-500 hover:text-brand-700 hover:underline">
+              Demo Assessment Portal
             </Link>
-            <Link to="/demo?tab=verify" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
-              Verification Code
-            </Link>
-            <Link to="/demo?tab=devices" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
-              2-Device Limit
-            </Link>
-            <Link to="/demo?tab=reset" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
-              Forgot &amp; Reset
-            </Link>
-            <Link to="/demo?tab=assessment" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
-              Demo Assessment
-            </Link>
-            <Link to="/demo?tab=quiz" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center text-slate-700 hover:border-brand-400 hover:text-brand-700">
-              Demo Quiz &amp; Lock
-            </Link>
-            <Link to="/demo?tab=push" className="col-span-2 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-center text-brand-800 hover:bg-brand-100">
-              Test Browser Push Notification
+            <Link to="/demo?tab=quiz" className="font-medium text-slate-500 hover:text-brand-700 hover:underline">
+              Demo Quiz Portal
             </Link>
           </div>
         </div>

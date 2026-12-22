@@ -19,6 +19,9 @@ const userSchema = new mongoose.Schema(
     // Set when an administrator creates the account or hands out a temporary
     // password. The person must choose their own password before anything else.
     mustChangePassword: { type: Boolean, default: false },
+    // Read-only client demonstration account: can view all pages for its role,
+    // while every state-changing API request is rejected with 403 DEMO_READ_ONLY.
+    isDemo: { type: Boolean, default: false, index: true },
     // Soft delete: the account stops working but the audit trail keeps its history.
     deletedAt: { type: Date, default: null },
     // Personal display choices. They never change what the account is allowed to do.
