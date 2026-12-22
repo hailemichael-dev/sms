@@ -320,6 +320,65 @@ async function alertTeacherSecurityLock({ quiz, attempt, violationLabel, now }) 
   });
 }
 
+function sameRefId(a, b) {
+  const idA = a && typeof a === 'object' ? (a._id ?? a.id ?? a) : a;
+  const idB = b && typeof b === 'object' ? (b._id ?? b.id ?? b) : b;
+  return Boolean(idA && idB && String(idA) === String(idB));
+}
+
+// Verify student eligibility for this exact quiz offering:
+// 1. Explicit CourseRegistration for this offering wins (`registered` => allow; `dropped`/`withdrawn`/`cancelled` => reject).
+// 2. If no CourseRegistration exists for this student yet (e.g., newly admitted student in the same
+//    programme/batch/level), allow when their active Student record matches this offering's exact
+//    programme, batch, category, and level.
+// 3. Students registered in other offerings (e.g. a different section/course) are rejected.
+async function assertStudentEligibleForQuiz(quiz, offering, student) {
+  const existingReg = await CourseRegistration.findOne({
+    offering: offering._id,
+    student: student._id,
+  })
+    .select('status')
+    .lean();
+
+  if (existingReg) {
+    if (existingReg.status === 'registered') return true;
+  } else {
+    const activeStudent = ['active', 'admitted'].includes(student.studentStatus || 'active');
+    const progMatch = sameRefId(student.program, offering.program);
+    const batchMatch = !offering.batch || sameRefId(student.batch, offering.batch);
+    const levelMatch = !offering.level || !student.level || Number(student.level) === Number(offering.level);
+    const categoryMatch = !offering.category || !student.studentCategory || student.studentCategory === offering.category;
+
+    if (activeStudent && progMatch && batchMatch && levelMatch && categoryMatch) {
+      const registeredElsewhere = await CourseRegistration.exists(
+        ownFilter({
+          student: student._id,
+          offering: { $ne: offering._id },
+        }),
+      );
+      if (!registeredElsewhere) return true;
+    }
+  }
+
+  const meta = publicQuizMeta(quiz);
+  const section = [
+    meta.courseCode,
+    meta.batch || (meta.category ? `${meta.category.charAt(0).toUpperCase()}${meta.category.slice(1)}` : ''),
+    meta.academicYear,
+    meta.term,
+    meta.level ? `Level ${meta.level}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  throw new AppError(
+    403,
+    'STUDENT_NOT_REGISTERED',
+    section
+      ? `You are not registered in this course offering (${section}).`
+      : 'You are not registered in this course offering.',
+  );
+}
+
 // Single-field Student ID login (+ optional PIN). Course & offering come strictly from quizCode.
 export async function verifyPublicQuizAccess(quizCode, { studentId, accessPin }, presentedDeviceToken = null) {
   const quiz = await loadPublicQuizByCode(quizCode, { includeSecrets: true });
@@ -328,39 +387,13 @@ export async function verifyPublicQuizAccess(quizCode, { studentId, accessPin },
 
   const normalizedStudentId = String(studentId || '').trim().toUpperCase();
   const student = await Student.findOne({ studentId: normalizedStudentId })
-    .select('studentId firstName middleName lastName fullName studentStatus')
+    .select('studentId firstName middleName lastName fullName studentStatus program batch level studentCategory')
     .lean();
   if (!student) {
     throw new AppError(401, 'INVALID_STUDENT_ID', 'No student was found with that Student ID.');
   }
 
-  // Strictly match against this exact offering — never another offering with the same course code.
-  const registration = await CourseRegistration.findOne({
-    offering: offering._id,
-    student: student._id,
-    status: 'registered',
-  })
-    .select('_id')
-    .lean();
-  if (!registration) {
-    const meta = publicQuizMeta(quiz);
-    const section = [
-      meta.courseCode,
-      meta.batch || (meta.category ? `${meta.category.charAt(0).toUpperCase()}${meta.category.slice(1)}` : ''),
-      meta.academicYear,
-      meta.term,
-      meta.level ? `Level ${meta.level}` : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    throw new AppError(
-      403,
-      'STUDENT_NOT_REGISTERED',
-      section
-        ? `You are not registered in this course offering (${section}).`
-        : 'You are not registered in this course offering.',
-    );
-  }
+  await assertStudentEligibleForQuiz(quiz, offering, student);
 
   // Check optional quiz access PIN
   if (quiz.hasAccessPin && quiz.accessPinHash) {
@@ -490,36 +523,11 @@ export async function startPublicQuizAttempt(quizCode, verifyPayload, deviceInfo
   const offering = quiz.offering;
 
   const student = await Student.findById(verifyPayload.studentId)
-    .select('studentId firstName middleName lastName fullName')
+    .select('studentId firstName middleName lastName fullName studentStatus program batch level studentCategory')
     .lean();
   if (!student) throw new AppError(404, 'STUDENT_NOT_FOUND', 'Student record was not found.');
 
-  const registration = await CourseRegistration.findOne({
-    offering: offering._id,
-    student: student._id,
-    status: 'registered',
-  })
-    .select('_id')
-    .lean();
-  if (!registration) {
-    const meta = publicQuizMeta(quiz);
-    const section = [
-      meta.courseCode,
-      meta.batch || (meta.category ? `${meta.category.charAt(0).toUpperCase()}${meta.category.slice(1)}` : ''),
-      meta.academicYear,
-      meta.term,
-      meta.level ? `Level ${meta.level}` : '',
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    throw new AppError(
-      403,
-      'STUDENT_NOT_REGISTERED',
-      section
-        ? `You are not registered in this course offering (${section}).`
-        : 'You are not registered in this course offering.',
-    );
-  }
+  await assertStudentEligibleForQuiz(quiz, offering, student);
 
   let existing = await QuizAttempt.findOne({ quiz: quiz._id, student: student._id })
     .select('+activeDeviceBindingHash')
