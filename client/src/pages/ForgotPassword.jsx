@@ -189,11 +189,19 @@ export default function ForgotPassword() {
       }
     >
       <div className="mb-6 flex items-center gap-2">
-        {Object.values(STEPS).map((n) => (
-          <span
-            key={n}
-            className={`h-1.5 flex-1 rounded-full transition-all duration-500 ${STEPS[step] >= n ? 'brand-gradient' : 'bg-slate-200'}`}
-          />
+        {[
+          { n: 1, label: 'Email' },
+          { n: 2, label: 'Verify code' },
+          { n: 3, label: 'New password' },
+        ].map(({ n, label }) => (
+          <div key={n} className="flex flex-1 flex-col gap-1.5">
+            <span
+              className={`h-1.5 w-full rounded-full transition-colors ${STEPS[step] >= n ? 'bg-brand-600' : 'bg-slate-200'}`}
+            />
+            <span className={`text-[11px] font-semibold ${STEPS[step] >= n ? 'text-brand-700' : 'text-slate-400'}`}>
+              {label}
+            </span>
+          </div>
         ))}
       </div>
 

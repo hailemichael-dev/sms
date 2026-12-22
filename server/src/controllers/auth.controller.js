@@ -10,7 +10,7 @@ import { ensureDeviceId, describeRequest, deviceFingerprint, deviceKey } from '.
 import { lookupAddress } from '../utils/geo.js';
 import { logger } from '../utils/logger.js';
 import { REFRESH_COOKIE, refreshCookieOptions, clearRefreshOptions } from '../utils/cookies.js';
-import { signAccess, signTicket, readTicket, sha256 } from '../services/token.service.js';
+import { signAccess, verifyAccess, signTicket, readTicket, sha256 } from '../services/token.service.js';
 import { checkCode, resendWaitMessage } from '../services/code.service.js';
 import { sendCode } from '../services/codeDelivery.js';
 import { deliverVerifyLink } from '../services/linkDelivery.js';
@@ -20,7 +20,7 @@ import {
   rotateSession,
   revokeSession,
   deleteSessionRows,
-  deleteDeviceSessions,
+  markDeviceSessionsLoggedOut,
   deleteAllForUser,
   deleteAllForUserExcept,
 } from '../services/session.service.js';
@@ -439,20 +439,38 @@ export const refresh = asyncHandler(async (req, res) => {
   }
 });
 
-// Signing out deletes the session row: the slot is freed and the database keeps no
-// stale "still signed in" row. The audit log is the history.
+// Signing out updates this device's session status from `active` to `logged_out` in
+// MongoDB so the slot is freed immediately while keeping the record accurate.
 export const logout = asyncHandler(async (req, res) => {
   const raw = req.cookies?.[REFRESH_COOKIE];
-  if (raw) {
-    const session = await Session.findOne({ refreshHash: sha256(raw) });
-    if (session) {
-      const ended = await deleteDeviceSessions(session.userId, { deviceId: session.deviceId, fingerprint: session.fingerprint });
-      // A signed-out browser must stop receiving this person's notices, or the next
-      // person on a shared computer would read them on the lock screen.
-      await removeForDevice(session.userId, deviceKey(session.fingerprint, session.deviceId)).catch(() => {});
-      audit({ req, actorId: session.userId, action: 'auth.logout', targetType: 'session', targetId: session._id, meta: { sessionsEnded: ended } });
+  let session = raw ? await Session.findOne({ refreshHash: sha256(raw) }) : null;
+
+  // Fallback to Bearer token session ID when cookie is unavailable.
+  if (!session) {
+    const authHeader = req.get('authorization') || '';
+    const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (bearer) {
+      try {
+        const payload = verifyAccess(bearer);
+        if (payload?.sid) {
+          session = await Session.findById(payload.sid);
+        }
+      } catch {
+        // ignore invalid/expired bearer tokens on logout
+      }
     }
   }
+
+  if (session) {
+    const ended = await markDeviceSessionsLoggedOut(session.userId, {
+      deviceId: session.deviceId,
+      fingerprint: session.fingerprint,
+      sessionId: session._id,
+    });
+    await removeForDevice(session.userId, deviceKey(session.fingerprint, session.deviceId)).catch(() => {});
+    audit({ req, actorId: session.userId, action: 'auth.logout', targetType: 'session', targetId: session._id, meta: { sessionsEnded: ended } });
+  }
+
   res.clearCookie(REFRESH_COOKIE, clearRefreshOptions);
   res.status(204).end();
 });
@@ -639,10 +657,16 @@ export const heartbeat = (req, res) => res.status(204).end();
 
 export const listMySessions = asyncHandler(async (req, res) => {
   const now = Date.now();
+  const policy = await securityPolicy();
+  const idleMs = (Number(policy?.idleMinutes) || 1440) * 60_000;
   const rows = await Session.find({ userId: req.user.id, status: 'active' }).sort({ lastSeenAt: -1 }).lean();
   res.json({
     sessions: rows
-      .filter((s) => s.expiresAt.getTime() > now)
+      .filter((s) => {
+        const notExpired = s.expiresAt && s.expiresAt.getTime() > now;
+        const lastSeen = s.lastSeenAt ? s.lastSeenAt.getTime() : s.createdAt?.getTime?.() || now;
+        return notExpired && now - lastSeen <= idleMs;
+      })
       .map((s) => ({
         id: s._id,
         browser: s.browser,

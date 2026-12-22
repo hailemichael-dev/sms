@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   XCircle,
   ExternalLink,
-  School,
   User,
 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -35,12 +34,12 @@ export default function PublicVerification() {
   const isValid = Boolean(data?.valid);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 py-12 px-4 sm:px-6">
+    <div className="min-h-screen bg-[#0b1f4b] py-12 px-4 sm:px-6">
       <div className="mx-auto max-w-2xl">
         {/* Institutional Branding Top */}
         <div className="text-center mb-8">
-          <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20 text-white shadow-lg backdrop-blur mb-3">
-            <School className="h-7 w-7 text-teal-400" />
+          <div className="mx-auto mb-3 inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white p-1">
+            <img src="/icon_logo.png" alt="SMS Portal logo" className="h-full w-full object-contain" />
           </div>
           <h1 className="text-xl font-bold tracking-wider text-white uppercase">
             Official Document Verification Portal
@@ -96,7 +95,7 @@ export default function PublicVerification() {
               ========================================== */
           <Card className="border-white/10 bg-white shadow-2xl overflow-hidden">
             {/* Success Header Banner */}
-            <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white text-center">
+            <div className="bg-emerald-700 p-6 text-white text-center">
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-white shadow-sm mb-2">
                 <ShieldCheck className="h-7 w-7 text-emerald-100" />
               </div>

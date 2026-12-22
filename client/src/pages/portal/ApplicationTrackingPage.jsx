@@ -131,10 +131,10 @@ export default function ApplicationTrackingPage() {
             <div
               className={`p-6 text-white ${
                 result.status === 'APPROVED'
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-700'
+                  ? 'bg-emerald-700'
                   : result.status === 'REJECTED'
-                    ? 'bg-gradient-to-r from-rose-600 to-pink-700'
-                    : 'bg-gradient-to-r from-brand-600 to-indigo-700'
+                    ? 'bg-rose-700'
+                    : 'bg-[#0b1f4b]'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

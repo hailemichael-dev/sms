@@ -21,8 +21,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'SMS - PORTAL';
   const options = {
     body: data.body || '',
-    icon: '/favicon.svg',
-    badge: '/favicon.svg',
+    icon: '/icon_logo.png',
+    badge: '/icon_logo.png',
     tag: data.tag || 'sms-portal',
     data: { url: data.url || '/notifications' },
   };
@@ -56,8 +56,8 @@ self.addEventListener('message', (event) => {
 
   self.registration.showNotification(data.title || 'SMS - PORTAL', {
     body: data.body || '',
-    icon: '/favicon.svg',
-    badge: '/favicon.svg',
+    icon: '/icon_logo.png',
+    badge: '/icon_logo.png',
     tag: data.tag || 'sms-portal',
     data: { url: data.url || '/notifications' },
   });

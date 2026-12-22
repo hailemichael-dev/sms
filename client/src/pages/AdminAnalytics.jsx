@@ -504,18 +504,7 @@ export default function AdminAnalytics() {
         </div>
       </header>
 
-      <section className="animate-rise relative overflow-hidden rounded-[2rem] bg-[#07101f] text-white shadow-2xl shadow-slate-900/15">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(148,163,184,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.14) 1px, transparent 1px)',
-            backgroundSize: '46px 46px',
-            maskImage: 'radial-gradient(ellipse at 28% 12%, black 10%, transparent 72%)',
-          }}
-        />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-teal-400/15 blur-[90px]" />
+      <section className="animate-rise relative overflow-hidden rounded-2xl border border-white/10 bg-[#0b1f4b] text-white shadow-sm">
 
         <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.35fr_.65fr] lg:p-10">
           <div className="min-w-0">
@@ -769,7 +758,7 @@ export default function AdminAnalytics() {
                         </div>
                         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-brand-500 to-sky-400"
+                            className="h-full rounded-full bg-brand-600"
                             style={{ width: `${Math.max(2, row.readRate ?? 0)}%` }}
                           />
                         </div>

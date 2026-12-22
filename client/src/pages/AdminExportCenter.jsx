@@ -37,7 +37,7 @@ const REPORT_META = {
     title: 'User account register',
     description: 'Names, roles, account state, verification, two-step status and last sign-in. Passwords and tokens are never included.',
     icon: Users,
-    accent: 'from-indigo-500 to-violet-500',
+    accent: 'bg-brand-600',
     basePath: '/admin/users/export',
     filenamePrefix: 'accounts',
   },
@@ -45,7 +45,7 @@ const REPORT_META = {
     title: 'Session and device history',
     description: 'Live and ended sessions, device labels, approximate place, last activity and how each session ended.',
     icon: MonitorSmartphone,
-    accent: 'from-sky-500 to-cyan-500',
+    accent: 'bg-sky-700',
     basePath: '/admin/sessions/export',
     filenamePrefix: 'sessions',
   },
@@ -53,7 +53,7 @@ const REPORT_META = {
     title: 'Audit log extract',
     description: 'Who did what, from where and with what outcome. Choose a category and window to make a focused record.',
     icon: ScrollText,
-    accent: 'from-slate-600 to-slate-800',
+    accent: 'bg-slate-800',
     basePath: '/admin/audit-logs/export',
     filenamePrefix: 'audit-log',
   },
@@ -61,7 +61,7 @@ const REPORT_META = {
     title: 'Security event report',
     description: 'The security subset of the audit trail: password changes, two-step changes, new devices and sign-in failures.',
     icon: ShieldAlert,
-    accent: 'from-rose-500 to-orange-500',
+    accent: 'bg-rose-700',
     basePath: '/admin/audit-logs/export',
     filenamePrefix: 'security-events',
   },
@@ -69,7 +69,7 @@ const REPORT_META = {
     title: 'System analytics summary',
     description: 'A rolling cross-section of accounts, roles, live sessions, sign-in health, audit activity and announcement reach.',
     icon: BarChart3,
-    accent: 'from-emerald-500 to-teal-500',
+    accent: 'bg-emerald-700',
     basePath: '/admin/exports/analytics',
     filenamePrefix: 'system-analytics',
   },
@@ -77,7 +77,7 @@ const REPORT_META = {
     title: 'Announcement delivery register',
     description: 'Every notice with its audience, status, recipient count, read receipts and email delivery outcome.',
     icon: Megaphone,
-    accent: 'from-fuchsia-500 to-pink-500',
+    accent: 'bg-slate-700',
     basePath: '/admin/announcements/export',
     filenamePrefix: 'announcements',
   },
@@ -242,7 +242,7 @@ export default function AdminExportCenter() {
         <div className="grid lg:grid-cols-[1.25fr_0.75fr]">
           <div className="p-6 sm:p-7">
             <div className="flex items-start gap-4">
-              <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br ${meta.accent} text-white shadow-lg`}>
+              <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${meta.accent} text-white`}>
                 <Icon className="h-6 w-6" />
               </span>
               <div>
@@ -386,7 +386,7 @@ export default function AdminExportCenter() {
             </div>
           </div>
 
-          <aside className="flex flex-col justify-between gap-5 border-t border-slate-100 bg-linear-to-br from-slate-50/90 to-white p-6 lg:border-l lg:border-t-0 sm:p-7">
+          <aside className="flex flex-col justify-between gap-5 border-t border-slate-200 bg-slate-50 p-6 lg:border-l lg:border-t-0 sm:p-7">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">This report will contain</p>
               {preview.isLoading ? (

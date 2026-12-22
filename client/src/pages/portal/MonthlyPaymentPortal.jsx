@@ -597,7 +597,7 @@ export default function MonthlyPaymentPortal() {
   const embedTutorialUrl = getYouTubeEmbedUrl(cycle.tutorialVideoUrl);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100/60 px-4 py-8 sm:py-12">
+    <div className="min-h-screen bg-[#f4f6fa] px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-lg">
         {/* Header */}
         <div className="mb-6 text-center">

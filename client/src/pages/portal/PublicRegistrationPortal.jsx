@@ -578,7 +578,7 @@ export default function PublicRegistrationPortal() {
           </div>
 
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm print:border-none print:shadow-none">
-            <div className="border-b border-emerald-100 bg-gradient-to-br from-emerald-600 to-teal-800 p-8 text-center text-white">
+            <div className="border-b border-emerald-700 bg-emerald-700 p-8 text-center text-white">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 shadow-inner backdrop-blur-sm">
                 <CheckCircle2 className="h-10 w-10 text-white" />
               </div>
@@ -697,7 +697,7 @@ export default function PublicRegistrationPortal() {
 
         {/* Portal Info Banner */}
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 bg-gradient-to-r from-brand-600 to-indigo-700 p-6 text-white">
+          <div className="border-b border-slate-200 bg-[#0b1f4b] p-6 text-white">
             <span className="inline-block rounded-lg bg-white/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur-sm">
               Online Admission Portal / የመስመር ላይ ምዝገባ
             </span>

@@ -8,7 +8,6 @@ import {
   Clock,
   CloudOff,
   Download,
-  GraduationCap,
   GripVertical,
   KeyRound,
   Lock,
@@ -105,6 +104,7 @@ export default function PublicQuizPortal() {
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState('');
   const [draggedRightKey, setDraggedRightKey] = useState(null);
+  const [dragOverTarget, setDragOverTarget] = useState(null);
 
   // Autosave / network
   const [saveState, setSaveState] = useState('idle');
@@ -763,6 +763,24 @@ export default function PublicQuizPortal() {
     setAnswerFor(question.id, { selectedOptionIds: [], booleanAnswer: null, matchingAnswers: nextPairs });
   };
 
+  // Derived matching state (computed outside inline IIFE for clean React Hooks compliance)
+  const matchingPairs = useMemo(
+    () => (activeQuestion?.type === 'matching' ? answers[activeQuestion.id]?.matchingAnswers || [] : []),
+    [activeQuestion, answers],
+  );
+  const matchingRightByKey = useMemo(() => {
+    const map = new Map();
+    if (activeQuestion?.type === 'matching') {
+      for (const r of activeQuestion.rightItems || []) map.set(r.rightKey, r);
+    }
+    return map;
+  }, [activeQuestion]);
+  const matchingUsedKeys = useMemo(() => new Set(matchingPairs.map((m) => m.rightKey)), [matchingPairs]);
+  const matchingUnassigned = useMemo(
+    () => (activeQuestion?.type === 'matching' ? (activeQuestion.rightItems || []).filter((r) => !matchingUsedKeys.has(r.rightKey)) : []),
+    [activeQuestion, matchingUsedKeys],
+  );
+
   // Device blocking screen (ONLY mobile phones & tablets — NEVER desktop zoom/viewport!)
   if (deviceInfo.checked && !deviceInfo.allowed) {
     return (
@@ -804,25 +822,25 @@ export default function PublicQuizPortal() {
     );
   }
 
-  // MODERN SINGLE-FIELD STUDENT LOGIN
+  // MODERN SINGLE-FIELD STUDENT LOGIN (Solid Flat Collegiate Palette — Zero Gradients)
   if (stage === 'login') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 p-6">
-        <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-white shadow-2xl">
-          <div className="bg-gradient-to-br from-indigo-900 via-brand-700 to-indigo-800 px-8 py-7 text-white">
-            <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
-                <GraduationCap className="h-6 w-6 text-amber-300" />
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f6fa] p-6">
+        <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="bg-[#0b1f4b] px-8 py-7 text-white">
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white p-1">
+                <img src="/icon_logo.png" alt="SMS Portal logo" className="h-full w-full object-contain" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-semibold uppercase tracking-widest text-indigo-200">
+                <p className="truncate text-[11px] font-semibold uppercase tracking-widest text-[#f5b301]">
                   {institution.name}
                 </p>
-                <h1 className="truncate text-lg font-extrabold">{quiz?.title}</h1>
+                <h1 className="truncate text-lg font-bold">{quiz?.title}</h1>
               </div>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-indigo-100">
-              <span className="rounded-lg bg-white/15 px-2.5 py-1 font-mono font-semibold">{quiz?.courseCode}</span>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-200">
+              <span className="rounded-md border border-white/20 bg-[#122a63] px-2.5 py-0.5 font-mono font-semibold text-white">{quiz?.courseCode}</span>
               <span className="truncate">{quiz?.courseTitle}</span>
             </div>
             {(quiz?.batch || quiz?.category || quiz?.academicYear || quiz?.term) ? (
@@ -893,8 +911,8 @@ export default function PublicQuizPortal() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
         <div className="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
-          <div className="bg-gradient-to-r from-slate-900 to-indigo-950 px-8 py-6 text-white">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-indigo-300">{institution.name}</p>
+          <div className="bg-[#0b1f4b] px-8 py-6 text-white">
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-[#f5b301]">{institution.name}</p>
             <h1 className="mt-1 text-2xl font-extrabold">{quiz?.title}</h1>
             <p className="mt-1 text-sm text-slate-300">
               {[
@@ -951,16 +969,16 @@ export default function PublicQuizPortal() {
     const passed = Boolean(result?.passed);
     const showScore = result?.showResultsImmediately !== false;
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-100 via-white to-indigo-50 px-6 py-10">
+      <div className="min-h-screen bg-[#f4f6fa] px-6 py-10">
         <div className="mx-auto max-w-3xl space-y-6">
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div
               className={`px-8 py-12 text-center text-white ${
                 !showScore
-                  ? 'bg-gradient-to-br from-indigo-800 to-slate-900'
+                  ? 'bg-[#0b1f4b]'
                   : passed
-                    ? 'bg-gradient-to-br from-emerald-600 to-teal-700'
-                    : 'bg-gradient-to-br from-rose-600 to-red-800'
+                    ? 'bg-emerald-700'
+                    : 'bg-rose-700'
               }`}
             >
               <div className={`mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white/20 ring-4 ring-white/20 ${passed ? 'animate-pop' : 'animate-shake'}`}>
@@ -1056,11 +1074,11 @@ export default function PublicQuizPortal() {
   return (
     <div className="flex min-h-screen select-none flex-col bg-slate-100">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 px-6 py-3 backdrop-blur shadow-xs">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white px-6 py-3 shadow-xs">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
-              <GraduationCap className="h-5 w-5" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-0.5">
+              <img src="/icon_logo.png" alt="SMS Portal logo" className="h-full w-full object-contain" />
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-900">{quiz?.title}</p>
@@ -1175,31 +1193,46 @@ export default function PublicQuizPortal() {
                 </div>
               )}
 
-              {/* Matching Question — Separate Column A & Shuffled Column B (Dropdown + Drag-and-Drop + One-use-per-answer) */}
+              {/* Matching Question — Drag-and-Drop ONLY (Drag back to Column B to change answer) */}
               {activeQuestion.type === 'matching' ? (
                 <div className="space-y-4">
                   <p className="text-xs font-medium text-slate-500">
-                    Match each item in <strong>Column A</strong> with one option from <strong>Column B</strong> using the dropdown or by dragging an item from Column B onto a row in Column A. Each Column B option can be used once.
+                    Drag each option from <strong>Column B</strong> into its matching slot in <strong>Column A</strong>. Drag a placed option back to <strong>Column B</strong> (or onto another row) anytime to change your answer.
                   </p>
                   <div className="grid gap-6 md:grid-cols-[1.2fr_0.8fr]">
-                    {/* Column A */}
+                    {/* Column A — Drop Slots */}
                     <div className="space-y-2.5">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Column A</p>
                       {(activeQuestion.leftItems || []).map((left, lIdx) => {
-                        const pairs = currentAnswer.matchingAnswers || [];
-                        const usedRightKeys = new Set(pairs.map((m) => m.rightKey));
-                        const selectedRight = pairs.find((m) => m.leftId === left.id)?.rightKey || '';
+                        const assignedKey = matchingPairs.find((m) => m.leftId === left.id)?.rightKey || '';
+                        const assignedItem = assignedKey ? matchingRightByKey.get(assignedKey) : null;
+                        const isOver = dragOverTarget === `left:${left.id}`;
                         return (
                           <div
                             key={left.id}
-                            onDragOver={(e) => e.preventDefault()}
+                            onDragOver={(e) => {
+                              if (examLocked) return;
+                              e.preventDefault();
+                              setDragOverTarget(`left:${left.id}`);
+                            }}
+                            onDragLeave={() => {
+                              setDragOverTarget((cur) => (cur === `left:${left.id}` ? null : cur));
+                            }}
                             onDrop={(e) => {
                               e.preventDefault();
+                              setDragOverTarget(null);
+                              if (examLocked) return;
                               const rk = e.dataTransfer.getData('text/plain') || draggedRightKey;
                               if (rk) assignMatchingPair(activeQuestion, left.id, rk);
                               setDraggedRightKey(null);
                             }}
-                            className="space-y-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:border-brand-300"
+                            className={`space-y-2 rounded-xl border p-3.5 transition-colors ${
+                              isOver
+                                ? 'border-brand-600 bg-brand-50'
+                                : assignedItem
+                                  ? 'border-slate-300 bg-white'
+                                  : 'border-slate-200 bg-slate-50'
+                            }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-sm font-semibold text-slate-900">
@@ -1207,56 +1240,94 @@ export default function PublicQuizPortal() {
                                 {left.text}
                               </span>
                               {left.marks ? (
-                                <span className="font-mono text-[10px] font-semibold text-slate-400">{left.marks} pts</span>
+                                <span className="font-mono text-[10px] font-semibold text-slate-500">{left.marks} pts</span>
                               ) : null}
                             </div>
-                            <select
-                              value={selectedRight}
-                              disabled={examLocked}
-                              onChange={(e) => assignMatchingPair(activeQuestion, left.id, e.target.value)}
-                              className="focus-ring h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-800"
-                            >
-                              <option value="">Select match or drop from Column B…</option>
-                              {(activeQuestion.rightItems || []).map((r) => {
-                                const usedElsewhere = usedRightKeys.has(r.rightKey) && r.rightKey !== selectedRight;
-                                return (
-                                  <option key={r.rightKey} value={r.rightKey} disabled={usedElsewhere}>
-                                    {r.text}{usedElsewhere ? ' (used)' : ''}
-                                  </option>
-                                );
-                              })}
-                            </select>
+
+                            {assignedItem ? (
+                              <div
+                                draggable={!examLocked}
+                                onDragStart={(e) => {
+                                  setDraggedRightKey(assignedItem.rightKey);
+                                  e.dataTransfer.setData('text/plain', assignedItem.rightKey);
+                                  e.dataTransfer.effectAllowed = 'move';
+                                }}
+                                onDragEnd={() => {
+                                  setDraggedRightKey(null);
+                                  setDragOverTarget(null);
+                                }}
+                                title="Drag back to Column B or to another row to change your match"
+                                className="flex cursor-grab items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2.5 text-xs font-semibold text-brand-900 active:cursor-grabbing"
+                              >
+                                <GripVertical className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+                                <span className="flex-1 break-words">{assignedItem.text}</span>
+                              </div>
+                            ) : (
+                              <div className="flex h-10 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-white px-3 text-[11px] font-medium text-slate-400">
+                                Drop option here
+                              </div>
+                            )}
                           </div>
                         );
                       })}
                     </div>
 
-                    {/* Column B (Independently Shuffled Draggable Bank) */}
-                    <div className="space-y-2.5">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Column B (Options)</p>
-                      {(activeQuestion.rightItems || []).map((r) => {
-                        const pairs = currentAnswer.matchingAnswers || [];
-                        const isUsed = pairs.some((m) => m.rightKey === r.rightKey);
-                        return (
+                    {/* Column B — Draggable Bank & Return Drop Zone */}
+                    <div
+                      onDragOver={(e) => {
+                        if (examLocked) return;
+                        e.preventDefault();
+                        setDragOverTarget('bank');
+                      }}
+                      onDragLeave={() => {
+                        setDragOverTarget((cur) => (cur === 'bank' ? null : cur));
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setDragOverTarget(null);
+                        if (examLocked) return;
+                        const rk = e.dataTransfer.getData('text/plain') || draggedRightKey;
+                        if (rk) {
+                          const owner = matchingPairs.find((m) => m.rightKey === rk);
+                          if (owner) assignMatchingPair(activeQuestion, owner.leftId, '');
+                        }
+                        setDraggedRightKey(null);
+                      }}
+                      className={`space-y-2.5 rounded-xl border p-3.5 transition-colors ${
+                        dragOverTarget === 'bank'
+                          ? 'border-amber-500 bg-amber-50'
+                          : 'border-dashed border-slate-300 bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Column B (Drag Options)</p>
+                        <span className="font-mono text-[10px] font-semibold text-slate-400">{matchingUnassigned.length} left</span>
+                      </div>
+                      {matchingUnassigned.length === 0 ? (
+                        <div className="rounded-lg border border-dashed border-slate-200 bg-white px-3 py-6 text-center text-[11px] text-slate-400">
+                          All options matched. Drag any option back here to change your mind.
+                        </div>
+                      ) : (
+                        matchingUnassigned.map((r) => (
                           <div
                             key={r.rightKey}
-                            draggable={!examLocked && !isUsed}
+                            draggable={!examLocked}
                             onDragStart={(e) => {
                               setDraggedRightKey(r.rightKey);
                               e.dataTransfer.setData('text/plain', r.rightKey);
+                              e.dataTransfer.effectAllowed = 'move';
                             }}
-                            onDragEnd={() => setDraggedRightKey(null)}
-                            className={`flex items-center gap-2 rounded-xl border px-3.5 py-3 text-xs font-medium transition ${
-                              isUsed
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700 line-through opacity-70'
-                                : 'cursor-grab border-indigo-200 bg-indigo-50/60 text-indigo-950 hover:border-brand-400 hover:bg-indigo-50 active:cursor-grabbing'
-                            }`}
+                            onDragEnd={() => {
+                              setDraggedRightKey(null);
+                              setDragOverTarget(null);
+                            }}
+                            className="flex cursor-grab items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-xs font-medium text-slate-800 shadow-2xs transition-colors hover:border-brand-400 hover:bg-brand-50 active:cursor-grabbing"
                           >
                             <GripVertical className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                            <span className="truncate">{r.text}</span>
+                            <span className="break-words">{r.text}</span>
                           </div>
-                        );
-                      })}
+                        ))
+                      )}
                     </div>
                   </div>
                 </div>

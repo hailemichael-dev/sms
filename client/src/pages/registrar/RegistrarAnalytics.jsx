@@ -291,7 +291,7 @@ export default function RegistrarAnalytics() {
               <SectionHeading title="Grade distribution" note="How final letter grades are spread across the filtered results." />
               <GradeDistribution rows={data.byGrade} />
             </section>
-            <section className="-mx-4 px-5 py-6 lg:mx-0 lg:px-7 rounded-2xl bg-gradient-to-br from-blue-700/85 via-blue-800/90 to-indigo-900/95 shadow-xl border border-blue-400/25 backdrop-blur-md text-white">
+            <section className="-mx-4 rounded-2xl border border-white/10 bg-[#0b1f4b] px-5 py-6 text-white shadow-sm lg:mx-0 lg:px-7">
               <p className="font-serif text-xl font-bold text-white">Leading students</p>
               <p className="mt-1 text-sm text-blue-100/80">Ranked by average published mark.</p>
               <div className="mt-6">

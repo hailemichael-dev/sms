@@ -4,27 +4,27 @@ import { Skeleton } from './Skeleton';
 const TONES = {
   indigo: {
     chip: 'bg-indigo-50 text-indigo-600 ring-indigo-100',
-    glow: 'from-indigo-500/15 to-violet-500/5',
+    glow: 'hidden',
   },
   emerald: {
     chip: 'bg-emerald-50 text-emerald-600 ring-emerald-100',
-    glow: 'from-emerald-500/15 to-teal-500/5',
+    glow: 'hidden',
   },
   sky: {
     chip: 'bg-sky-50 text-sky-600 ring-sky-100',
-    glow: 'from-sky-500/15 to-cyan-500/5',
+    glow: 'hidden',
   },
   amber: {
     chip: 'bg-amber-50 text-amber-600 ring-amber-100',
-    glow: 'from-amber-500/15 to-orange-500/5',
+    glow: 'hidden',
   },
   rose: {
     chip: 'bg-rose-50 text-rose-600 ring-rose-100',
-    glow: 'from-rose-500/15 to-pink-500/5',
+    glow: 'hidden',
   },
   violet: {
     chip: 'bg-violet-50 text-violet-600 ring-violet-100',
-    glow: 'from-violet-500/15 to-fuchsia-500/5',
+    glow: 'hidden',
   },
 };
 
@@ -43,10 +43,6 @@ export default function StatCard({
 
   return (
     <Card className={`relative overflow-hidden p-5 ${className}`} style={style}>
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-linear-to-br ${colors.glow} blur-2xl`}
-      />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>

@@ -160,7 +160,7 @@ export default function Dashboard() {
         <Card>
           <CardHeader icon={CalendarDays} title="Ethiopian calendar" subtitle="Dates are stored once and shown in Ethiopian time." />
           <CardBody className="space-y-4">
-            <div className="rounded-2xl bg-linear-to-br from-brand-50 to-sky-50 px-5 py-6 text-center">
+            <div className="rounded-xl border border-brand-100 bg-brand-50 px-5 py-6 text-center">
               <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Today</p>
               <p className="mt-1.5 text-2xl font-bold text-slate-900">{formatEthiopian(new Date())}</p>
               <p className="mt-1 text-xs text-slate-500">{formatEthiopian(new Date(), { time: true })}</p>

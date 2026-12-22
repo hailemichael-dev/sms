@@ -502,7 +502,7 @@ function DetailModal({ id, onClose }) {
               <span>Read rate</span><span className="font-semibold text-slate-700">{row.readRate ?? 0}%</span>
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-linear-to-r from-emerald-400 to-teal-500" style={{ width: `${Math.min(100, row.readRate ?? 0)}%` }} />
+              <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.min(100, row.readRate ?? 0)}%` }} />
             </div>
           </div>
 
@@ -765,7 +765,7 @@ export default function AdminAnnouncements() {
                             <span>Read</span><span className="text-slate-700">{rate}%</span>
                           </div>
                           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white">
-                            <div className="h-full rounded-full bg-linear-to-r from-emerald-400 to-teal-500" style={{ width: `${Math.min(100, rate)}%` }} />
+                            <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.min(100, rate)}%` }} />
                           </div>
                           <p className="mt-1.5 text-[10px] text-slate-400">{number(row.readCount)} of {number(row.recipientCount)} recipients</p>
                         </div>

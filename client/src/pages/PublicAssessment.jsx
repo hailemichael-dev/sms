@@ -241,9 +241,7 @@ export default function PublicAssessment() {
   const submission = uploaded || verified?.submission;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#071a2b] text-slate-100">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(90rem_45rem_at_15%_-10%,rgba(56,189,248,0.17),transparent_62%),radial-gradient(70rem_45rem_at_95%_18%,rgba(255,207,102,0.12),transparent_58%)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:linear-gradient(rgba(255,255,255,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.12)_1px,transparent_1px)] [background-size:52px_52px]" />
+    <div className="relative min-h-screen overflow-hidden bg-[#0b1f4b] text-slate-100">
 
       <header className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-6 sm:px-8">
         <Link to="/" className="focus-ring flex items-center gap-3 rounded-2xl">

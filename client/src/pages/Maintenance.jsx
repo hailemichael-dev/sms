@@ -4,7 +4,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock3,
-  GraduationCap,
   LockKeyhole,
   RefreshCw,
   ShieldCheck,
@@ -87,24 +86,11 @@ export default function Maintenance() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#060b17] text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.16]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(148,163,184,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.12) 1px, transparent 1px)',
-          backgroundSize: '54px 54px',
-          maskImage: 'radial-gradient(ellipse at 50% 20%, black 20%, transparent 78%)',
-        }}
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-[-10rem] h-[34rem] w-[34rem] rounded-full bg-teal-500/10 blur-[110px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 bottom-[-14rem] h-[38rem] w-[38rem] rounded-full bg-teal-400/10 blur-[120px]" />
-
+    <div className="relative min-h-screen overflow-hidden bg-[#0b1f4b] text-white">
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
         <div className="flex items-center gap-3">
-          <span className="brand-gradient flex h-10 w-10 items-center justify-center rounded-2xl shadow-lg shadow-black/30">
-            <GraduationCap className="h-5 w-5" />
+          <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white p-1">
+            <img src="/icon_logo.png" alt="SMS Portal logo" className="h-full w-full object-contain" />
           </span>
           <div>
             <p className="text-sm font-bold tracking-tight">SMS Portal</p>
@@ -246,7 +232,7 @@ export default function Maintenance() {
           </div>
         </section>
 
-        <section className="animate-fade relative flex min-h-[24rem] flex-col items-center justify-center rounded-[2.5rem] border border-white/[0.08] bg-gradient-to-b from-white/[0.055] to-transparent p-6 shadow-2xl shadow-black/20 backdrop-blur-sm sm:min-h-[30rem]">
+        <section className="animate-fade relative flex min-h-[24rem] flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#122a63] p-6 sm:min-h-[30rem]">
           <div className="absolute inset-x-8 top-8 flex items-center justify-between text-[10px] font-semibold tracking-wide text-slate-400">
             <span>Portal pulse</span>
             <span className="flex items-center gap-1.5 text-teal-200">

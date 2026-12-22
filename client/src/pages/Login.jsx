@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowLeft, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, Lock, Mail, MonitorX, ShieldAlert } from 'lucide-react';
 import AuthLayout from '../components/layout/AuthLayout';
 import Field from '../components/ui/Field';
 import Button from '../components/ui/Button';
@@ -45,6 +45,7 @@ export default function Login() {
   const [serverError, setServerError] = useState(null);
   const [unverified, setUnverified] = useState(null);
   const [locked, setLocked] = useState(false);
+  const [deviceLimitInfo, setDeviceLimitInfo] = useState(null);
 
   // React Hook Form switches isSubmitting on before it calls onSubmit, and the button is
   // disabled while it is true. The early guard covers a second form submit (for example
@@ -115,6 +116,13 @@ export default function Login() {
         writeFlow(FLOW_KEYS.pendingVerify, { email: target });
         verifyTimer.start();
       }
+      if (code === 'DEVICE_LIMIT') {
+        setDeviceLimitInfo({
+          limit: err?.response?.data?.data?.limit || 2,
+          idleTimeoutHours: err?.response?.data?.data?.idleTimeoutHours || 24,
+        });
+        return;
+      }
       if (code === 'ACCOUNT_LOCKED') setLocked(true);
       setServerError(errorMessage(err, 'We could not sign you in.'));
     } finally {
@@ -136,8 +144,16 @@ export default function Login() {
       loginTimer.clear();
       finish(data, 'Signed in.');
     } catch (err) {
-      if (err?.response?.data?.code === 'MAINTENANCE') {
+      const code = err?.response?.data?.code;
+      if (code === 'MAINTENANCE') {
         navigate('/maintenance', { replace: true });
+        return;
+      }
+      if (code === 'DEVICE_LIMIT') {
+        setDeviceLimitInfo({
+          limit: err?.response?.data?.data?.limit || 2,
+          idleTimeoutHours: err?.response?.data?.data?.idleTimeoutHours || 24,
+        });
         return;
       }
       setServerError(errorMessage(err));
@@ -157,8 +173,16 @@ export default function Login() {
       loginTimer.start();
       toast.success('We sent a new code.');
     } catch (err) {
-      if (err?.response?.data?.code === 'MAINTENANCE') {
+      const code = err?.response?.data?.code;
+      if (code === 'MAINTENANCE') {
         navigate('/maintenance', { replace: true });
+        return;
+      }
+      if (code === 'DEVICE_LIMIT') {
+        setDeviceLimitInfo({
+          limit: err?.response?.data?.data?.limit || 2,
+          idleTimeoutHours: err?.response?.data?.data?.idleTimeoutHours || 24,
+        });
         return;
       }
       setServerError(errorMessage(err));
@@ -186,6 +210,7 @@ export default function Login() {
         }
       >
         <div className="space-y-5">
+          {deviceLimitModal}
           {serverError ? <Alert tone="danger">{serverError}</Alert> : null}
 
           <CodeInput value={code} onChange={setCode} disabled={busy} shake={shake} />
@@ -207,11 +232,56 @@ export default function Login() {
     );
   }
 
+  const deviceLimitModal = deviceLimitInfo ? (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1f4b]/75 p-6"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="device-limit-title"
+    >
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-2xl">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-rose-200 bg-rose-50 text-rose-700">
+          <MonitorX className="h-7 w-7" />
+        </div>
+        <h2 id="device-limit-title" className="mt-5 text-2xl font-bold tracking-tight text-slate-900">
+          Device Limit Reached
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">
+          This account is already signed in on the maximum of{' '}
+          <strong className="text-slate-900">{deviceLimitInfo.limit} active devices</strong>.
+        </p>
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-xs leading-relaxed text-amber-900">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <span>
+            Existing logged-in devices remain active and protected. Please sign out from one of your other devices, or wait until an inactive device signs out automatically after {deviceLimitInfo.idleTimeoutHours} hours of inactivity.
+          </span>
+        </div>
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-6 w-full"
+          onClick={() => setDeviceLimitInfo(null)}
+        >
+          Back to Sign In
+        </Button>
+      </div>
+    </div>
+  ) : null;
+
   return (
     <AuthLayout
       title="Welcome back"
-      footer={<span>Accounts are created by your school administrator.</span>}
+      subtitle="Sign in to access your workspace."
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Accounts are created by your school administrator.</span>
+          <Link to="/forgot-password" className="font-semibold text-brand-700 hover:underline">
+            Need help signing in?
+          </Link>
+        </div>
+      }
     >
+      {deviceLimitModal}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {maintenance?.enabled && adminEntry ? (
           <Alert tone="warning" title="Maintenance mode is on">
@@ -267,9 +337,12 @@ export default function Login() {
           {...register('password')}
         />
 
-        <div className="flex justify-end">
-          <Link to="/forgot-password" className="focus-ring rounded-lg text-sm font-medium text-brand-600 hover:text-brand-700">
-            Forgot your password?
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <Link to="/verify-email" state={{ email: getValues('email') || undefined }} className="focus-ring rounded font-medium text-slate-500 hover:text-slate-800">
+            Verify email
+          </Link>
+          <Link to="/forgot-password" className="focus-ring rounded font-semibold text-brand-700 hover:text-brand-800">
+            Forgot password?
           </Link>
         </div>
 
@@ -284,7 +357,7 @@ export default function Login() {
           size="lg"
           loading={isSubmitting}
           disabled={!canSubmit}
-          className="btn-shine relative w-full overflow-hidden"
+          className="w-full"
         >
           Sign in
         </Button>

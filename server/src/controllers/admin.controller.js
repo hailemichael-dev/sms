@@ -38,7 +38,8 @@ const dayKey = (date) => {
 const sessionStateExpression = {
   $switch: {
     branches: [
-      { case: { $eq: ['$status', 'revoked'] }, then: 'terminated' },
+      { case: { $in: ['$status', ['revoked', 'logged_out']] }, then: 'terminated' },
+      { case: { $eq: ['$status', 'expired'] }, then: 'expired' },
       { case: { $lte: ['$expiresAt', '$$NOW'] }, then: 'expired' },
       {
         case: { $gte: ['$lastSeenAt', { $subtract: ['$$NOW', ONLINE_MS] }] },

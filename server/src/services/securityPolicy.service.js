@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { getSettings } from './settings.service.js';
 
@@ -6,7 +7,7 @@ import { getSettings } from './settings.service.js';
 // database blip; the portal must not become impossible to sign in to because a policy
 // lookup failed.
 const DEFAULTS = {
-  idleMinutes: 2880,
+  idleMinutes: (env.SESSION_IDLE_HOURS || 24) * 60,
   absoluteDays: 30,
   lockoutAttempts: 3,
   lockoutMinutes: 15,

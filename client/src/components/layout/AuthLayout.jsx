@@ -1,117 +1,105 @@
 import { Link } from 'react-router-dom';
-import { Fingerprint, MailCheck } from 'lucide-react';
+import { BookOpenCheck, LockKeyhole, ShieldCheck } from 'lucide-react';
 
-// The whole decoration is motion: a cap and an open book that draw themselves once, a ring
-// that turns, a tassel that drops, and two glass chips that drift. Nothing here needs an
-// image file, and every part of it respects a request for less motion.
-function AuthMotif() {
-  return (
-    <div className="relative mx-auto mb-6 h-40 w-64">
-      <span className="animate-pulse-ring absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-400/20" />
-
-      <svg viewBox="0 0 240 170" fill="none" aria-hidden="true" className="relative h-full w-full">
-        <defs>
-          <linearGradient id="auth-ink" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#4f46e5" />
-            <stop offset="55%" stopColor="#7c3aed" />
-            <stop offset="100%" stopColor="#0ea5e9" />
-          </linearGradient>
-        </defs>
-
-        {/* A ring that turns, with one travelling dot on it. */}
-        <g className="animate-orbit">
-          <circle cx="120" cy="80" r="68" stroke="#c7d2fe" strokeWidth="1.4" strokeDasharray="4 10" />
-          <circle cx="120" cy="12" r="4" fill="#0ea5e9" />
-          <circle cx="188" cy="80" r="2.5" fill="#a5b4fc" />
-        </g>
-
-        <path
-          d="M58 62 L120 35 L182 62 L120 89 Z"
-          stroke="url(#auth-ink)"
-          strokeWidth="3.4"
-          strokeLinejoin="round"
-          pathLength="1"
-          className="animate-draw"
-        />
-
-        <path
-          d="M170 64 V86"
-          stroke="url(#auth-ink)"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          pathLength="1"
-          className="animate-draw"
-          style={{ animationDelay: '0.35s' }}
-        />
-        <circle cx="170" cy="92" r="5.5" fill="#4f46e5" className="animate-pop" style={{ animationDelay: '1.05s' }} />
-
-        <path
-          d="M72 112 q26 -12 48 -2 v34 q-22 -10 -48 2 z"
-          stroke="url(#auth-ink)"
-          strokeWidth="3.2"
-          strokeLinejoin="round"
-          pathLength="1"
-          className="animate-draw"
-          style={{ animationDelay: '0.5s' }}
-        />
-        <path
-          d="M168 112 q-26 -12 -48 -2 v34 q22 -10 48 2 z"
-          stroke="url(#auth-ink)"
-          strokeWidth="3.2"
-          strokeLinejoin="round"
-          pathLength="1"
-          className="animate-draw"
-          style={{ animationDelay: '0.5s' }}
-        />
-      </svg>
-
-      <span className="glass animate-bob absolute right-0 top-1 flex h-11 w-11 items-center justify-center rounded-2xl text-brand-600 shadow-lg shadow-brand-600/10">
-        <Fingerprint className="h-5 w-5" />
-      </span>
-
-      <span
-        className="glass animate-bob absolute bottom-2 left-0 flex h-11 w-11 items-center justify-center rounded-2xl text-sky-600 shadow-lg shadow-sky-600/10"
-        style={{ animationDelay: '1.1s' }}
-      >
-        <MailCheck className="h-5 w-5" />
-      </span>
-    </div>
-  );
-}
+const HIGHLIGHTS = [
+  {
+    icon: ShieldCheck,
+    title: 'Protected Sessions',
+    desc: 'Every account is limited to 2 active devices with automatic 24-hour inactivity sign-out.',
+  },
+  {
+    icon: LockKeyhole,
+    title: 'Verified Access',
+    desc: 'Password reset, email verification, and device checks keep academic records secure.',
+  },
+  {
+    icon: BookOpenCheck,
+    title: 'One Academic Workspace',
+    desc: 'Unified portal for administration, faculty, registrar, finance, and student examinations.',
+  },
+];
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
-      <div className="animate-rise w-full max-w-md">
-        <AuthMotif />
-
-        {/* The product's full name is stated here, in plain sight and before the sign-in
-            card, so the page identifies itself to anybody who opens it. */}
-        <div className="mb-5 text-center">
-          <h1 className="text-brand-gradient animate-sweep text-xl font-bold tracking-tight">
-            School Management System
-          </h1>
-          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-600">SMS Portal</p>
+    <div className="min-h-screen bg-[#f4f6fa] lg:grid lg:grid-cols-[minmax(420px,46%)_1fr]">
+      {/* Left Institutional Showcase Panel (Solid Deep Collegiate Navy — Zero Gradients) */}
+      <aside className="flex flex-col justify-between bg-[#0b1f4b] px-6 py-6 text-white lg:min-h-screen lg:px-12 lg:py-12 xl:px-16">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white p-1">
+            <img src="/icon_logo.png" alt="School Management System logo" className="h-full w-full object-contain" />
+          </div>
+          <div>
+            <p className="text-base font-bold tracking-tight text-white">School Management System</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f5b301]">
+              Official SMS Portal
+            </p>
+          </div>
         </div>
 
-        <main className="glass rounded-3xl p-6 transition-shadow duration-500 hover:shadow-[0_34px_80px_-40px_rgba(15,23,42,0.55)] sm:p-8">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
-          {subtitle ? <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{subtitle}</p> : null}
+        <div className="mt-8 hidden max-w-md lg:block">
+          <div className="mb-6 h-1 w-14 rounded-full bg-[#f5b301]" />
+          <h1 className="text-3xl font-bold leading-tight tracking-tight text-white xl:text-4xl">
+            Academic operations, built for clarity.
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed text-slate-300">
+            Sign in with your verified institutional Gmail address to manage courses, assessments, online examinations, records, and finance.
+          </p>
 
-          <div className="mt-6">{children}</div>
+          <div className="mt-10 space-y-5">
+            {HIGHLIGHTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="flex items-start gap-3.5">
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#122a63] text-[#f5b301]">
+                    <Icon className="h-4.5 w-4.5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-white">{item.title}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-300">{item.desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-          {footer ? <div className="mt-6 border-t border-slate-100 pt-5 text-sm text-slate-600">{footer}</div> : null}
-        </main>
+        <div className="mt-8 hidden items-center justify-between border-t border-white/10 pt-5 text-xs text-slate-400 lg:flex">
+          <span>© {new Date().getFullYear()} School Management System</span>
+          <div className="flex items-center gap-4">
+            <Link to="/privacy" className="transition hover:text-white">
+              Privacy
+            </Link>
+            <Link to="/terms" className="transition hover:text-white">
+              Terms
+            </Link>
+          </div>
+        </div>
+      </aside>
 
-        <p className="mt-6 flex items-center justify-center gap-3 text-xs text-slate-400">
-          <Link to="/privacy" className="transition hover:text-slate-600">
-            Privacy Policy
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link to="/terms" className="transition hover:text-slate-600">
-            Terms of Service
-          </Link>
-        </p>
+      {/* Right Clean Form Panel */}
+      <div className="flex min-h-[calc(100vh-96px)] flex-col items-center justify-center bg-white px-5 py-10 sm:px-10 lg:min-h-screen lg:px-14">
+        <div className="w-full max-w-md">
+          <div className="mb-7">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">{title}</h2>
+            {subtitle ? <p className="mt-2 text-sm leading-relaxed text-slate-500">{subtitle}</p> : null}
+          </div>
+
+          <main>{children}</main>
+
+          {footer ? (
+            <div className="mt-7 border-t border-slate-200 pt-5 text-sm text-slate-600">{footer}</div>
+          ) : null}
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-slate-100 pt-5 text-xs text-slate-400 lg:hidden">
+            <Link to="/privacy" className="hover:text-slate-700">
+              Privacy Policy
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/terms" className="hover:text-slate-700">
+              Terms of Service
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

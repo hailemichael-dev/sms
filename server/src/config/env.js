@@ -34,8 +34,9 @@ const schema = z.object({
   RESET_LINK_TTL_MINUTES: z.coerce.number().default(30),
   // Notifications clear themselves after this many days.
   NOTIFICATION_TTL_DAYS: z.coerce.number().default(30),
-  MAX_DEVICES_USER: z.coerce.number().default(3),
-  MAX_DEVICES_ADMIN: z.coerce.number().default(2),
+  MAX_DEVICES_USER: z.coerce.number().int().min(1).max(10).default(2),
+  MAX_DEVICES_ADMIN: z.coerce.number().int().min(1).max(10).default(2),
+  SESSION_IDLE_HOURS: z.coerce.number().int().min(1).max(168).default(24),
   // Email leaves the building in one of two ways. The app password uses SMTP, which is
   // fine on a development machine but blocked by hosts that close the SMTP ports. The
   // Gmail API is plain HTTPS on 443, so that is the one that survives production.
