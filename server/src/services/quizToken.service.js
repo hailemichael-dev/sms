@@ -9,12 +9,13 @@ const QUIZ_JWT_SECRET = crypto
   .update('sms-quiz-portal-jwt-v1')
   .digest('hex');
 
-export function signQuizVerifyToken({ quizId, hash, offeringId, studentId, studentNumber }) {
+export function signQuizVerifyToken({ quizId, publicCode, hash = '', offeringId, studentId, studentNumber }) {
   return jwt.sign(
     {
       purpose: 'quiz_verify',
       quizId: String(quizId),
-      hash: String(hash).toLowerCase(),
+      publicCode: String(publicCode || '').toUpperCase(),
+      hash: String(hash || '').toLowerCase(),
       offeringId: String(offeringId),
       studentId: String(studentId),
       studentNumber: String(studentNumber).toUpperCase(),
@@ -27,25 +28,26 @@ export function signQuizVerifyToken({ quizId, hash, offeringId, studentId, stude
 export function verifyQuizVerifyToken(token) {
   try {
     const payload = jwt.verify(token, QUIZ_JWT_SECRET, { issuer: 'sms-quiz' });
-    if (payload?.purpose !== 'quiz_verify' || !payload.quizId || !payload.studentId || !payload.hash) {
+    if (payload?.purpose !== 'quiz_verify' || !payload.quizId || !payload.studentId) {
       throw new Error('invalid purpose');
     }
     return payload;
   } catch (err) {
     if (err?.name === 'TokenExpiredError') {
-      throw new AppError(401, 'QUIZ_TOKEN_EXPIRED', 'Your verification session expired. Please verify your Student ID and course code again.');
+      throw new AppError(401, 'QUIZ_TOKEN_EXPIRED', 'Your verification session expired. Please verify your Student ID again.');
     }
-    throw new AppError(401, 'QUIZ_TOKEN_INVALID', 'Invalid quiz verification session. Please verify your credentials again.');
+    throw new AppError(401, 'QUIZ_TOKEN_INVALID', 'Invalid quiz verification session. Please verify your Student ID again.');
   }
 }
 
-export function signQuizAttemptToken({ attemptId, quizId, hash, offeringId, studentId, studentNumber }) {
+export function signQuizAttemptToken({ attemptId, quizId, publicCode, hash = '', offeringId, studentId, studentNumber }) {
   return jwt.sign(
     {
       purpose: 'quiz_attempt',
       attemptId: String(attemptId),
       quizId: String(quizId),
-      hash: String(hash).toLowerCase(),
+      publicCode: String(publicCode || '').toUpperCase(),
+      hash: String(hash || '').toLowerCase(),
       offeringId: String(offeringId),
       studentId: String(studentId),
       studentNumber: String(studentNumber).toUpperCase(),

@@ -31,7 +31,7 @@ async function deliver(entry, { exceptSid, exceptDeviceKey } = {}) {
     if (live === 0) {
       await push.sendToUser(
         doc.userId,
-        { kind: 'notification', ...payload, tag: `sms-${doc._id}`, url: '/notifications' },
+        { kind: 'notification', ...payload, tag: `sms-${doc._id}`, url: doc.meta?.url || '/notifications' },
         { exceptDeviceKey },
       );
     }

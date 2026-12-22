@@ -236,6 +236,11 @@ export default function TeacherQuizzes() {
                             <span className="font-mono text-xs font-bold text-brand-700">{quiz.courseCode}</span>
                             <span className="text-xs text-slate-400">·</span>
                             <span className="truncate text-xs text-slate-600">{quiz.courseTitle}</span>
+                            {quiz.publicCode ? (
+                              <code className="rounded-md bg-indigo-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-200">
+                                /quiz/{quiz.publicCode}
+                              </code>
+                            ) : null}
                           </div>
                           <Link
                             to={`/teacher/quizzes/${quiz.id}`}

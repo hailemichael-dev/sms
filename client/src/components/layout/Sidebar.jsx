@@ -26,6 +26,7 @@ import {
 import Brand from '../ui/Brand';
 import { RoleBadge } from '../ui/Badge';
 import { formatEthiopian } from '../../lib/ethiopianDate';
+import { useUnread } from '../../lib/notifications';
 import RegistrarNav from './RegistrarNav';
 import AccountantNav from './AccountantNav';
 
@@ -56,6 +57,7 @@ const navItems = () => [
   { to: '/teacher/department-ranking', label: 'Department Ranking', icon: Trophy, roles: ['TEACHER'] },
   { to: '/teacher/materials', label: 'Materials', icon: FolderOpen, roles: ['TEACHER'] },
   { to: '/teacher/reports', label: 'Reports', icon: FileBarChart, roles: ['TEACHER'] },
+  { to: '/notifications', label: 'Notifications', icon: Bell, roles: ['TEACHER'], showUnread: true },
   { to: '/accountant', label: 'Dashboard', icon: LayoutDashboard, end: true, roles: ['ACCOUNTANT'] },
 ];
 
@@ -72,6 +74,9 @@ const iconClass = ({ isActive }, collapsed) =>
   `${collapsed ? 'h-5 w-5' : 'h-4 w-4'} shrink-0 transition ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-brand-500'}`;
 
 function NavItems({ role, onNavigate, collapsed }) {
+  const unread = useUnread({ enabled: role === 'TEACHER' });
+  const unreadCount = unread.data?.unread ?? 0;
+
   return navItems()
     .filter((item) => !item.roles || item.roles.includes(role))
     .map((item) => (
@@ -87,7 +92,20 @@ function NavItems({ role, onNavigate, collapsed }) {
         {({ isActive }) => (
           <>
             <item.icon className={iconClass({ isActive }, collapsed)} />
-            {collapsed ? null : <span className="truncate">{item.label}</span>}
+            {collapsed ? null : <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+            {item.showUnread && unreadCount > 0 ? (
+              <span
+                className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                  collapsed
+                    ? 'absolute right-1 top-1 bg-rose-500 text-white'
+                    : isActive
+                      ? 'bg-white/25 text-white'
+                      : 'bg-rose-500 text-white'
+                }`}
+              >
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            ) : null}
           </>
         )}
       </NavLink>

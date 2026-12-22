@@ -3,7 +3,7 @@ import { QUIZ_TYPES } from '../models/Quiz.js';
 import { VIOLATION_TYPES } from '../models/QuizAttempt.js';
 
 const objectId = z.string().regex(/^[0-9a-fA-F]{24}$/, 'That id is not valid.');
-const hashParam = z.string().regex(/^[a-fA-F0-9]{32}$/, 'That quiz link is not valid.');
+const quizCodeRegex = /^[A-Za-z0-9][A-Za-z0-9_-]{1,59}$/;
 const page = z.coerce.number().int().min(1).default(1);
 const limit = z.coerce.number().int().min(1).max(100).default(20);
 const exportFormat = z.enum(['xlsx', 'docx', 'pdf']).default('xlsx');
@@ -19,6 +19,7 @@ const matchingPairSchema = z.strictObject({
   rightKey: z.string().trim().min(1).max(64).optional(),
   left: z.string().trim().min(1, 'Column A item cannot be empty.').max(500),
   right: z.string().trim().min(1, 'Column B item cannot be empty.').max(500),
+  marks: z.coerce.number().finite().min(0.01, 'Pair marks must be greater than zero.').max(1000).nullable().optional(),
 });
 
 const quizQuestionSchema = z.strictObject({
@@ -42,9 +43,8 @@ export const attemptQuestionParamSchema = z.strictObject({
   attemptId: objectId,
   questionId: z.string().trim().min(1).max(64),
 });
-export const publicQuizParamSchema = z.strictObject({
-  quizId: objectId,
-  hash: hashParam,
+export const publicQuizCodeParamSchema = z.strictObject({
+  quizCode: z.string().trim().regex(quizCodeRegex, 'That quiz code is not valid.'),
 });
 
 export const listQuizzesQuerySchema = z.strictObject({
@@ -59,6 +59,7 @@ export const listQuizzesQuerySchema = z.strictObject({
 
 export const createQuizSchema = z.strictObject({
   title: z.string().trim().min(2, 'Enter a quiz title.').max(180),
+  publicCode: z.union([z.literal(''), z.string().trim().regex(quizCodeRegex, 'Use only letters, numbers, hyphens, or underscores (2–60 chars).')]).optional().transform((v) => (v ? v.toUpperCase() : undefined)),
   description: z.string().trim().max(2000).optional().default(''),
   instructions: z.string().trim().max(4000).optional().default(''),
   questions: z.array(quizQuestionSchema).max(300).optional().default([]),
@@ -66,11 +67,12 @@ export const createQuizSchema = z.strictObject({
   durationMinutes: z.coerce.number().int().min(1, 'Duration must be at least 1 minute.').max(480).default(30),
   opensAt: nullableDate,
   closesAt: nullableDate,
-  randomizeQuestions: z.boolean().optional().default(false),
-  randomizeOptions: z.boolean().optional().default(false),
+  randomizeQuestions: z.boolean().optional().default(true),
+  randomizeOptions: z.boolean().optional().default(true),
   showResultsImmediately: z.boolean().optional().default(true),
   showCorrectAnswers: z.boolean().optional().default(false),
   fullscreenRequired: z.boolean().optional().default(true),
+  strictSecurity: z.boolean().optional().default(true),
   unlockSecret: z.string().trim().max(100).optional().default(''),
   accessPin: z.string().trim().max(40).optional().default(''),
 });
@@ -78,6 +80,7 @@ export const createQuizSchema = z.strictObject({
 export const updateQuizSchema = z
   .strictObject({
     title: z.string().trim().min(2).max(180).optional(),
+    publicCode: z.string().trim().regex(quizCodeRegex, 'Use only letters, numbers, hyphens, or underscores (2–60 chars).').transform((v) => v.toUpperCase()).optional(),
     description: z.string().trim().max(2000).optional(),
     instructions: z.string().trim().max(4000).optional(),
     questions: z.array(quizQuestionSchema).max(300).optional(),
@@ -90,6 +93,7 @@ export const updateQuizSchema = z
     showResultsImmediately: z.boolean().optional(),
     showCorrectAnswers: z.boolean().optional(),
     fullscreenRequired: z.boolean().optional(),
+    strictSecurity: z.boolean().optional(),
     unlockSecret: z.string().trim().max(100).optional(),
     accessPin: z.string().trim().max(40).optional(),
   })
@@ -107,9 +111,13 @@ export const accessPinSchema = z.strictObject({
   pin: z.string().trim().max(40).default(''),
 });
 
+export const rebindDeviceSchema = z.strictObject({
+  reason: z.string().trim().min(5, 'Provide a brief reason for authorizing a new browser.').max(500),
+});
+
 export const quizResultsQuerySchema = z.strictObject({
   search: z.string().trim().max(120).optional(),
-  status: z.enum(['all', 'pass', 'fail', 'missing', 'in_progress']).default('all'),
+  status: z.enum(['all', 'pass', 'fail', 'missing', 'in_progress', 'locked']).default('all'),
   sortBy: z.enum(['submittedAt', 'score', 'name', 'studentNumber']).default('submittedAt'),
   sortDir: z.enum(['asc', 'desc']).default('desc'),
 });
@@ -135,10 +143,9 @@ export const departmentRankingQuerySchema = z.strictObject({
   format: exportFormat.optional(),
 });
 
-// Public student quiz portal schemas
+// Public student quiz portal schemas — SINGLE Student ID login (no courseCode required)
 export const publicQuizVerifySchema = z.strictObject({
   studentId: z.string().trim().min(2, 'Enter your Student ID.').max(40),
-  courseCode: z.string().trim().min(2, 'Enter the course code.').max(40),
   accessPin: z.string().trim().max(40).optional().default(''),
 });
 
@@ -146,6 +153,7 @@ export const publicQuizStartSchema = z.strictObject({
   viewportWidth: z.coerce.number().int().min(0).max(10000).optional(),
   viewportHeight: z.coerce.number().int().min(0).max(10000).optional(),
   platform: z.string().trim().max(120).optional(),
+  deviceLabel: z.string().trim().max(200).optional(),
 });
 
 const matchingAnswerInput = z.strictObject({
@@ -154,6 +162,7 @@ const matchingAnswerInput = z.strictObject({
 });
 
 export const saveAnswerSchema = z.strictObject({
+  selectedOptionId: z.string().trim().max(64).nullable().optional(),
   selectedOptionIds: z.array(z.string().trim().max(64)).max(20).optional().default([]),
   booleanAnswer: z.boolean().nullable().optional().default(null),
   matchingAnswers: z.array(matchingAnswerInput).max(30).optional().default([]),
@@ -178,5 +187,5 @@ export const securityEventSchema = z.strictObject({
 });
 
 export const attemptUnlockSchema = z.strictObject({
-  secret: z.string().trim().min(1, 'Enter the invigilator unlock secret.').max(100),
+  secret: z.string().trim().min(1, 'Enter the teacher unlock code.').max(100),
 });

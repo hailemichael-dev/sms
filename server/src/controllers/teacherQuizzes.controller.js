@@ -3,6 +3,7 @@ import { audit } from '../services/audit.service.js';
 import {
   addExtraTimeToAttempt,
   archiveQuiz,
+  authorizeDeviceRebind,
   closeQuiz,
   createQuiz,
   deleteQuiz,
@@ -217,6 +218,17 @@ export const attemptDetail = asyncHandler(async (req, res) => {
 
 export const extraTime = asyncHandler(async (req, res) => {
   const data = await addExtraTimeToAttempt(
+    req.user.id,
+    req.valid.params.quizId,
+    req.valid.params.attemptId,
+    req.body,
+    req,
+  );
+  res.json(data);
+});
+
+export const rebindDevice = asyncHandler(async (req, res) => {
+  const data = await authorizeDeviceRebind(
     req.user.id,
     req.valid.params.quizId,
     req.valid.params.attemptId,

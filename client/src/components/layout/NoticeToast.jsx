@@ -20,7 +20,7 @@ export default function NoticeToast({ id, notice }) {
 
   const open = () => {
     toast.dismiss(id);
-    navigate('/notifications');
+    navigate(notice?.meta?.url || '/notifications');
   };
 
   return (

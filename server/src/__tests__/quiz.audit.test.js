@@ -198,6 +198,7 @@ describe('AUDIT 1 — Database Indexes & Constraints', () => {
       program: base.program._id,
       academicYear: base.academicYear._id,
       teacher: teacher._id,
+      publicCode: 'IX-101',
       title: 'Idx Quiz',
       totalMarks: 10,
       passMarks: 5,
@@ -251,13 +252,13 @@ describe('AUDIT 2 — Examination Resumption, Stale Offline Sync & Concurrency',
     ).body.quiz;
     await request(app).post(`/api/teacher/quizzes/${quiz.id}/publish`).set({ Authorization: `Bearer ${tokT}`, ...CSRF });
 
-    const verify1 = await request(app).post(`/api/public/quizzes/${quiz.id}/${quiz.publicHash}/verify`).set(CSRF).send({ studentId: 'RS/001', courseCode: 'RS101' });
+    const verify1 = await request(app).post(`/api/public/quizzes/${quiz.publicCode}/verify`).set(CSRF).send({ studentId: 'RS/001' });
 
     // Fire 3 simultaneous START requests -> strictly 1 attempt created, attemptCount === 1
     const starts = await Promise.all([
-      request(app).post(`/api/public/quizzes/${quiz.id}/${quiz.publicHash}/start`).set({ Authorization: `Bearer ${verify1.body.verifyToken}`, ...CSRF }).send({}),
-      request(app).post(`/api/public/quizzes/${quiz.id}/${quiz.publicHash}/start`).set({ Authorization: `Bearer ${verify1.body.verifyToken}`, ...CSRF }).send({}),
-      request(app).post(`/api/public/quizzes/${quiz.id}/${quiz.publicHash}/start`).set({ Authorization: `Bearer ${verify1.body.verifyToken}`, ...CSRF }).send({}),
+      request(app).post(`/api/public/quizzes/${quiz.publicCode}/start`).set({ Authorization: `Bearer ${verify1.body.verifyToken}`, ...CSRF }).send({}),
+      request(app).post(`/api/public/quizzes/${quiz.publicCode}/start`).set({ Authorization: `Bearer ${verify1.body.verifyToken}`, ...CSRF }).send({}),
+      request(app).post(`/api/public/quizzes/${quiz.publicCode}/start`).set({ Authorization: `Bearer ${verify1.body.verifyToken}`, ...CSRF }).send({}),
     ]);
     const ids = new Set(starts.map((s) => s.body.attempt?.attemptId));
     expect(ids.size).toBe(1);
@@ -266,30 +267,32 @@ describe('AUDIT 2 — Examination Resumption, Stale Offline Sync & Concurrency',
 
     const attemptId = starts[0].body.attempt.attemptId;
     const tok = starts[0].body.attemptToken;
+    const winner = starts.find((s) => s.body.deviceToken);
+    const devTok = winner.body.deviceToken;
 
-    // Answer all 5 questions (q1 revised to false then back to true with rev 3)
+    // Answer all 5 questions (q1 revised to false with rev 3)
     for (let i = 1; i <= 5; i += 1) {
       await request(app)
         .patch(`/api/public/quizzes/attempts/${attemptId}/answers/q${i}`)
-        .set({ Authorization: `Bearer ${tok}`, ...CSRF })
+        .set({ Authorization: `Bearer ${tok}`, 'X-Quiz-Device-Token': devTok, ...CSRF })
         .send({ booleanAnswer: true, clientRevision: 1 });
     }
     const rev2 = await request(app)
       .patch(`/api/public/quizzes/attempts/${attemptId}/answers/q1`)
-      .set({ Authorization: `Bearer ${tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${tok}`, 'X-Quiz-Device-Token': devTok, ...CSRF })
       .send({ booleanAnswer: false, clientRevision: 3 });
     expect(rev2.body.revision).toBe(3);
 
     // Replaying STALE offline queued revision (clientRevision: 2 or equal 3) MUST NOT overwrite newer answer!
     const staleReplay = await request(app)
       .patch(`/api/public/quizzes/attempts/${attemptId}/answers/q1`)
-      .set({ Authorization: `Bearer ${tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${tok}`, 'X-Quiz-Device-Token': devTok, ...CSRF })
       .send({ booleanAnswer: true, clientRevision: 2 });
     expect(staleReplay.body.staleIgnored).toBe(true);
 
     const equalReplay = await request(app)
       .patch(`/api/public/quizzes/attempts/${attemptId}/answers/q1`)
-      .set({ Authorization: `Bearer ${tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${tok}`, 'X-Quiz-Device-Token': devTok, ...CSRF })
       .send({ booleanAnswer: true, clientRevision: 3 });
     expect(equalReplay.body.staleIgnored).toBe(true);
 
@@ -298,23 +301,22 @@ describe('AUDIT 2 — Examination Resumption, Stale Offline Sync & Concurrency',
     const expectedExpires = new Date(tenMinAgo.getTime() + 45 * 60_000);
     await QuizAttempt.updateOne({ _id: attemptId }, { $set: { startedAt: tenMinAgo, expiresAt: expectedExpires } });
 
-    const returnAfter10 = await request(app).post(`/api/public/quizzes/${quiz.id}/${quiz.publicHash}/verify`).set(CSRF).send({ studentId: 'RS/001', courseCode: 'RS101' });
+    const returnAfter10 = await request(app).post(`/api/public/quizzes/${quiz.publicCode}/verify`).set({ 'X-Quiz-Device-Token': devTok, ...CSRF }).send({ studentId: 'RS/001' });
     expect(returnAfter10.body.state).toBe('resume');
     expect(returnAfter10.body.attempt.remainingSeconds).toBeLessThanOrEqual(35 * 60 + 2);
     expect(returnAfter10.body.attempt.remainingSeconds).toBeGreaterThanOrEqual(34 * 60 + 55);
     expect(returnAfter10.body.attempt.answers.length).toBe(5);
-    // q1 MUST still be `false` (revision 3), not overwritten by stale replay!
     expect(returnAfter10.body.attempt.answers.find((a) => a.questionId === 'q1').booleanAnswer).toBe(false);
 
-    // Direct GET /attempts/:attemptId (used by browser refresh & extra-time polling) MUST return 200 (not shadowed by /:quizId/:hash!)
-    const directGet = await request(app).get(`/api/public/quizzes/attempts/${attemptId}`).set({ Authorization: `Bearer ${tok}` });
+    // Direct GET /attempts/:attemptId MUST return 200
+    const directGet = await request(app).get(`/api/public/quizzes/attempts/${attemptId}`).set({ Authorization: `Bearer ${tok}`, 'X-Quiz-Device-Token': devTok });
     expect(directGet.status).toBe(200);
     expect(directGet.body.state).toBe('in_progress');
     expect(directGet.body.attempt.answers.length).toBe(5);
 
     // Simulate returning AFTER deadline -> auto-submits previously saved answers (4 right = 8 marks)
     await QuizAttempt.updateOne({ _id: attemptId }, { $set: { expiresAt: new Date(Date.now() - 5_000) } });
-    const returnExpired = await request(app).post(`/api/public/quizzes/${quiz.id}/${quiz.publicHash}/verify`).set(CSRF).send({ studentId: 'RS/001', courseCode: 'RS101' });
+    const returnExpired = await request(app).post(`/api/public/quizzes/${quiz.publicCode}/verify`).set({ 'X-Quiz-Device-Token': devTok, ...CSRF }).send({ studentId: 'RS/001' });
     expect(returnExpired.body.state).toBe('completed');
     expect(returnExpired.body.result.status).toBe('expired_submitted');
     expect(returnExpired.body.result.earnedMarks).toBe(8);
@@ -322,7 +324,7 @@ describe('AUDIT 2 — Examination Resumption, Stale Offline Sync & Concurrency',
     // Late answer after expiry MUST be rejected
     const latePatch = await request(app)
       .patch(`/api/public/quizzes/attempts/${attemptId}/answers/q1`)
-      .set({ Authorization: `Bearer ${tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${tok}`, 'X-Quiz-Device-Token': devTok, ...CSRF })
       .send({ booleanAnswer: true, clientRevision: 99 });
     expect(latePatch.status).toBe(409);
   });
@@ -356,9 +358,8 @@ describe('AUDIT 3 — Security & Authorization Attack Vectors', () => {
     await request(app).post(`/api/teacher/quizzes/${quizA.id}/publish`).set({ Authorization: `Bearer ${tokT1}`, ...CSRF });
     await request(app).post(`/api/teacher/quizzes/${quizB.id}/publish`).set({ Authorization: `Bearer ${tokT1}`, ...CSRF });
 
-    // Wrong hash / swapped quiz ID rejected
-    expect((await request(app).get(`/api/public/quizzes/${quizA.id}/${quizB.publicHash}`)).status).toBe(404);
-    expect((await request(app).get(`/api/public/quizzes/${quizB.id}/${'0'.repeat(32)}`)).status).toBe(404);
+    // Invalid quiz code rejected
+    expect((await request(app).get('/api/public/quizzes/NO_SUCH_QUIZ')).status).toBe(404);
 
     // Unauthorized teacher cannot read results, attempts, or security events
     expect((await request(app).get(`/api/teacher/quizzes/${quizA.id}/results`).set({ Authorization: `Bearer ${tokT2}` })).status).toBe(404);
@@ -366,47 +367,40 @@ describe('AUDIT 3 — Security & Authorization Attack Vectors', () => {
     expect((await request(app).get(`/api/teacher/quizzes/${quizA.id}/security-events`).set({ Authorization: `Bearer ${tokT2}` })).status).toBe(404);
 
     // Start Quiz A
-    const vA = await request(app).post(`/api/public/quizzes/${quizA.id}/${quizA.publicHash}/verify`).set(CSRF).send({ studentId: 'SC/001', courseCode: 'SC101' });
-    const sA = await request(app).post(`/api/public/quizzes/${quizA.id}/${quizA.publicHash}/start`).set({ Authorization: `Bearer ${vA.body.verifyToken}`, ...CSRF }).send({});
+    const vA = await request(app).post(`/api/public/quizzes/${quizA.publicCode}/verify`).set(CSRF).send({ studentId: 'SC/001' });
+    const sA = await request(app).post(`/api/public/quizzes/${quizA.publicCode}/start`).set({ Authorization: `Bearer ${vA.body.verifyToken}`, ...CSRF }).send({});
     const attA = sA.body.attempt.attemptId;
     const tokA = sA.body.attemptToken;
+    const devA = sA.body.deviceToken;
 
     // Replaying verify token against attempt endpoint MUST fail
-    const replayVerify = await request(app).get(`/api/public/quizzes/attempts/${attA}`).set({ Authorization: `Bearer ${vA.body.verifyToken}` });
+    const replayVerify = await request(app).get(`/api/public/quizzes/attempts/${attA}`).set({ Authorization: `Bearer ${vA.body.verifyToken}`, 'X-Quiz-Device-Token': devA });
     expect(replayVerify.status).toBe(401);
 
-    // Token with mismatched hash MUST fail
-    const staleHashTok = signQuizAttemptToken({
-      attemptId: attA,
-      quizId: quizA.id,
-      hash: quizB.publicHash,
-      offeringId: offering._id,
-      studentId: student._id,
-      studentNumber: student.studentId,
-    });
-    const badHash = await request(app).get(`/api/public/quizzes/attempts/${attA}`).set({ Authorization: `Bearer ${staleHashTok}` });
-    expect(badHash.status).toBe(403);
+    // Attempting to access active attempt without device binding token MUST fail (403)
+    const noDev = await request(app).get(`/api/public/quizzes/attempts/${attA}`).set({ Authorization: `Bearer ${tokA}` });
+    expect(noDev.status).toBe(403);
 
     // Attempting to inject earnedMarks/passed/status into answer PATCH rejected by strict Zod schema
     const inject = await request(app)
       .patch(`/api/public/quizzes/attempts/${attA}/answers/q1`)
-      .set({ Authorization: `Bearer ${tokA}`, ...CSRF })
+      .set({ Authorization: `Bearer ${tokA}`, 'X-Quiz-Device-Token': devA, ...CSRF })
       .send({ booleanAnswer: true, earnedMarks: 100, passed: true });
     expect(inject.status).toBe(400);
 
     // Reusing Quiz B's unlock code against Quiz A fails
-    await request(app).post(`/api/public/quizzes/attempts/${attA}/events`).set({ Authorization: `Bearer ${tokA}`, ...CSRF }).send({ type: 'fullscreen_exit' });
-    const wrongSecret = await request(app).post(`/api/public/quizzes/attempts/${attA}/unlock`).set({ Authorization: `Bearer ${tokA}`, ...CSRF }).send({ secret: 'BBBB' });
+    await request(app).post(`/api/public/quizzes/attempts/${attA}/events`).set({ Authorization: `Bearer ${tokA}`, 'X-Quiz-Device-Token': devA, ...CSRF }).send({ type: 'fullscreen_exit' });
+    const wrongSecret = await request(app).post(`/api/public/quizzes/attempts/${attA}/unlock`).set({ Authorization: `Bearer ${tokA}`, 'X-Quiz-Device-Token': devA, ...CSRF }).send({ secret: 'BBBB' });
     expect(wrongSecret.status).toBe(401);
 
     // Unlock with Quiz A's secret succeeds
-    const rightSecret = await request(app).post(`/api/public/quizzes/attempts/${attA}/unlock`).set({ Authorization: `Bearer ${tokA}`, ...CSRF }).send({ secret: 'AAAA' });
+    const rightSecret = await request(app).post(`/api/public/quizzes/attempts/${attA}/unlock`).set({ Authorization: `Bearer ${tokA}`, 'X-Quiz-Device-Token': devA, ...CSRF }).send({ secret: 'AAAA' });
     expect(rightSecret.status).toBe(200);
 
     // Concurrent double submit is idempotent (completedAttemptCount === 1)
     const [sub1, sub2] = await Promise.all([
-      request(app).post(`/api/public/quizzes/attempts/${attA}/submit`).set({ Authorization: `Bearer ${tokA}`, ...CSRF }),
-      request(app).post(`/api/public/quizzes/attempts/${attA}/submit`).set({ Authorization: `Bearer ${tokA}`, ...CSRF }),
+      request(app).post(`/api/public/quizzes/attempts/${attA}/submit`).set({ Authorization: `Bearer ${tokA}`, 'X-Quiz-Device-Token': devA, ...CSRF }),
+      request(app).post(`/api/public/quizzes/attempts/${attA}/submit`).set({ Authorization: `Bearer ${tokA}`, 'X-Quiz-Device-Token': devA, ...CSRF }),
     ]);
     expect(sub1.status).toBe(200);
     expect(sub2.status).toBe(200);
@@ -425,9 +419,9 @@ describe('AUDIT 3 — Security & Authorization Attack Vectors', () => {
     expect(pdfText).not.toContain('MARKS EARNED');
     expect(pdfText).not.toContain('Correct answer:');
 
-    // Verify verify-token cannot be forged as attempt token on Quiz B
-    const forgedVerify = signQuizVerifyToken({ quizId: quizA.id, hash: quizA.publicHash, offeringId: offering._id, studentId: student._id, studentNumber: 'SC/001' });
-    const crossStart = await request(app).post(`/api/public/quizzes/${quizB.id}/${quizB.publicHash}/start`).set({ Authorization: `Bearer ${forgedVerify}`, ...CSRF }).send({});
+    // Verify token for Quiz A cannot start Quiz B
+    const forgedVerify = signQuizVerifyToken({ quizId: quizA.id, publicCode: quizA.publicCode, offeringId: offering._id, studentId: student._id, studentNumber: 'SC/001' });
+    const crossStart = await request(app).post(`/api/public/quizzes/${quizB.publicCode}/start`).set({ Authorization: `Bearer ${forgedVerify}`, ...CSRF }).send({});
     expect(crossStart.status).toBe(403);
   });
 });

@@ -20,6 +20,7 @@ const matchingPairSchema = new Schema(
     rightKey: { type: String, required: true, trim: true, maxlength: 64 },
     left: { type: String, required: true, trim: true, maxlength: 500 },
     right: { type: String, required: true, trim: true, maxlength: 500 },
+    marks: { type: Number, min: 0.01, max: 1000, default: null },
   },
   { _id: false },
 );
@@ -65,19 +66,27 @@ const quizSchema = new Schema(
     opensAt: { type: Date, default: null },
     closesAt: { type: Date, default: null },
     status: { type: String, enum: QUIZ_STATUSES, default: 'draft', index: true },
-    publicHash: {
+    publicCode: {
       type: String,
       required: true,
+      trim: true,
+      uppercase: true,
+      maxlength: 60,
+      match: /^[A-Z0-9][A-Z0-9_-]{1,59}$/,
+    },
+    publicHash: {
+      type: String,
       trim: true,
       maxlength: 64,
       default: () => crypto.randomBytes(16).toString('hex'),
     },
 
-    randomizeQuestions: { type: Boolean, default: false },
-    randomizeOptions: { type: Boolean, default: false },
+    randomizeQuestions: { type: Boolean, default: true },
+    randomizeOptions: { type: Boolean, default: true },
     showResultsImmediately: { type: Boolean, default: true },
     showCorrectAnswers: { type: Boolean, default: false },
     fullscreenRequired: { type: Boolean, default: true },
+    strictSecurity: { type: Boolean, default: true },
 
     unlockSecretHash: { type: String, select: false, default: null },
     hasUnlockSecret: { type: Boolean, default: false },
@@ -115,6 +124,7 @@ const quizSchema = new Schema(
 quizSchema.index({ offering: 1, status: 1, createdAt: -1 });
 quizSchema.index({ teacher: 1, status: 1, createdAt: -1 });
 quizSchema.index({ academicYear: 1, program: 1, department: 1 });
+quizSchema.index({ publicCode: 1 }, { unique: true });
 quizSchema.index(
   { publicHash: 1 },
   { unique: true, partialFilterExpression: { publicHash: { $type: 'string' } } },

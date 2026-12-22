@@ -116,6 +116,7 @@ import {
   quizExportQuerySchema,
   quizParamSchema,
   quizResultsQuerySchema,
+  rebindDeviceSchema,
   reopenQuizSchema,
   unlockSecretSchema,
   updateQuizSchema,
@@ -138,6 +139,7 @@ import {
   publish as publishQuizController,
   ranking as departmentRankingController,
   rankingDepartments as rankingDepartmentsController,
+  rebindDevice as quizRebindDeviceController,
   remove as removeQuizController,
   reopen as reopenQuizController,
   results as quizResultsController,
@@ -604,6 +606,13 @@ r.post(
   validate(quizAttemptParamSchema, 'params'),
   validate(extraTimeSchema),
   quizExtraTimeController,
+);
+r.post(
+  '/quizzes/:quizId/attempts/:attemptId/rebind-device',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizAttemptParamSchema, 'params'),
+  validate(rebindDeviceSchema),
+  quizRebindDeviceController,
 );
 r.get(
   '/quizzes/:quizId/security-events',

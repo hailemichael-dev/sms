@@ -5,7 +5,6 @@ import { Quiz, quizEffectiveStatus } from '../models/Quiz.js';
 import { QuizAttempt } from '../models/QuizAttempt.js';
 import { CourseMarkPolicy } from '../models/CourseMarkPolicy.js';
 import { CourseOffering, CourseRegistration } from '../models/Offering.js';
-import { Result } from '../models/Records.js';
 import { AppError } from '../utils/AppError.js';
 import { ownFilter } from './registrar.helpers.js';
 import {
@@ -17,11 +16,48 @@ import {
 } from './teacherScope.service.js';
 import { buildExport } from './export.service.js';
 import { scoreAttempt, formatAnswerText, formatCorrectAnswerText } from './quizScoring.service.js';
+import { syncCourseMarksForOffering } from './courseMarkSync.service.js';
 import { audit } from './audit.service.js';
 import { escapeRegex } from '../utils/text.js';
 
 const ROUND2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
-const LOCKED_RESULT_STATUSES = ['submitted', 'under_review', 'approved', 'published'];
+
+function sanitizeSlug(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9_-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50);
+}
+
+async function resolveUniquePublicCode(offering, requestedCode = null, excludeQuizId = null) {
+  if (requestedCode) {
+    const clean = sanitizeSlug(requestedCode);
+    if (!clean || clean.length < 2) {
+      throw new AppError(400, 'INVALID_QUIZ_CODE', 'Enter a valid quiz code (letters, numbers, hyphens, or underscores).');
+    }
+    const filter = { publicCode: clean };
+    if (excludeQuizId) filter._id = { $ne: excludeQuizId };
+    const exists = await Quiz.findOne(ownFilter(filter)).select('_id').lean();
+    if (exists) {
+      throw new AppError(409, 'QUIZ_CODE_EXISTS', `The public quiz code "${clean}" is already in use. Choose a unique slug such as ${clean}-Q2.`);
+    }
+    return clean;
+  }
+
+  const base = sanitizeSlug(offering?.course?.code || '') || `QUIZ-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  const firstTaken = await Quiz.findOne({ publicCode: base }).select('_id').lean();
+  if (!firstTaken) return base;
+
+  for (let i = 2; i <= 99; i += 1) {
+    const candidate = `${base}-Q${i}`;
+    const taken = await Quiz.findOne({ publicCode: candidate }).select('_id').lean();
+    if (!taken) return candidate;
+  }
+  return `${base}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+}
 
 // Per-offering mutex eliminates concurrent over-allocation on standalone MongoDB,
 // while bumping `quizAllocationVersion` on CourseMarkPolicy prevents write-skew
@@ -107,7 +143,11 @@ export function normalizeAndValidateQuestions(rawQuestions = []) {
     seenQuestionIds.add(qId);
 
     const marks = ROUND2(Number(q.marks));
-    if (!Number.isFinite(marks) || marks <= 0) {
+    const type = q.type;
+    if (type === 'mcq_multiple') {
+      throw new AppError(400, 'MCQ_SINGLE_ONLY', `Question ${index + 1}: multiple-answer MCQs are disabled. Use single-answer Multiple Choice.`);
+    }
+    if (type !== 'matching' && (!Number.isFinite(marks) || marks <= 0)) {
       throw new AppError(400, 'INVALID_MARKS', `Question ${index + 1} must have marks greater than zero.`);
     }
 
@@ -116,7 +156,6 @@ export function normalizeAndValidateQuestions(rawQuestions = []) {
       throw new AppError(400, 'MISSING_QUESTION_TEXT', `Question ${index + 1} is missing its question text.`);
     }
 
-    const type = q.type;
     const base = {
       id: qId,
       order: index,
@@ -131,7 +170,7 @@ export function normalizeAndValidateQuestions(rawQuestions = []) {
       matchingPairs: [],
     };
 
-    if (type === 'mcq_single' || type === 'mcq_multiple') {
+    if (type === 'mcq_single') {
       const rawOptions = Array.isArray(q.options) ? q.options : [];
       if (rawOptions.length < 2) {
         throw new AppError(400, 'TOO_FEW_OPTIONS', `Question ${index + 1} must have at least two answer options.`);
@@ -150,11 +189,8 @@ export function normalizeAndValidateQuestions(rawQuestions = []) {
         return { id: optId, text: optText };
       });
       const correctIds = [...new Set((q.correctOptionIds || []).map(String))].filter((id) => seenOptIds.has(id));
-      if (type === 'mcq_single' && correctIds.length !== 1) {
+      if (correctIds.length !== 1) {
         throw new AppError(400, 'INVALID_CORRECT_ANSWER', `Question ${index + 1} (single choice) must have exactly one correct answer.`);
-      }
-      if (type === 'mcq_multiple' && correctIds.length < 1) {
-        throw new AppError(400, 'INVALID_CORRECT_ANSWER', `Question ${index + 1} (multiple choice) must have at least one correct answer.`);
       }
       base.options = options;
       base.correctOptionIds = correctIds;
@@ -170,6 +206,7 @@ export function normalizeAndValidateQuestions(rawQuestions = []) {
       }
       const seenPairIds = new Set();
       const seenRightKeys = new Set();
+      const somePairMarks = rawPairs.some((p) => p.marks !== null && p.marks !== undefined && p.marks !== '');
       const pairs = rawPairs.map((pair) => {
         const pairId = String(pair.id || makeId('pair')).trim();
         let rightKey = String(pair.rightKey || makeId('rk')).trim();
@@ -182,10 +219,29 @@ export function normalizeAndValidateQuestions(rawQuestions = []) {
         if (seenPairIds.has(pairId)) {
           throw new AppError(400, 'DUPLICATE_PAIR', `Question ${index + 1} has duplicate pair identifiers.`);
         }
+        let pairMarks = null;
+        if (somePairMarks) {
+          pairMarks = ROUND2(Number(pair.marks));
+          if (!Number.isFinite(pairMarks) || pairMarks <= 0) {
+            throw new AppError(400, 'INVALID_PAIR_MARKS', `Question ${index + 1}: every matching pair must have marks greater than zero.`);
+          }
+        }
         seenPairIds.add(pairId);
         seenRightKeys.add(rightKey);
-        return { id: pairId, rightKey, left, right };
+        return { id: pairId, rightKey, left, right, marks: pairMarks };
       });
+      if (somePairMarks) {
+        base.marks = ROUND2(pairs.reduce((s, p) => s + Number(p.marks), 0));
+      } else {
+        if (!Number.isFinite(marks) || marks <= 0) {
+          throw new AppError(400, 'INVALID_MARKS', `Question ${index + 1} must have marks greater than zero.`);
+        }
+        const even = ROUND2(marks / pairs.length);
+        pairs.forEach((p, idx) => {
+          p.marks = idx === pairs.length - 1 ? ROUND2(marks - even * (pairs.length - 1)) : even;
+        });
+        base.marks = marks;
+      }
       base.matchingPairs = pairs;
     } else {
       throw new AppError(400, 'INVALID_QUESTION_TYPE', `Question ${index + 1} has an unsupported type.`);
@@ -335,13 +391,14 @@ export function quizDto(quiz, { includeQuestions = false, registeredCount = null
     closesAt: quiz.closesAt || null,
     status: effectiveStatus,
     rawStatus: quiz.status,
-    publicHash: quiz.publicHash,
-    studentUrl: `/quiz/${quiz._id}/${quiz.publicHash}`,
-    randomizeQuestions: Boolean(quiz.randomizeQuestions),
-    randomizeOptions: Boolean(quiz.randomizeOptions),
+    publicCode: quiz.publicCode,
+    studentUrl: `/quiz/${quiz.publicCode}`,
+    randomizeQuestions: quiz.randomizeQuestions !== false,
+    randomizeOptions: quiz.randomizeOptions !== false,
     showResultsImmediately: quiz.showResultsImmediately !== false,
     showCorrectAnswers: Boolean(quiz.showCorrectAnswers),
     fullscreenRequired: quiz.fullscreenRequired !== false,
+    strictSecurity: quiz.strictSecurity !== false,
     hasUnlockSecret: Boolean(quiz.hasUnlockSecret),
     unlockSecretUpdatedAt: quiz.unlockSecretUpdatedAt || null,
     hasAccessPin: Boolean(quiz.hasAccessPin),
@@ -370,7 +427,7 @@ export async function finalizeExpiredAttemptsForQuiz(quizId, { now = new Date() 
   const expired = await QuizAttempt.find(
     ownFilter({
       quiz: quizId,
-      status: 'in_progress',
+      status: { $in: ['in_progress', 'locked'] },
       expiresAt: { $lte: now },
     }),
   ).lean();
@@ -386,13 +443,15 @@ export async function finalizeExpiredAttemptsForQuiz(quizId, { now = new Date() 
       maxMarks: attempt.maxMarks,
     });
     const updated = await QuizAttempt.findOneAndUpdate(
-      { _id: attempt._id, status: 'in_progress' },
+      ownFilter({ _id: attempt._id, status: { $in: ['in_progress', 'locked'] } }),
       {
         $set: {
           status: 'expired_submitted',
           submittedAt: now,
           lastActivityAt: now,
           fullscreenLocked: false,
+          activeDeviceBindingHash: null,
+          deviceReleasedAt: now,
           earnedMarks: scored.earnedMarks,
           percentage: scored.percentage,
           passed: scored.passed,
@@ -403,7 +462,7 @@ export async function finalizeExpiredAttemptsForQuiz(quizId, { now = new Date() 
           questionResults: scored.questionResults,
         },
       },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
     if (updated) {
       finalizedCount += 1;
@@ -573,6 +632,8 @@ export async function createQuiz(teacherId, assignmentId, payload) {
     accessPinHash = await argon2.hash(String(payload.accessPin).trim());
   }
 
+  const publicCode = await resolveUniquePublicCode(offering, payload.publicCode);
+
   const created = await withAllocationGuard(offering._id, async (session) => {
     const allocation = await getQuizAllocation(offering._id, { session });
     if (totalMarks > 0) {
@@ -592,6 +653,7 @@ export async function createQuiz(teacherId, assignmentId, payload) {
       teacher: offering.teacher?._id ?? offering.teacher ?? teacherId,
       updatedBy: teacherId,
       title: payload.title,
+      publicCode,
       description: payload.description || '',
       instructions: payload.instructions || '',
       questions,
@@ -602,11 +664,12 @@ export async function createQuiz(teacherId, assignmentId, payload) {
       closesAt: payload.closesAt || null,
       status: 'draft',
       publicHash: crypto.randomBytes(16).toString('hex'),
-      randomizeQuestions: Boolean(payload.randomizeQuestions),
-      randomizeOptions: Boolean(payload.randomizeOptions),
+      randomizeQuestions: payload.randomizeQuestions !== false,
+      randomizeOptions: payload.randomizeOptions !== false,
       showResultsImmediately: payload.showResultsImmediately !== false,
       showCorrectAnswers: Boolean(payload.showCorrectAnswers),
       fullscreenRequired: payload.fullscreenRequired !== false,
+      strictSecurity: payload.strictSecurity !== false,
       unlockSecretHash,
       hasUnlockSecret: Boolean(unlockSecretHash),
       unlockSecretUpdatedAt: unlockSecretHash ? new Date() : null,
@@ -661,9 +724,12 @@ export async function updateQuiz(teacherId, quizId, payload) {
     nextTotalMarks = validated.totalMarks;
   }
 
-  const textFields = ['title', 'description', 'instructions', 'durationMinutes', 'randomizeQuestions', 'randomizeOptions', 'showResultsImmediately', 'showCorrectAnswers', 'fullscreenRequired'];
+  const textFields = ['title', 'description', 'instructions', 'durationMinutes', 'randomizeQuestions', 'randomizeOptions', 'showResultsImmediately', 'showCorrectAnswers', 'fullscreenRequired', 'strictSecurity'];
   for (const field of textFields) {
     if (payload[field] !== undefined) set[field] = payload[field];
+  }
+  if (payload.publicCode !== undefined && String(payload.publicCode).toUpperCase() !== String(quiz.publicCode || '').toUpperCase()) {
+    set.publicCode = await resolveUniquePublicCode(offering, payload.publicCode, quiz._id);
   }
   if (payload.opensAt !== undefined) set.opensAt = payload.opensAt || null;
   if (payload.closesAt !== undefined) set.closesAt = payload.closesAt || null;
@@ -880,6 +946,7 @@ export async function duplicateQuiz(teacherId, quizId) {
   }));
 
   const copyMarks = quiz.totalMarks;
+  const copyCode = await resolveUniquePublicCode(offering, `${quiz.publicCode}-COPY`);
   const created = await withAllocationGuard(offering._id, async (session) => {
     const allocation = await getQuizAllocation(offering._id, { session });
     if (copyMarks > 0) {
@@ -899,6 +966,7 @@ export async function duplicateQuiz(teacherId, quizId) {
           teacher: offering.teacher?._id ?? offering.teacher ?? teacherId,
           updatedBy: teacherId,
           title: `${quiz.title} (Copy)`.slice(0, 180),
+          publicCode: copyCode,
           description: quiz.description,
           instructions: quiz.instructions,
           questions: copiedQuestions,
@@ -914,6 +982,7 @@ export async function duplicateQuiz(teacherId, quizId) {
           showResultsImmediately: quiz.showResultsImmediately,
           showCorrectAnswers: quiz.showCorrectAnswers,
           fullscreenRequired: quiz.fullscreenRequired,
+          strictSecurity: quiz.strictSecurity !== false,
           unlockSecretHash: quiz.unlockSecretHash || null,
           hasUnlockSecret: Boolean(quiz.hasUnlockSecret),
           accessPinHash: quiz.accessPinHash || null,
@@ -949,116 +1018,14 @@ export async function finalizeQuizAllocation(teacherId, assignmentId) {
 }
 
 export async function syncQuizMarksToResults(offeringId, actorId = null) {
-  const policy = await CourseMarkPolicy.findOne({ offering: offeringId }).lean();
-  if (!policy) return { synced: 0, skippedLocked: 0, reason: 'no_policy' };
-  const quizzesMax = ROUND2(Number(policy.weights?.quizzes || 0));
-
-  const quizzes = await Quiz.find(
-    ownFilter({
-      offering: offeringId,
-      $or: [{ status: { $ne: 'archived' } }, { attemptCount: { $gt: 0 } }],
-    }),
-  ).lean();
-
-  if (!quizzes.length) return { synced: 0, skippedLocked: 0, reason: 'no_quizzes' };
-
-  const now = new Date();
-  const allClosed = quizzes.every((q) => {
-    const eff = quizEffectiveStatus(q, now);
-    return eff === 'completed' || (eff === 'archived' && q.attemptCount > 0);
-  });
-
-  if (!policy.quizzesFinalized || !allClosed) {
-    return {
-      synced: 0,
-      skippedLocked: 0,
-      reason: !policy.quizzesFinalized ? 'not_finalized' : 'quizzes_still_open',
-    };
-  }
-
-  for (const q of quizzes) {
-    await finalizeExpiredAttemptsForQuiz(q._id, { now });
-  }
-
-  const offering = await CourseOffering.findById(offeringId).lean();
-  if (!offering) return { synced: 0, skippedLocked: 0, reason: 'offering_not_found' };
-
-  const [registrations, attempts, existingResults] = await Promise.all([
-    CourseRegistration.find({ offering: offeringId, status: 'registered' }).select('student').lean(),
-    QuizAttempt.find(
-      ownFilter({
-        quiz: { $in: quizzes.map((q) => q._id) },
-        status: { $in: ['submitted', 'expired_submitted'] },
-      }),
-    ).lean(),
-    Result.find({ offering: offeringId }).lean(),
-  ]);
-
-  // Map: studentId -> Map(quizId -> earnedMarks) to prevent duplicate aggregation.
-  const scoreMap = new Map();
-  for (const attempt of attempts) {
-    const sid = String(attempt.student);
-    const qid = String(attempt.quiz);
-    if (!scoreMap.has(sid)) scoreMap.set(sid, new Map());
-    scoreMap.get(sid).set(qid, Number(attempt.earnedMarks || 0));
-  }
-
-  const resultByStudent = new Map(existingResults.map((r) => [String(r.student), r]));
-  let synced = 0;
-  let skippedLocked = 0;
-
-  for (const reg of registrations) {
-    const sid = String(reg.student);
-    const existing = resultByStudent.get(sid);
-    if (existing && LOCKED_RESULT_STATUSES.includes(existing.status)) {
-      skippedLocked += 1;
-      continue;
-    }
-
-    const perQuiz = scoreMap.get(sid) || new Map();
-    let totalEarned = 0;
-    for (const q of quizzes) {
-      // Closed quiz without an attempt counts as 0.
-      totalEarned += Number(perQuiz.get(String(q._id)) || 0);
-    }
-    const finalQuizScore = ROUND2(Math.min(Math.max(0, totalEarned), quizzesMax));
-
-    // Preserve all other course mark components untouched.
-    const components = (existing?.components || [])
-      .filter((c) => String(c.name || '').trim().toLowerCase() !== 'quizzes')
-      .map((c) => ({ name: c.name, max: c.max, score: c.score }));
-    components.push({ name: 'Quizzes', max: quizzesMax, score: finalQuizScore });
-
-    await Result.updateOne(
-      { student: reg.student, offering: offeringId },
-      {
-        $set: {
-          components,
-          // Invalidate previously calculated course total so teacher recalculates cleanly.
-          totalMark: null,
-          letterGrade: null,
-          gradePoint: null,
-          passed: false,
-          gradingPolicyVersion: null,
-          status: 'draft',
-          enteredBy: actorId || existing?.enteredBy || null,
-        },
-        $setOnInsert: {
-          student: reg.student,
-          offering: offeringId,
-          course: offering.course,
-          academicYear: offering.academicYear,
-          term: offering.term,
-          creditHours: offering.creditHours,
-        },
-      },
-      { upsert: true },
-    );
-    synced += 1;
-  }
-
-  await CourseMarkPolicy.updateOne({ _id: policy._id }, { $set: { quizzesSyncedAt: now } });
-  return { synced, skippedLocked, reason: 'synced', quizzesCount: quizzes.length, maxQuizMarks: quizzesMax };
+  const result = await syncCourseMarksForOffering(offeringId, { actorId, write: true });
+  return {
+    synced: result.synced,
+    skippedLocked: result.skippedLocked,
+    reason: result.synced > 0 ? 'synced' : (result.componentMeta?.quizzes?.status === 'pending' ? 'quizzes_still_open' : 'unchanged'),
+    componentMeta: result.componentMeta,
+    syncedAt: result.syncedAt,
+  };
 }
 
 export async function getQuizResults(teacherId, quizId, query = {}) {
@@ -1092,7 +1059,15 @@ export async function getQuizResults(teacherId, quizId, query = {}) {
         maxMarks: quiz.totalMarks,
         percentage: completed ? attempt.percentage : null,
         passed: completed ? attempt.passed : null,
-        resultStatus: !attempt ? 'missing' : !completed ? 'in_progress' : attempt.passed ? 'pass' : 'fail',
+        resultStatus: !attempt
+          ? 'missing'
+          : attempt.status === 'locked'
+            ? 'locked'
+            : !completed
+              ? 'in_progress'
+              : attempt.passed
+                ? 'pass'
+                : 'fail',
         correctCount: completed ? attempt.correctCount : null,
         partialCount: completed ? attempt.partialCount : null,
         incorrectCount: completed ? attempt.incorrectCount : null,
@@ -1128,7 +1103,8 @@ export async function getQuizResults(teacherId, quizId, query = {}) {
     if (statusFilter === 'pass') return r.resultStatus === 'pass';
     if (statusFilter === 'fail') return r.resultStatus === 'fail';
     if (statusFilter === 'missing') return r.resultStatus === 'missing';
-    if (statusFilter === 'in_progress') return r.resultStatus === 'in_progress';
+    if (statusFilter === 'locked') return r.resultStatus === 'locked';
+    if (statusFilter === 'in_progress') return r.resultStatus === 'in_progress' || r.resultStatus === 'locked';
     return true;
   });
 
@@ -1173,6 +1149,7 @@ export async function getQuizAttemptsAndMonitor(teacherId, quizId) {
     loggedIn: loggedInSet.size,
     started: attempts.length,
     inProgress: attempts.filter((a) => a.status === 'in_progress').length,
+    locked: attempts.filter((a) => a.status === 'locked' || a.fullscreenLocked).length,
     submitted: attempts.filter((a) => a.status === 'submitted').length,
     expired: attempts.filter((a) => a.status === 'expired_submitted').length,
     notStarted: Math.max(0, enrollments.length - attempts.length),
@@ -1196,7 +1173,12 @@ export async function getQuizAttemptsAndMonitor(teacherId, quizId) {
     maxMarks: a.maxMarks,
     percentage: a.percentage,
     passed: a.passed,
-    fullscreenLocked: Boolean(a.fullscreenLocked),
+    fullscreenLocked: Boolean(a.fullscreenLocked) || a.status === 'locked',
+    lockReason: a.lockReason || a.fullscreenLockReason || '',
+    lockCount: a.lockCount || 0,
+    hasActiveDevice: Boolean(a.activeDeviceBoundAt && !a.deviceReleasedAt),
+    activeDeviceBoundAt: a.activeDeviceBoundAt || null,
+    activeDeviceLabel: a.activeDeviceLabel || '',
     fullscreenViolationCount: a.fullscreenViolationCount || 0,
     connectionDropCount: a.connectionDropCount || 0,
     violationCount: (a.violations || []).length,
@@ -1279,8 +1261,8 @@ export async function addExtraTimeToAttempt(teacherId, quizId, attemptId, { minu
   const { quiz } = await assertTeacherOwnsQuiz(teacherId, quizId, { write: true });
   const attempt = await QuizAttempt.findOne({ _id: attemptId, quiz: quiz._id });
   if (!attempt) throw new AppError(404, 'ATTEMPT_NOT_FOUND', 'That student attempt was not found.');
-  if (attempt.status !== 'in_progress') {
-    throw new AppError(409, 'ATTEMPT_CLOSED', 'Extra time can only be granted to an attempt that is currently in progress.');
+  if (!['in_progress', 'locked'].includes(attempt.status)) {
+    throw new AppError(409, 'ATTEMPT_CLOSED', 'Extra time can only be granted to an active attempt.');
   }
 
   const prevExpires = new Date(attempt.expiresAt);
@@ -1319,6 +1301,45 @@ export async function addExtraTimeToAttempt(teacherId, quizId, attemptId, { minu
     expiresAt: attempt.expiresAt,
     extraTimeMinutes: attempt.extraTimeMinutes,
   };
+}
+
+export async function authorizeDeviceRebind(teacherId, quizId, attemptId, { reason }, req = null) {
+  const { quiz } = await assertTeacherOwnsQuiz(teacherId, quizId, { write: true });
+  const attempt = await QuizAttempt.findOne({ _id: attemptId, quiz: quiz._id });
+  if (!attempt) throw new AppError(404, 'ATTEMPT_NOT_FOUND', 'That student attempt was not found.');
+  if (!['in_progress', 'locked'].includes(attempt.status)) {
+    throw new AppError(409, 'ATTEMPT_CLOSED', 'Device re-registration is only available for active or locked attempts.');
+  }
+
+  const prevBoundAt = attempt.activeDeviceBoundAt || null;
+  const now = new Date();
+  attempt.activeDeviceBindingHash = null;
+  attempt.activeDeviceBoundAt = null;
+  attempt.activeDeviceLabel = '';
+  attempt.deviceRebindHistory.push({
+    authorizedBy: teacherId,
+    reason: String(reason).trim(),
+    previousBoundAt: prevBoundAt,
+    at: now,
+  });
+  attempt.violations.push({
+    type: 'device_rebind_authorized',
+    detail: `Teacher authorized device re-registration: ${String(reason).trim()}`,
+    at: now,
+    meta: { by: String(teacherId) },
+  });
+  await attempt.save();
+
+  audit({
+    req,
+    actorId: teacherId,
+    action: 'teacher.quiz_device_rebind_authorized',
+    targetType: 'QuizAttempt',
+    targetId: attempt._id,
+    meta: { quizId: String(quiz._id), quizCode: quiz.publicCode, studentNumber: attempt.studentNumber, reason },
+  });
+
+  return { authorized: true, attemptId: String(attempt._id), at: now };
 }
 
 export async function getQuizSecurityEvents(teacherId, quizId) {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calculator, CheckCircle2, Lock, Save, Send, TriangleAlert, AlertCircle, Clock } from 'lucide-react';
+import { Calculator, CheckCircle2, Lock, RefreshCw, Save, Send, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { api, errorMessage } from '../../lib/api';
 import { classMeta, classTitle, displayDate } from '../../lib/teacher';
@@ -47,7 +47,13 @@ export default function TeacherCourseMarkDetail() {
   const rows = useMemo(() => query.data?.rows ?? [], [query.data?.rows]);
   const policy = query.data?.policy;
   const quizIntegration = query.data?.quizIntegration || null;
-  const quizzesReadOnly = Boolean(quizIntegration?.enabled);
+  const componentMeta = useMemo(() => query.data?.componentMeta || {}, [query.data?.componentMeta]);
+  const studentComponentStatus = useMemo(() => query.data?.studentComponentStatus || {}, [query.data?.studentComponentStatus]);
+  const isReadOnlyComponent = (key) => Boolean(componentMeta?.[key]?.readOnly);
+  const hasAutoComponents = useMemo(
+    () => Object.values(componentMeta).some((m) => m?.source === 'automatic'),
+    [componentMeta],
+  );
   const baseScores = useMemo(
     () =>
       Object.fromEntries(
@@ -248,25 +254,40 @@ export default function TeacherCourseMarkDetail() {
 
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="brand">Policy {policy.total} marks</Badge>
-        {policy.components.map((component) => (
-          <Badge key={component.key} tone={quizzesReadOnly && component.key === 'quizzes' ? 'success' : 'neutral'}>
-            {COMPONENT_LABELS[component.key] || component.label} {component.max}
-            {quizzesReadOnly && component.key === 'quizzes' ? ' (Auto)' : ''}
-          </Badge>
-        ))}
+        {policy.components.map((component) => {
+          const meta = componentMeta?.[component.key];
+          const isAuto = meta?.source === 'automatic';
+          return (
+            <Badge key={component.key} tone={isAuto ? (meta.status === 'pending' ? 'warning' : 'success') : 'neutral'}>
+              {COMPONENT_LABELS[component.key] || component.label} {component.max}
+              {isAuto ? (meta.status === 'pending' ? ' · Auto (Pending)' : ' · Auto') : ''}
+            </Badge>
+          );
+        })}
         {lockLabel ? <Badge tone="success">{lockLabel}</Badge> : null}
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => query.refetch()}
+          loading={query.isFetching}
+          className="ml-auto"
+        >
+          <RefreshCw className="h-3.5 w-3.5" /> Refresh Sync
+        </Button>
       </div>
 
-      {quizzesReadOnly ? (
-        <Alert tone="info" title="Quizzes component is managed automatically by Online Quizzes">
-          {quizIntegration.quizCount} online quiz{quizIntegration.quizCount === 1 ? '' : 'zes'} configured ({quizIntegration.allocatedMarks} / {quizIntegration.policyQuizMarks} marks allocated).
-          {quizIntegration.finalized && quizIntegration.allClosed
-            ? ' Scores are synced automatically and read-only here.'
-            : ' Finalize quiz allocation and close all quizzes to sync final quiz scores into this sheet.'}
-          {' '}
-          <Link to="/teacher/quizzes" className="font-semibold underline">
-            Manage quizzes
-          </Link>
+      {hasAutoComponents ? (
+        <Alert tone="info" title="Automatic Mark Synchronization Enabled">
+          Automatically managed components (
+          {Object.values(componentMeta)
+            .filter((m) => m?.source === 'automatic')
+            .map((m) => `${m.label}: ${m.detail}`)
+            .join(' · ')}
+          ) are read-only and synced directly from Online Quizzes and the Assessments portal.
+          {quizIntegration?.syncedAt ? ` Last synced: ${formatEthiopian(quizIntegration.syncedAt, { time: true })}.` : ''}{' '}
+          <Link to="/teacher/quizzes" className="font-semibold underline">Manage Quizzes</Link>
+          {' · '}
+          <Link to="/teacher/assessments" className="font-semibold underline">Manage Assessments</Link>
         </Alert>
       ) : null}
 
@@ -372,12 +393,26 @@ export default function TeacherCourseMarkDetail() {
                   <thead>
                     <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                       <th className="pb-3 pr-4">Student</th>
-                      {policy.components.map((component) => (
-                        <th key={component.key} className="pb-3 pr-3 text-center">
-                          {COMPONENT_LABELS[component.key] || component.label}
-                          <span className="ml-1 font-mono text-[10px] text-slate-400">/{component.max}</span>
-                        </th>
-                      ))}
+                      {policy.components.map((component) => {
+                        const meta = componentMeta?.[component.key];
+                        return (
+                          <th key={component.key} className="pb-3 pr-3 text-center">
+                            <div>
+                              {COMPONENT_LABELS[component.key] || component.label}
+                              <span className="ml-1 font-mono text-[10px] text-slate-400">/{component.max}</span>
+                            </div>
+                            <div className="mt-0.5 text-[9px] font-medium normal-case tracking-normal text-slate-400">
+                              {meta?.source === 'automatic' ? (
+                                <span className="text-emerald-600">Automatic</span>
+                              ) : component.key === 'attendance' ? (
+                                'Existing'
+                              ) : (
+                                'Manual'
+                              )}
+                            </div>
+                          </th>
+                        );
+                      })}
                       <th className="pb-3 pl-2 pr-3 text-right">Total</th>
                       <th className="pb-3 text-center">Grade</th>
                     </tr>
@@ -391,22 +426,48 @@ export default function TeacherCourseMarkDetail() {
                           </Link>
                           <p className="font-mono text-[11px] text-slate-500">{row.studentNumber}</p>
                         </td>
-                        {policy.components.map((component) => (
-                          <td key={component.key} className="py-2.5 pr-3 text-center">
-                            <input
-                              type="number"
-                              min="0"
-                              max={component.max}
-                              step="0.01"
-                              value={scores[row.studentId]?.[component.key] ?? ''}
-                              disabled={locked || (quizzesReadOnly && component.key === 'quizzes')}
-                              title={quizzesReadOnly && component.key === 'quizzes' ? 'Automatically calculated from online quizzes' : undefined}
-                              onChange={(event) => setScore(row.studentId, component.key, event.target.value)}
-                              className="focus-ring h-9 w-20 rounded-lg border border-slate-200 bg-white px-2 text-right font-mono text-xs text-slate-800 disabled:bg-slate-50 disabled:text-slate-500"
-                              aria-label={`${COMPONENT_LABELS[component.key] || component.label} for ${row.name}`}
-                            />
-                          </td>
-                        ))}
+                        {policy.components.map((component) => {
+                          const autoReadOnly = isReadOnlyComponent(component.key);
+                          const st = studentComponentStatus?.[row.studentId]?.[component.key];
+                          if (autoReadOnly) {
+                            const hasScore = st?.score !== null && st?.score !== undefined;
+                            const fallbackScore = row.scores?.[component.key];
+                            const shown = hasScore ? st.score : fallbackScore;
+                            return (
+                              <td key={component.key} className="py-2.5 pr-3 text-center">
+                                {st?.status === 'pending' && !hasScore ? (
+                                  <span className="inline-flex items-center rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">
+                                    Pending
+                                  </span>
+                                ) : (
+                                  <div className="inline-flex flex-col items-center">
+                                    <span className="inline-flex h-8 min-w-[3.5rem] items-center justify-center rounded-lg bg-emerald-50/70 px-2 font-mono text-xs font-bold text-emerald-800 ring-1 ring-emerald-200">
+                                      {shown === null || shown === undefined ? '—' : `${shown}`}
+                                    </span>
+                                    {st?.status === 'pending' ? (
+                                      <span className="mt-0.5 text-[9px] font-medium text-amber-600">Partial</span>
+                                    ) : null}
+                                  </div>
+                                )}
+                              </td>
+                            );
+                          }
+                          return (
+                            <td key={component.key} className="py-2.5 pr-3 text-center">
+                              <input
+                                type="number"
+                                min="0"
+                                max={component.max}
+                                step="0.01"
+                                value={scores[row.studentId]?.[component.key] ?? ''}
+                                disabled={locked}
+                                onChange={(event) => setScore(row.studentId, component.key, event.target.value)}
+                                className="focus-ring h-9 w-20 rounded-lg border border-slate-200 bg-white px-2 text-right font-mono text-xs text-slate-800 disabled:bg-slate-50 disabled:text-slate-500"
+                                aria-label={`${COMPONENT_LABELS[component.key] || component.label} for ${row.name}`}
+                              />
+                            </td>
+                          );
+                        })}
                         <td className="py-2.5 pl-2 pr-3 text-right font-mono text-sm font-semibold text-slate-800">
                           {row.total === null || row.total === undefined ? '—' : row.total}
                         </td>

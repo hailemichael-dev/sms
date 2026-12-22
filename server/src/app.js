@@ -55,7 +55,7 @@ export function createApp() {
         // X-Device-Location remains allowed for one release so a browser still running
         // cached old JavaScript does not fail its CORS preflight. The server no longer
         // reads it; new clients do not send it.
-        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Device-Fingerprint', 'X-Device-Info', 'X-Device-Location', 'CF-Turnstile-Response'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Device-Fingerprint', 'X-Device-Info', 'X-Device-Location', 'CF-Turnstile-Response', 'X-Quiz-Device-Token'],
         exposedHeaders: ['Content-Disposition', 'X-Export-Rows', 'Server-Timing'],
         maxAge: 600,
       });

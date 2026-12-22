@@ -351,7 +351,7 @@ describe('Online Quiz & Department Ranking API', () => {
       });
     expect(created.status).toBe(201);
     const quizId = created.body.quiz.id;
-    const hash = created.body.quiz.publicHash;
+    const quizCode = created.body.quiz.publicCode;
 
     // Publish quiz
     const pub = await request(app)
@@ -361,40 +361,34 @@ describe('Online Quiz & Department Ranking API', () => {
 
     // 4. Wrong student ID rejected
     const badId = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/verify`)
+      .post(`/api/public/quizzes/${quizCode}/verify`)
       .set(CSRF)
-      .send({ studentId: 'NOPE', courseCode: 'HTML101' });
+      .send({ studentId: 'NOPE' });
     expect(badId.status).toBe(401);
-
-    // 5. Wrong course code rejected
-    const badCode = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/verify`)
-      .set(CSRF)
-      .send({ studentId: 'ST/001', courseCode: 'WRONG' });
-    expect(badCode.status).toBe(401);
 
     // 3 & 6. Non-registered / other-course student rejected
     const otherRes = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/verify`)
+      .post(`/api/public/quizzes/${quizCode}/verify`)
       .set(CSRF)
-      .send({ studentId: 'ST/999', courseCode: 'HTML101' });
+      .send({ studentId: 'ST/999' });
     expect(otherRes.status).toBe(403);
 
-    // 7. Registered student verifies & starts
+    // 7. Registered student verifies & starts (single Student ID field)
     const v1 = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/verify`)
+      .post(`/api/public/quizzes/${quizCode}/verify`)
       .set(CSRF)
-      .send({ studentId: 'ST/001', courseCode: 'HTML101' });
+      .send({ studentId: 'ST/001' });
     expect(v1.status).toBe(200);
     expect(v1.body.state).toBe('ready');
 
     const start1 = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/start`)
+      .post(`/api/public/quizzes/${quizCode}/start`)
       .set({ Authorization: `Bearer ${v1.body.verifyToken}`, ...CSRF })
       .send({ viewportWidth: 1280, viewportHeight: 800 });
     expect(start1.status).toBe(201);
     const attempt1Id = start1.body.attempt.attemptId;
     const attempt1Tok = start1.body.attemptToken;
+    const dev1Tok = start1.body.deviceToken;
     const originalExpires = start1.body.attempt.expiresAt;
 
     // Correct answers MUST NOT be leaked to browser before submission!
@@ -406,8 +400,8 @@ describe('Online Quiz & Department Ranking API', () => {
 
     // 8. Starting twice does not create another attempt
     const startAgain = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/start`)
-      .set({ Authorization: `Bearer ${v1.body.verifyToken}`, ...CSRF })
+      .post(`/api/public/quizzes/${quizCode}/start`)
+      .set({ Authorization: `Bearer ${v1.body.verifyToken}`, 'X-Quiz-Device-Token': dev1Tok, ...CSRF })
       .send({ viewportWidth: 1280, viewportHeight: 800 });
     expect(startAgain.body.attempt.attemptId).toBe(attempt1Id);
     expect(startAgain.body.resumed).toBe(true);
@@ -416,21 +410,21 @@ describe('Online Quiz & Department Ranking API', () => {
     // 10. Save answer (survives refresh / reconnect)
     const saveRes = await request(app)
       .patch(`/api/public/quizzes/attempts/${attempt1Id}/answers/q1`)
-      .set({ Authorization: `Bearer ${attempt1Tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${attempt1Tok}`, 'X-Quiz-Device-Token': dev1Tok, ...CSRF })
       .send({ selectedOptionIds: ['a'] });
     expect(saveRes.status).toBe(200);
 
-    // Also answer q2 and partial q3
+    // Also answer q2
     await request(app)
       .patch(`/api/public/quizzes/attempts/${attempt1Id}/answers/q2`)
-      .set({ Authorization: `Bearer ${attempt1Tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${attempt1Tok}`, 'X-Quiz-Device-Token': dev1Tok, ...CSRF })
       .send({ booleanAnswer: true });
 
     // 9 & 11. Refresh restores original attempt, saved answers & SAME expiration timer
     const resume = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/verify`)
-      .set(CSRF)
-      .send({ studentId: 'ST/001', courseCode: 'HTML101' });
+      .post(`/api/public/quizzes/${quizCode}/verify`)
+      .set({ 'X-Quiz-Device-Token': dev1Tok, ...CSRF })
+      .send({ studentId: 'ST/001' });
     expect(resume.body.state).toBe('resume');
     expect(resume.body.attempt.attemptId).toBe(attempt1Id);
     expect(resume.body.attempt.expiresAt).toBe(originalExpires);
@@ -439,19 +433,19 @@ describe('Online Quiz & Department Ranking API', () => {
     // 24. Fullscreen exit locks attempt; wrong unlock secret fails; correct secret succeeds
     const fsEvt = await request(app)
       .post(`/api/public/quizzes/attempts/${attempt1Id}/events`)
-      .set({ Authorization: `Bearer ${attempt1Tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${attempt1Tok}`, 'X-Quiz-Device-Token': dev1Tok, ...CSRF })
       .send({ type: 'fullscreen_exit', detail: 'Exited' });
     expect(fsEvt.body.fullscreenLocked).toBe(true);
 
     const badUnlock = await request(app)
       .post(`/api/public/quizzes/attempts/${attempt1Id}/unlock`)
-      .set({ Authorization: `Bearer ${attempt1Tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${attempt1Tok}`, 'X-Quiz-Device-Token': dev1Tok, ...CSRF })
       .send({ secret: 'WRONG' });
     expect(badUnlock.status).toBe(401);
 
     const goodUnlock = await request(app)
       .post(`/api/public/quizzes/attempts/${attempt1Id}/unlock`)
-      .set({ Authorization: `Bearer ${attempt1Tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${attempt1Tok}`, 'X-Quiz-Device-Token': dev1Tok, ...CSRF })
       .send({ secret: 'EXTQ' });
     expect(goodUnlock.status).toBe(200);
     expect(goodUnlock.body.unlocked).toBe(true);
@@ -459,7 +453,7 @@ describe('Online Quiz & Department Ranking API', () => {
     // Submit student 1
     const sub1 = await request(app)
       .post(`/api/public/quizzes/attempts/${attempt1Id}/submit`)
-      .set({ Authorization: `Bearer ${attempt1Tok}`, ...CSRF });
+      .set({ Authorization: `Bearer ${attempt1Tok}`, 'X-Quiz-Device-Token': dev1Tok, ...CSRF });
     expect(sub1.status).toBe(200);
     expect(sub1.body.result.earnedMarks).toBe(15); // q1 (10) + q2 (5)
     expect(sub1.body.result.passed).toBe(true);
@@ -473,15 +467,16 @@ describe('Online Quiz & Department Ranking API', () => {
 
     // 12 & 13. Student 2 starts, expires -> auto-submits, cannot save answers
     const v2 = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/verify`)
+      .post(`/api/public/quizzes/${quizCode}/verify`)
       .set(CSRF)
-      .send({ studentId: 'ST/002', courseCode: 'HTML101' });
+      .send({ studentId: 'ST/002' });
     const start2 = await request(app)
-      .post(`/api/public/quizzes/${quizId}/${hash}/start`)
+      .post(`/api/public/quizzes/${quizCode}/start`)
       .set({ Authorization: `Bearer ${v2.body.verifyToken}`, ...CSRF })
       .send({});
     const attempt2Id = start2.body.attempt.attemptId;
     const attempt2Tok = start2.body.attemptToken;
+    const dev2Tok = start2.body.deviceToken;
 
     // 23. Student 2 CANNOT access Student 1's result PDF!
     const stealPdf = await request(app)
@@ -493,7 +488,7 @@ describe('Online Quiz & Department Ranking API', () => {
     await QuizAttempt.updateOne({ _id: attempt2Id }, { $set: { expiresAt: new Date(Date.now() - 60_000) } });
     const lateSave = await request(app)
       .patch(`/api/public/quizzes/attempts/${attempt2Id}/answers/q1`)
-      .set({ Authorization: `Bearer ${attempt2Tok}`, ...CSRF })
+      .set({ Authorization: `Bearer ${attempt2Tok}`, 'X-Quiz-Device-Token': dev2Tok, ...CSRF })
       .send({ selectedOptionIds: ['a'] });
     expect(lateSave.status).toBe(409);
     expect(lateSave.body.code).toBe('ATTEMPT_EXPIRED');
@@ -575,10 +570,11 @@ describe('Online Quiz & Department Ranking API', () => {
     await request(app).post(`/api/teacher/quizzes/${q2.id}/publish`).set({ Authorization: `Bearer ${tokT}`, ...CSRF });
 
     // sDraft gets 20 on Q1 and 0 (no attempt) on Q2
-    const v1 = await request(app).post(`/api/public/quizzes/${q1.id}/${q1.publicHash}/verify`).set(CSRF).send({ studentId: 'AG/001', courseCode: 'WEB101' });
-    const st1 = await request(app).post(`/api/public/quizzes/${q1.id}/${q1.publicHash}/start`).set({ Authorization: `Bearer ${v1.body.verifyToken}`, ...CSRF }).send({});
-    await request(app).patch(`/api/public/quizzes/attempts/${st1.body.attempt.attemptId}/answers/a1`).set({ Authorization: `Bearer ${st1.body.attemptToken}`, ...CSRF }).send({ booleanAnswer: true });
-    await request(app).post(`/api/public/quizzes/attempts/${st1.body.attempt.attemptId}/submit`).set({ Authorization: `Bearer ${st1.body.attemptToken}`, ...CSRF });
+    const v1 = await request(app).post(`/api/public/quizzes/${q1.publicCode}/verify`).set(CSRF).send({ studentId: 'AG/001' });
+    const st1 = await request(app).post(`/api/public/quizzes/${q1.publicCode}/start`).set({ Authorization: `Bearer ${v1.body.verifyToken}`, ...CSRF }).send({});
+    const dt1 = st1.body.deviceToken;
+    await request(app).patch(`/api/public/quizzes/attempts/${st1.body.attempt.attemptId}/answers/a1`).set({ Authorization: `Bearer ${st1.body.attemptToken}`, 'X-Quiz-Device-Token': dt1, ...CSRF }).send({ booleanAnswer: true });
+    await request(app).post(`/api/public/quizzes/attempts/${st1.body.attempt.attemptId}/submit`).set({ Authorization: `Bearer ${st1.body.attemptToken}`, 'X-Quiz-Device-Token': dt1, ...CSRF });
 
     // Close both quizzes and finalize allocation
     await request(app).post(`/api/teacher/quizzes/${q1.id}/close`).set({ Authorization: `Bearer ${tokT}`, ...CSRF });

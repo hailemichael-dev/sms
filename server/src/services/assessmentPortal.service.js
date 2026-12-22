@@ -22,6 +22,7 @@ import {
 import { notifyAdmins, notifyUser } from './notification.service.js';
 import { ownFilter } from './registrar.helpers.js';
 import { checkStudentFinancialHold } from './finance.service.js';
+import { syncCourseMarksForOffering } from './courseMarkSync.service.js';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const key = crypto.scryptSync(env.CODE_HMAC_SECRET, 'sms-assessment-portal', 32);
@@ -598,36 +599,7 @@ export async function reviewSubmission(teacherId, submissionId, payload) {
 
   if (payload.score !== null && payload.score !== undefined && submission.student) {
     try {
-      const offering = await CourseOffering.findById(assessment.offering).lean();
-      if (offering) {
-        const studentId = submission.student?._id ?? submission.student;
-        const existingResult = await Result.findOne({
-          offering: offering._id,
-          student: studentId,
-        }).lean();
-
-        if (!existingResult || existingResult.status === 'draft') {
-          const components = (existingResult?.components || [])
-            .filter((c) => String(c.name || '').trim().toLowerCase() !== String(assessment.title || '').trim().toLowerCase())
-            .map((c) => ({ name: c.name, max: c.max, score: c.score }));
-          components.push({ name: assessment.title, max: assessment.maxScore, score: Number(payload.score) });
-          await Result.findOneAndUpdate(
-            { offering: offering._id, student: studentId },
-            {
-              $set: { components, enteredBy: teacherId, status: 'draft' },
-              $setOnInsert: {
-                student: studentId,
-                offering: offering._id,
-                course: offering.course?._id ?? offering.course,
-                academicYear: offering.academicYear?._id ?? offering.academicYear,
-                term: offering.term,
-                creditHours: offering.creditHours,
-              },
-            },
-            { upsert: true },
-          );
-        }
-      }
+      await syncCourseMarksForOffering(assessment.offering, { actorId: teacherId, write: true });
     } catch {
       // Non-fatal if course mark sync encounters race condition
     }

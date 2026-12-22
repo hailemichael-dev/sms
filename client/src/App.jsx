@@ -189,7 +189,7 @@ export default function App() {
         <Route path="/assessments/student-answers" element={<PublicAssessment />} />
         <Route path="/assessments/:hash" element={<PublicAssessment />} />
         <Route path="/assesmets" element={<PublicAssessment />} />
-        <Route path="/quiz/:quizId/:hash" element={<PublicQuizPortal />} />
+        <Route path="/quiz/:quizCode" element={<PublicQuizPortal />} />
         <Route path="/monthly-payments" element={<MonthlyPaymentPortal />} />
         <Route path="/monthly-payment" element={<MonthlyPaymentPortal />} />
         <Route path="/monthly-payments/:hash" element={<MonthlyPaymentPortal />} />

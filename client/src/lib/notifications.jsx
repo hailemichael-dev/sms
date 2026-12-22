@@ -70,7 +70,7 @@ export function useNotificationStream(enabled) {
             void showLocalNotification({
               title: payload.title,
               body: payload.body,
-              url: '/notifications',
+              url: payload.meta?.url || '/notifications',
               tag: `sms-${payload.id}`,
             });
           }

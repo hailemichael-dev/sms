@@ -3,12 +3,17 @@ import { QUIZ_TYPES } from './Quiz.js';
 
 const { Schema } = mongoose;
 
-export const ATTEMPT_STATUSES = ['in_progress', 'submitted', 'expired_submitted'];
+export const ATTEMPT_STATUSES = ['in_progress', 'locked', 'submitted', 'expired_submitted'];
 
 export const VIOLATION_TYPES = [
   'fullscreen_exit',
   'tab_hidden',
   'window_blur',
+  'window_focus',
+  'page_hide',
+  'escape_pressed',
+  'f11_pressed',
+  'navigated_away',
   'shortcut_blocked',
   'context_menu',
   'copy_paste',
@@ -16,6 +21,8 @@ export const VIOLATION_TYPES = [
   'connection_restored',
   'unlock_failed',
   'unlock_succeeded',
+  'device_rebind_authorized',
+  'device_mismatch_blocked',
   'extra_time_added',
 ];
 
@@ -33,6 +40,7 @@ const snapshotPairSchema = new Schema(
     rightKey: { type: String, required: true },
     left: { type: String, required: true },
     right: { type: String, required: true },
+    marks: { type: Number, default: null },
   },
   { _id: false },
 );
@@ -143,9 +151,43 @@ const quizAttemptSchema = new Schema(
     violations: { type: [violationSchema], default: [] },
     fullscreenLocked: { type: Boolean, default: false },
     fullscreenLockReason: { type: String, default: '' },
+    lockReason: { type: String, default: '' },
+    lockedAt: { type: Date, default: null },
+    lockCount: { type: Number, min: 0, default: 0 },
+    lastAlertedAt: { type: Date, default: null },
+    unlockHistory: {
+      type: [
+        {
+          at: { type: Date, default: Date.now },
+          reason: { type: String, default: '' },
+          violationType: { type: String, default: '' },
+          bySecret: { type: Boolean, default: true },
+        },
+      ],
+      default: [],
+      _id: false,
+    },
     fullscreenViolationCount: { type: Number, min: 0, default: 0 },
     connectionDropCount: { type: Number, min: 0, default: 0 },
     lastActivityAt: { type: Date, default: Date.now },
+
+    // One student — one active examination browser binding (released on submit/expiry)
+    activeDeviceBindingHash: { type: String, select: false, default: null },
+    activeDeviceBoundAt: { type: Date, default: null },
+    activeDeviceLabel: { type: String, default: '', maxlength: 200 },
+    deviceReleasedAt: { type: Date, default: null },
+    deviceRebindHistory: {
+      type: [
+        {
+          authorizedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+          reason: { type: String, required: true, trim: true, maxlength: 500 },
+          previousBoundAt: { type: Date, default: null },
+          at: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+      _id: false,
+    },
 
     extraTimeMinutes: { type: Number, min: 0, default: 0 },
     extraTimeAdjustments: { type: [extraTimeAdjustmentSchema], default: [] },

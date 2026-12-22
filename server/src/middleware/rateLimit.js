@@ -26,7 +26,7 @@ export const quizVerifyIpLimiter = make(15 * 60_000, 250);
 export const quizVerifyLimiter = make(
   15 * 60_000,
   12,
-  (req) => `${ipKeyGenerator(req.ip)}:${req.params?.quizId || ''}:${String(req.body?.studentId || '').trim().toUpperCase()}`,
+  (req) => `${ipKeyGenerator(req.ip)}:${String(req.params?.quizCode || req.params?.quizId || '').toUpperCase()}:${String(req.body?.studentId || '').trim().toUpperCase()}`,
 );
 export const quizUnlockLimiter = make(
   15 * 60_000,

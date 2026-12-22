@@ -67,6 +67,8 @@ export default function TeacherQuizDetail() {
   const [extraTimeTarget, setExtraTimeTarget] = useState(null);
   const [extraMinutes, setExtraMinutes] = useState('10');
   const [extraReason, setExtraReason] = useState('');
+  const [rebindTarget, setRebindTarget] = useState(null);
+  const [rebindReason, setRebindReason] = useState('');
   const [newUnlockSecret, setNewUnlockSecret] = useState('');
   const [newAccessPin, setNewAccessPin] = useState('');
 
@@ -176,6 +178,22 @@ export default function TeacherQuizDetail() {
     onError: (err) => toast.error(errorMessage(err, 'Could not add extra time.')),
   });
 
+  const rebindMutation = useMutation({
+    mutationFn: async () =>
+      (
+        await api.post(`/teacher/quizzes/${quizId}/attempts/${rebindTarget.id}/rebind-device`, {
+          reason: rebindReason.trim(),
+        })
+      ).data,
+    onSuccess: () => {
+      toast.success('New browser authorized for this student attempt.');
+      setRebindTarget(null);
+      setRebindReason('');
+      invalidateAll();
+    },
+    onError: (err) => toast.error(errorMessage(err, 'Could not authorize device switch.')),
+  });
+
   const copyLink = async () => {
     const url = quizStudentFullUrl(quiz);
     try {
@@ -280,10 +298,10 @@ export default function TeacherQuizDetail() {
                 {quiz.rawStatus === 'draft' ? (
                   <Alert tone="warning">Students cannot access this link until the quiz is published.</Alert>
                 ) : (
-                  <p className="text-xs text-slate-500">
-                    Students must enter their <strong>Student ID</strong> and exact course code <strong>{quiz.courseCode}</strong>
-                    {quiz.hasAccessPin ? ' plus the quiz access PIN.' : '.'}
-                  </p>
+                <p className="text-xs text-slate-500">
+                  Students open <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-brand-700">/quiz/{quiz.publicCode}</code> and sign in with their <strong>Student ID</strong> only
+                  {quiz.hasAccessPin ? ' plus the quiz access PIN.' : '.'}
+                </p>
                 )}
               </CardBody>
             </Card>
@@ -499,6 +517,7 @@ export default function TeacherQuizDetail() {
               ['Logged In', monitor.loggedIn ?? 0],
               ['Started', monitor.started ?? 0],
               ['In Progress', monitor.inProgress ?? 0],
+              ['Locked', monitor.locked ?? 0],
               ['Submitted', monitor.submitted ?? 0],
               ['Expired', monitor.expired ?? 0],
               ['Not Started', monitor.notStarted ?? 0],
@@ -542,8 +561,8 @@ export default function TeacherQuizDetail() {
                         <p className="font-mono text-xs text-slate-500">{a.studentNumber}</p>
                       </td>
                       <td className="py-3 pr-3">
-                        <Badge tone={a.status === 'submitted' ? 'success' : a.status === 'expired_submitted' ? 'warning' : 'brand'}>
-                          {a.status.replace('_', ' ')}
+                        <Badge tone={a.status === 'submitted' ? 'success' : a.status === 'expired_submitted' ? 'warning' : a.status === 'locked' || a.fullscreenLocked ? 'danger' : 'brand'}>
+                          {a.status === 'locked' ? 'LOCKED' : a.status.replace('_', ' ')}
                         </Badge>
                         {a.extraTimeMinutes > 0 ? <span className="ml-1 text-[11px] font-semibold text-brand-700">+{a.extraTimeMinutes}m</span> : null}
                       </td>
@@ -563,10 +582,17 @@ export default function TeacherQuizDetail() {
                       </td>
                       <td className="py-3 pr-3 text-xs text-slate-500">{formatQuizDateTime(a.lastActivityAt)}</td>
                       <td className="py-3 text-right space-x-1.5">
-                        {a.status === 'in_progress' ? (
-                          <Button size="sm" variant="secondary" onClick={() => setExtraTimeTarget(a)}>
-                            <Clock className="h-3.5 w-3.5" /> +Time
-                          </Button>
+                        {['in_progress', 'locked'].includes(a.status) ? (
+                          <>
+                            <Button size="sm" variant="secondary" onClick={() => setExtraTimeTarget(a)}>
+                              <Clock className="h-3.5 w-3.5" /> +Time
+                            </Button>
+                            {a.hasActiveDevice ? (
+                              <Button size="sm" variant="secondary" onClick={() => setRebindTarget(a)} title="Authorize switching to a new browser">
+                                <RefreshCw className="h-3.5 w-3.5" /> Rebind
+                              </Button>
+                            ) : null}
+                          </>
                         ) : null}
                         <Button size="sm" variant="secondary" onClick={() => setInspectAttemptId(a.id)}>
                           <Eye className="h-3.5 w-3.5" /> View
@@ -801,6 +827,42 @@ export default function TeacherQuizDetail() {
               value={extraReason}
               onChange={(e) => setExtraReason(e.target.value)}
               placeholder="e.g., Power outage in Lab B between 10:15 and 10:25 EAT"
+              className="focus-ring w-full rounded-xl border border-slate-200 p-3 text-sm"
+            />
+          </div>
+        </div>
+      </Modal>
+
+      {/* Authorize Device Re-registration Modal */}
+      <Modal
+        open={Boolean(rebindTarget)}
+        onClose={() => setRebindTarget(null)}
+        title="Authorize Browser / Device Switch"
+        subtitle={rebindTarget ? `${rebindTarget.studentName} (${rebindTarget.studentNumber})` : ''}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRebindTarget(null)}>Cancel</Button>
+            <Button
+              loading={rebindMutation.isPending}
+              disabled={!rebindReason.trim() || rebindReason.trim().length < 5}
+              onClick={() => rebindMutation.mutate()}
+            >
+              Authorize Switch
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <Alert tone="warning">
+            This clears the student&apos;s previous browser binding so they can resume on another desktop/laptop. Saved answers, timer, and any active security lock are preserved.
+          </Alert>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-600">Reason (required for audit)</label>
+            <textarea
+              rows={3}
+              value={rebindReason}
+              onChange={(e) => setRebindReason(e.target.value)}
+              placeholder="e.g., Lab PC #14 crashed; moved student to Lab PC #09"
               className="focus-ring w-full rounded-xl border border-slate-200 p-3 text-sm"
             />
           </div>

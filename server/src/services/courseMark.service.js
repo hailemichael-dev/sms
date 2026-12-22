@@ -8,8 +8,8 @@ import { buildExport } from './export.service.js';
 import { notifyRole } from './notification.service.js';
 import { ownFilter } from './registrar.helpers.js';
 import { StudentCharge } from '../models/Finance.js';
-import { Quiz } from '../models/Quiz.js';
 import { getQuizAllocation } from './quiz.service.js';
+import { syncCourseMarksForOffering } from './courseMarkSync.service.js';
 import {
   ASSIGNMENT_POPULATE,
   activeEnrollments,
@@ -293,6 +293,9 @@ export async function saveCourseMarkPolicy(teacherId, assignmentId, payload) {
 
 export async function courseMarksDetail(teacherId, assignmentId) {
   const assignment = await assignmentForTeacher(teacherId, assignmentId);
+  await requirePolicy(assignmentId);
+  // Automatically synchronize finalized online quizzes & graded assessments before reading!
+  const syncResult = await syncCourseMarksForOffering(assignmentId, { actorId: teacherId, write: true });
   const [policy, grading, enrollments, results, quizAllocation] = await Promise.all([
     requirePolicy(assignmentId),
     gradingPolicy(),
@@ -356,6 +359,8 @@ export async function courseMarksDetail(teacherId, assignmentId) {
       rounding: grading.rounding,
     },
     components: MARK_COMPONENTS,
+    componentMeta: syncResult.componentMeta,
+    studentComponentStatus: syncResult.studentComponentStatus,
     quizIntegration: {
       enabled: quizAllocation.quizCount > 0,
       policyQuizMarks: quizAllocation.policyQuizMarks,
@@ -363,7 +368,7 @@ export async function courseMarksDetail(teacherId, assignmentId) {
       remainingMarks: quizAllocation.remainingMarks,
       finalized: quizAllocation.finalized,
       allClosed: quizAllocation.allClosed,
-      syncedAt: quizAllocation.syncedAt,
+      syncedAt: syncResult.syncedAt || quizAllocation.syncedAt,
       quizCount: quizAllocation.quizCount,
     },
     rows,
@@ -390,13 +395,12 @@ export async function saveCourseMarks(teacherId, assignmentId, payload) {
   const allowed = new Set(registrations.map((row) => String(row.student)));
   const current = await Result.find({ offering: assignmentId }).select('student status components').lean();
   const existingByStudent = new Map(current.map((row) => [String(row.student), row]));
-  const onlineQuizCount = await Quiz.countDocuments(
-    ownFilter({
-      offering: assignmentId,
-      $or: [{ status: { $ne: 'archived' } }, { attemptCount: { $gt: 0 } }],
-    }),
+  const syncMeta = await syncCourseMarksForOffering(assignmentId, { actorId: teacherId, write: false });
+  const readOnlyKeys = new Set(
+    Object.entries(syncMeta.componentMeta || {})
+      .filter(([, meta]) => meta.readOnly)
+      .map(([key]) => key),
   );
-  const quizzesReadOnly = onlineQuizCount > 0;
   const locked = new Set(
     current.filter((row) => ['submitted', 'under_review', 'approved', 'published'].includes(row.status)).map((row) => String(row.student)),
   );
@@ -409,7 +413,7 @@ export async function saveCourseMarks(teacherId, assignmentId, payload) {
       throw new AppError(409, 'MARKS_SUBMITTED', 'Submitted marks cannot be changed.');
     }
     for (const { key, label } of MARK_COMPONENTS) {
-      if (quizzesReadOnly && key === 'quizzes') continue;
+      if (readOnlyKeys.has(key)) continue;
       const max = Number(policy.weights?.[key] || 0);
       const score = row[key];
       if (score !== null && score !== undefined && score !== '' && (Number(score) < 0 || Number(score) > max)) {
@@ -422,9 +426,10 @@ export async function saveCourseMarks(teacherId, assignmentId, payload) {
     payload.students.map((row) => {
       const existing = existingByStudent.get(row.studentId);
       const components = componentScores(policy, row).map((comp) => {
-        if (quizzesReadOnly && comp.name === 'Quizzes') {
-          const prev = (existing?.components || []).find((c) => c.name === 'Quizzes');
-          return { name: 'Quizzes', max: comp.max, score: prev?.score ?? null };
+        const compKey = MARK_COMPONENTS.find((m) => m.label === comp.name)?.key;
+        if (compKey && readOnlyKeys.has(compKey)) {
+          const prev = (existing?.components || []).find((c) => c.name === comp.name);
+          return { name: comp.name, max: comp.max, score: prev?.score ?? null };
         }
         return comp;
       });

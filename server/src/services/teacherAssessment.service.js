@@ -15,6 +15,7 @@ import {
 import { ownFilter } from './registrar.helpers.js';
 import { portalState } from './assessmentPortal.service.js';
 import { notifyRole, notifyUsers } from './notification.service.js';
+import { syncCourseMarksForOffering } from './courseMarkSync.service.js';
 
 const titleKey = (title) => String(title || '').trim().toLowerCase().replace(/\s+/g, ' ');
 const sameTitle = (left, right) => titleKey(left) === titleKey(right);
@@ -438,6 +439,7 @@ export async function saveGrades(teacherId, assessmentId, payload) {
   });
 
   await Result.bulkWrite(operations, { ordered: true });
+  await syncCourseMarksForOffering(assignment._id, { actorId: teacherId, write: true }).catch(() => {});
   const entered = await gradedCount(assignment._id, assessment.title);
   return {
     saved: payload.results.length,
@@ -501,6 +503,7 @@ export async function submitAssessment(teacherId, assessmentId) {
     );
   }
 
+  void syncCourseMarksForOffering(assignment._id, { actorId: teacherId, write: true }).catch(() => {});
   void notifyRole('REGISTRAR', {
     type: 'assessment_marks_submitted',
     title: 'Assessment marks submitted',

@@ -88,15 +88,21 @@ export default function NotificationBell() {
                 {rows.map((item) => {
                   const Icon = iconFor(item.type);
                   return (
-                    <li key={item.id} className={`flex gap-3 px-4 py-3 ${item.readAt ? '' : 'bg-brand-50/40'}`}>
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold leading-snug text-slate-800">{item.title}</p>
-                        {item.body ? <p className="mt-0.5 truncate text-xs text-slate-500">{item.body}</p> : null}
-                        <p className="mt-0.5 text-[11px] text-slate-400">{timeAgo(item.createdAt)}</p>
-                      </div>
+                    <li key={item.id}>
+                      <Link
+                        to={item.meta?.url || '/notifications'}
+                        onClick={() => setOpen(false)}
+                        className={`flex gap-3 px-4 py-3 transition hover:bg-slate-50 ${item.readAt ? '' : 'bg-brand-50/40'}`}
+                      >
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold leading-snug text-slate-800">{item.title}</p>
+                          {item.body ? <p className="mt-0.5 truncate text-xs text-slate-500">{item.body}</p> : null}
+                          <p className="mt-0.5 text-[11px] text-slate-400">{timeAgo(item.createdAt)}</p>
+                        </div>
+                      </Link>
                     </li>
                   );
                 })}

@@ -76,17 +76,20 @@ export function scoreQuestion(question, answer) {
 
   if (question.type === 'matching') {
     const pairs = question.matchingPairs || [];
-    const expectedByLeft = new Map(pairs.map((p) => [String(p.id), String(p.rightKey)]));
+    const expectedByLeft = new Map(pairs.map((p) => [String(p.id), p]));
     const seenLeft = new Set();
+    const seenRight = new Set();
     const cleaned = [];
     for (const item of answer.matchingAnswers || []) {
       const leftId = String(item?.leftId || '');
       const rightKey = String(item?.rightKey || '');
       if (!leftId || !rightKey || seenLeft.has(leftId) || !expectedByLeft.has(leftId)) continue;
+      // Enforce one-use-per-answer on matching Column B
+      if (seenRight.has(rightKey)) continue;
       seenLeft.add(leftId);
+      seenRight.add(rightKey);
       cleaned.push({ leftId, rightKey });
     }
-    const matched = cleaned.filter((item) => expectedByLeft.get(item.leftId) === item.rightKey).length;
     const totalPairs = pairs.length;
     if (totalPairs === 0) {
       return {
@@ -100,7 +103,18 @@ export function scoreQuestion(question, answer) {
       };
     }
 
-    if (matched === totalPairs) {
+    const hasPairMarks = pairs.every((p) => typeof p.marks === 'number' && p.marks > 0);
+    let matchedCount = 0;
+    let earnedFromPairs = 0;
+    for (const item of cleaned) {
+      const pair = expectedByLeft.get(item.leftId);
+      if (pair && String(pair.rightKey) === item.rightKey) {
+        matchedCount += 1;
+        earnedFromPairs += hasPairMarks ? Number(pair.marks) : maxMarks / totalPairs;
+      }
+    }
+
+    if (matchedCount === totalPairs) {
       return {
         questionId: question.id,
         earnedMarks: maxMarks,
@@ -113,7 +127,7 @@ export function scoreQuestion(question, answer) {
     }
 
     const allowPartial = question.partialCredit !== false;
-    const earned = allowPartial && matched > 0 ? round2((matched / totalPairs) * maxMarks) : 0;
+    const earned = allowPartial && matchedCount > 0 ? round2(Math.min(earnedFromPairs, maxMarks)) : 0;
     return {
       questionId: question.id,
       earnedMarks: earned,
@@ -198,7 +212,7 @@ export function sanitizeQuestionForStudent(snapshot) {
       ? orderedOptions.map((o) => ({ id: o.id, text: o.text }))
       : [],
     leftItems: snapshot.type === 'matching'
-      ? pairs.map((p) => ({ id: p.id, text: p.left }))
+      ? pairs.map((p) => ({ id: p.id, text: p.left, marks: p.marks ?? round2(snapshot.marks / Math.max(1, pairs.length)) }))
       : [],
     rightItems: snapshot.type === 'matching'
       ? rightOrder.map((rk) => ({ rightKey: rk, text: rightMap.get(String(rk)) })).filter((item) => item.text !== undefined)
