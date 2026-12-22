@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validate } from '../middleware/validate.js';
-import { codeLimiter } from '../middleware/rateLimit.js';
+import { quizUnlockLimiter, quizVerifyIpLimiter, quizVerifyLimiter } from '../middleware/rateLimit.js';
 import {
   attemptOnlyParamSchema,
   attemptQuestionParamSchema,
@@ -27,22 +27,8 @@ import {
 
 const r = Router();
 
-r.get('/quizzes/:quizId/:hash', validate(publicQuizParamSchema, 'params'), meta);
-r.post(
-  '/quizzes/:quizId/:hash/verify',
-  codeLimiter,
-  validate(publicQuizParamSchema, 'params'),
-  validate(publicQuizVerifySchema),
-  verify,
-);
-r.post(
-  '/quizzes/:quizId/:hash/start',
-  codeLimiter,
-  validate(publicQuizParamSchema, 'params'),
-  validate(publicQuizStartSchema),
-  start,
-);
-
+// Register `/quizzes/attempts/...` BEFORE `/quizzes/:quizId/:hash` so Express
+// never matches `attempts` as `:quizId` and `:attemptId` as `:hash`.
 r.get('/quizzes/attempts/:attemptId', validate(attemptOnlyParamSchema, 'params'), attemptState);
 r.patch(
   '/quizzes/attempts/:attemptId/answers/:questionId',
@@ -64,12 +50,29 @@ r.post(
 );
 r.post(
   '/quizzes/attempts/:attemptId/unlock',
-  codeLimiter,
+  quizUnlockLimiter,
   validate(attemptOnlyParamSchema, 'params'),
   validate(attemptUnlockSchema),
   unlock,
 );
 r.post('/quizzes/attempts/:attemptId/submit', validate(attemptOnlyParamSchema, 'params'), submit);
 r.get('/quizzes/attempts/:attemptId/result.pdf', validate(attemptOnlyParamSchema, 'params'), resultPdf);
+
+r.get('/quizzes/:quizId/:hash', validate(publicQuizParamSchema, 'params'), meta);
+r.post(
+  '/quizzes/:quizId/:hash/verify',
+  quizVerifyIpLimiter,
+  quizVerifyLimiter,
+  validate(publicQuizParamSchema, 'params'),
+  validate(publicQuizVerifySchema),
+  verify,
+);
+r.post(
+  '/quizzes/:quizId/:hash/start',
+  quizVerifyIpLimiter,
+  validate(publicQuizParamSchema, 'params'),
+  validate(publicQuizStartSchema),
+  start,
+);
 
 export default r;

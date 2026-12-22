@@ -23,8 +23,29 @@ import { escapeRegex } from '../utils/text.js';
 const ROUND2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
 const LOCKED_RESULT_STATUSES = ['submitted', 'under_review', 'approved', 'published'];
 
-// Graceful transaction wrapper: uses real MongoDB transactions on replica sets,
-// falls back safely on standalone MongoDB (e.g., local dev / in-memory test server).
+// Per-offering mutex eliminates concurrent over-allocation on standalone MongoDB,
+// while bumping `quizAllocationVersion` on CourseMarkPolicy prevents write-skew
+// inside multi-document replica-set transactions.
+const offeringLocks = new Map();
+async function withOfferingMutex(offeringId, fn) {
+  const key = String(offeringId);
+  const prev = offeringLocks.get(key) || Promise.resolve();
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  offeringLocks.set(key, prev.then(() => gate));
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (offeringLocks.get(key) === gate) {
+      offeringLocks.delete(key);
+    }
+  }
+}
+
 let transactionsSupported = null;
 async function withOptionalTransaction(fn) {
   if (transactionsSupported === false) return fn(null);
@@ -51,6 +72,21 @@ async function withOptionalTransaction(fn) {
   } finally {
     await session.endSession();
   }
+}
+
+async function withAllocationGuard(offeringId, fn) {
+  return withOfferingMutex(offeringId, () =>
+    withOptionalTransaction(async (session) => {
+      const opts = session ? { session } : {};
+      // Serialize concurrent transactions targeting the same offering's policy document.
+      await CourseMarkPolicy.updateOne(
+        { offering: offeringId },
+        { $inc: { quizAllocationVersion: 1 } },
+        opts,
+      );
+      return fn(session);
+    }),
+  );
 }
 
 function makeId(prefix = 'q') {
@@ -537,7 +573,7 @@ export async function createQuiz(teacherId, assignmentId, payload) {
     accessPinHash = await argon2.hash(String(payload.accessPin).trim());
   }
 
-  const created = await withOptionalTransaction(async (session) => {
+  const created = await withAllocationGuard(offering._id, async (session) => {
     const allocation = await getQuizAllocation(offering._id, { session });
     if (totalMarks > 0) {
       assertAllocationFits(allocation, totalMarks);
@@ -668,12 +704,12 @@ export async function updateQuiz(teacherId, quizId, payload) {
     }
   }
 
-  await withOptionalTransaction(async (session) => {
+  await withAllocationGuard(offering._id, async (session) => {
     if (payload.questions !== undefined && nextTotalMarks > 0) {
       const allocation = await getQuizAllocation(offering._id, { excludeQuizId: quiz._id, session });
       assertAllocationFits(allocation, nextTotalMarks);
     }
-    const opts = { new: true, runValidators: true };
+    const opts = { returnDocument: 'after', runValidators: true };
     if (session) opts.session = session;
     await Quiz.findByIdAndUpdate(quiz._id, { $set: set }, opts);
   });
@@ -731,10 +767,10 @@ export async function publishQuiz(teacherId, quizId) {
     throw new AppError(400, 'INVALID_WINDOW', 'The closing time is already in the past. Update it before publishing.');
   }
 
-  await withOptionalTransaction(async (session) => {
+  await withAllocationGuard(offering._id, async (session) => {
     const allocation = await getQuizAllocation(offering._id, { excludeQuizId: quiz._id, session });
     assertAllocationFits(allocation, totalMarks);
-    const opts = { new: true };
+    const opts = { returnDocument: 'after' };
     if (session) opts.session = session;
     await Quiz.findByIdAndUpdate(
       quiz._id,
@@ -799,6 +835,17 @@ export async function reopenQuiz(teacherId, quizId, { closesAt = null } = {}) {
       'This quiz cannot be reopened because completed student attempts already exist.',
     );
   }
+  const policy = await CourseMarkPolicy.findOne({ offering: quiz.offering }).lean();
+  if (policy?.quizzesFinalized) {
+    throw new AppError(
+      409,
+      'QUIZ_ALLOCATION_FINALIZED',
+      'This quiz cannot be reopened because quiz mark allocation has already been finalized for this course.',
+    );
+  }
+  if (closesAt && new Date(closesAt) <= new Date()) {
+    throw new AppError(400, 'INVALID_WINDOW', 'The new closing time must be in the future.');
+  }
   const nextClosesAt = closesAt ? new Date(closesAt) : quiz.closesAt && new Date(quiz.closesAt) > new Date() ? quiz.closesAt : null;
   await Quiz.updateOne(
     { _id: quiz._id },
@@ -832,48 +879,51 @@ export async function duplicateQuiz(teacherId, quizId) {
     matchingPairs: (q.matchingPairs || []).map((p) => ({ ...p, id: makeId('pair'), rightKey: makeId('rk') })),
   }));
 
-  // Respect course mark policy: if full marks fit, copy them; else copy as draft for teacher to adjust marks.
-  const allocation = await getQuizAllocation(offering._id);
   const copyMarks = quiz.totalMarks;
-  if (copyMarks > 0 && allocation.hasPolicy && allocation.allocatedMarks + copyMarks > allocation.policyQuizMarks + 0.001) {
-    throw new AppError(
-      400,
-      'QUIZ_POLICY_EXCEEDED',
-      `The quiz mark policy for this course is ${allocation.policyQuizMarks} marks. You have already allocated ${allocation.allocatedMarks} marks. You cannot exceed the course policy.`,
-    );
-  }
+  const created = await withAllocationGuard(offering._id, async (session) => {
+    const allocation = await getQuizAllocation(offering._id, { session });
+    if (copyMarks > 0) {
+      assertAllocationFits(allocation, copyMarks);
+    }
 
-  const created = await Quiz.create({
-    offering: offering._id,
-    course: quiz.course,
-    department: quiz.department,
-    program: quiz.program,
-    academicYear: quiz.academicYear,
-    term: quiz.term,
-    level: quiz.level,
-    teacher: offering.teacher?._id ?? offering.teacher ?? teacherId,
-    updatedBy: teacherId,
-    title: `${quiz.title} (Copy)`.slice(0, 180),
-    description: quiz.description,
-    instructions: quiz.instructions,
-    questions: copiedQuestions,
-    totalMarks: copyMarks,
-    passMarks: quiz.passMarks,
-    durationMinutes: quiz.durationMinutes,
-    opensAt: null,
-    closesAt: null,
-    status: 'draft',
-    publicHash: crypto.randomBytes(16).toString('hex'),
-    randomizeQuestions: quiz.randomizeQuestions,
-    randomizeOptions: quiz.randomizeOptions,
-    showResultsImmediately: quiz.showResultsImmediately,
-    showCorrectAnswers: quiz.showCorrectAnswers,
-    fullscreenRequired: quiz.fullscreenRequired,
-    unlockSecretHash: quiz.unlockSecretHash || null,
-    hasUnlockSecret: Boolean(quiz.hasUnlockSecret),
-    accessPinHash: quiz.accessPinHash || null,
-    hasAccessPin: Boolean(quiz.hasAccessPin),
-    duplicatedFrom: quiz._id,
+    const [saved] = await Quiz.create(
+      [
+        {
+          offering: offering._id,
+          course: quiz.course,
+          department: quiz.department,
+          program: quiz.program,
+          academicYear: quiz.academicYear,
+          term: quiz.term,
+          level: quiz.level,
+          teacher: offering.teacher?._id ?? offering.teacher ?? teacherId,
+          updatedBy: teacherId,
+          title: `${quiz.title} (Copy)`.slice(0, 180),
+          description: quiz.description,
+          instructions: quiz.instructions,
+          questions: copiedQuestions,
+          totalMarks: copyMarks,
+          passMarks: quiz.passMarks,
+          durationMinutes: quiz.durationMinutes,
+          opensAt: null,
+          closesAt: null,
+          status: 'draft',
+          publicHash: crypto.randomBytes(16).toString('hex'),
+          randomizeQuestions: quiz.randomizeQuestions,
+          randomizeOptions: quiz.randomizeOptions,
+          showResultsImmediately: quiz.showResultsImmediately,
+          showCorrectAnswers: quiz.showCorrectAnswers,
+          fullscreenRequired: quiz.fullscreenRequired,
+          unlockSecretHash: quiz.unlockSecretHash || null,
+          hasUnlockSecret: Boolean(quiz.hasUnlockSecret),
+          accessPinHash: quiz.accessPinHash || null,
+          hasAccessPin: Boolean(quiz.hasAccessPin),
+          duplicatedFrom: quiz._id,
+        },
+      ],
+      session ? { session } : {},
+    );
+    return saved;
   });
 
   return getQuizDetail(teacherId, created._id);

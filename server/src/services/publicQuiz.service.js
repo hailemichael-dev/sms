@@ -418,6 +418,7 @@ export async function startPublicQuizAttempt(quizId, hash, verifyPayload, device
   const expiresAt = new Date(startedAt.getTime() + Number(quiz.durationMinutes) * 60_000);
 
   let created;
+  let racedDuplicate = false;
   try {
     created = await QuizAttempt.create({
       quiz: quiz._id,
@@ -452,8 +453,10 @@ export async function startPublicQuizAttempt(quizId, hash, verifyPayload, device
   } catch (err) {
     // Handle race condition where student clicked START QUIZ twice simultaneously
     if (err?.code === 11000) {
+      racedDuplicate = true;
       created = await QuizAttempt.findOne({ quiz: quiz._id, student: student._id }).lean();
       if (!created) throw err;
+      created = await finalizeAttemptIfExpired(created, now);
     } else {
       throw err;
     }
@@ -468,9 +471,19 @@ export async function startPublicQuizAttempt(quizId, hash, verifyPayload, device
     studentNumber: student.studentId,
   });
 
+  if (created.status !== 'in_progress') {
+    return {
+      state: 'completed',
+      quiz: publicQuizMeta(quiz),
+      attemptToken,
+      result: buildStudentResultPayload(quiz, created),
+      serverTime: now,
+    };
+  }
+
   return {
     state: 'in_progress',
-    resumed: false,
+    resumed: racedDuplicate,
     quiz: publicQuizMeta(quiz),
     attemptToken,
     attempt: buildActiveAttemptPayload(quiz, created, now),
@@ -502,6 +515,11 @@ async function loadAuthorizedAttempt(attemptId, tokenPayload, { includeQuizSecre
   if (includeQuizSecrets) qQuery = qQuery.select('+unlockSecretHash');
   const quiz = await qQuery.lean();
   if (!quiz) throw new AppError(404, 'QUIZ_NOT_FOUND', 'Quiz not found.');
+
+  // Verify the token's public hash still matches the quiz
+  if (tokenPayload.hash && String(quiz.publicHash || '').toLowerCase() !== String(tokenPayload.hash).toLowerCase()) {
+    throw new AppError(403, 'FORBIDDEN', 'Your session link is no longer valid for this examination.');
+  }
 
   return { attempt, quiz };
 }
@@ -586,11 +604,10 @@ export async function saveAttemptAnswer(attemptId, questionId, payload, tokenPay
 
   const sanitized = sanitizeAnswerForQuestion(question, payload);
   const existingAnswer = (attempt.answers || []).find((a) => String(a.questionId) === String(questionId));
-  const nextRevision = (existingAnswer?.revision || 0) + 1;
-  sanitized.revision = nextRevision;
+  const hasClientRev = Number.isInteger(payload.clientRevision) && payload.clientRevision > 0;
 
-  // Reject stale out-of-order writes if client sent a clientRevision lower than current
-  if (payload.clientRevision && existingAnswer && payload.clientRevision < existingAnswer.revision) {
+  // Reject stale or duplicate replayed writes (<=) so offline queues never overwrite newer server state.
+  if (hasClientRev && existingAnswer && payload.clientRevision <= existingAnswer.revision) {
     return {
       saved: true,
       staleIgnored: true,
@@ -598,22 +615,40 @@ export async function saveAttemptAnswer(attemptId, questionId, payload, tokenPay
       savedAt: existingAnswer.savedAt,
       revision: existingAnswer.revision,
       serverTime: now,
+      remainingSeconds: Math.max(0, Math.floor((new Date(attempt.expiresAt).getTime() - now.getTime()) / 1000)),
     };
   }
 
-  // Atomic update guarding status + expiresAt at write time
-  const updateResult = await QuizAttempt.updateOne(
-    ownFilter({ _id: attempt._id, status: 'in_progress', expiresAt: { $gt: now }, 'answers.questionId': question.id }),
-    {
-      $set: {
-        'answers.$': sanitized,
-        lastActivityAt: now,
-        ...(Number.isInteger(payload.currentQuestionIndex) ? { currentQuestionIndex: Math.max(0, payload.currentQuestionIndex) } : {}),
-      },
+  const nextRevision = hasClientRev
+    ? Math.max((existingAnswer?.revision || 0) + 1, payload.clientRevision)
+    : (existingAnswer?.revision || 0) + 1;
+  sanitized.revision = nextRevision;
+
+  // Atomic update guarding status + expiresAt + strictly newer revision at write time
+  const updateFilter = existingAnswer
+    ? {
+        _id: attempt._id,
+        status: 'in_progress',
+        expiresAt: { $gt: now },
+        answers: { $elemMatch: { questionId: question.id, revision: { $lt: nextRevision } } },
+      }
+    : {
+        _id: attempt._id,
+        status: 'in_progress',
+        expiresAt: { $gt: now },
+        'answers.questionId': question.id,
+      };
+
+  const updateResult = await QuizAttempt.updateOne(ownFilter(updateFilter), {
+    $set: {
+      'answers.$': sanitized,
+      lastActivityAt: now,
+      ...(Number.isInteger(payload.currentQuestionIndex) ? { currentQuestionIndex: Math.max(0, payload.currentQuestionIndex) } : {}),
     },
-  );
+  });
 
   if (updateResult.matchedCount === 0) {
+    // Either answer doesn't exist yet, a newer revision won concurrently, or attempt expired/submitted.
     const pushResult = await QuizAttempt.updateOne(
       ownFilter({ _id: attempt._id, status: 'in_progress', expiresAt: { $gt: now }, 'answers.questionId': { $ne: question.id } }),
       {
@@ -625,8 +660,21 @@ export async function saveAttemptAnswer(attemptId, questionId, payload, tokenPay
       },
     );
     if (pushResult.matchedCount === 0) {
-      await finalizeAttemptIfExpired(attempt, now);
-      throw new AppError(409, 'ATTEMPT_EXPIRED', 'Time has expired and your examination has been automatically submitted.');
+      const latest = await QuizAttempt.findById(attempt._id).select('status expiresAt answers').lean();
+      if (!latest || latest.status !== 'in_progress' || new Date(latest.expiresAt) <= now) {
+        await finalizeAttemptIfExpired(attempt, now);
+        throw new AppError(409, 'ATTEMPT_EXPIRED', 'Time has expired and your examination has been automatically submitted.');
+      }
+      const winner = (latest.answers || []).find((a) => String(a.questionId) === String(questionId));
+      return {
+        saved: true,
+        staleIgnored: true,
+        questionId: question.id,
+        savedAt: winner?.savedAt || now,
+        revision: winner?.revision || nextRevision,
+        serverTime: now,
+        remainingSeconds: Math.max(0, Math.floor((new Date(latest.expiresAt).getTime() - now.getTime()) / 1000)),
+      };
     }
   }
 

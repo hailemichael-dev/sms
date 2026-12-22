@@ -43,13 +43,28 @@ export async function putPendingAnswer(attemptId, questionId, payload) {
   }
 }
 
-export async function removePendingAnswer(attemptId, questionId) {
+export async function removePendingAnswer(attemptId, questionId, maxRevision = null) {
   try {
     const db = await openDb();
     if (!db) return;
     await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(`${attemptId}:${questionId}`);
+      const store = tx.objectStore(STORE_NAME);
+      const key = `${attemptId}:${questionId}`;
+      if (maxRevision === null || maxRevision === undefined) {
+        store.delete(key);
+      } else {
+        const getReq = store.get(key);
+        getReq.onsuccess = () => {
+          const existing = getReq.result;
+          if (!existing) return;
+          const queuedRev = existing?.payload?.clientRevision ?? 0;
+          // Only delete if no newer local revision was queued while the network request was in flight.
+          if (queuedRev <= maxRevision) {
+            store.delete(key);
+          }
+        };
+      }
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

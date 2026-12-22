@@ -125,12 +125,14 @@ export default function PublicQuizPortal() {
     if (serverTime) {
       setServerOffsetMs(new Date(serverTime).getTime() - Date.now());
     }
+    attemptTokenRef.current = token;
     setQuiz(quizMeta);
     setAttempt(attemptData);
     setAttemptToken(token);
     setStudent({ name: attemptData.studentName, studentNumber: attemptData.studentNumber });
     setCurrentIdx(Math.min(attemptData.currentQuestionIndex || 0, Math.max(0, (attemptData.questions?.length || 1) - 1)));
-    setFullscreenLocked(Boolean(attemptData.fullscreenLocked));
+    const needsFsLock = Boolean(quizMeta?.fullscreenRequired && !document.fullscreenElement);
+    setFullscreenLocked(Boolean(attemptData.fullscreenLocked) || needsFsLock);
     autoSubmitTriggeredRef.current = false;
 
     const map = {};
@@ -230,27 +232,59 @@ export default function PublicQuizPortal() {
     [attemptId, stage, authHeaders],
   );
 
-  // Flush offline IndexedDB answer queue when back online
+  // Flush offline IndexedDB answer queue safely without overwriting newer server answers
+  // or deleting newer local answers written while the sync request is in flight.
   const flushOfflineQueue = useCallback(async () => {
     if (!attemptId || !attemptTokenRef.current) return;
     const queued = await getPendingAnswers(attemptId);
-    setPendingCount(queued.length);
-    if (!queued.length) return;
+    if (!queued.length) {
+      setPendingCount(0);
+      return;
+    }
+
+    // Discard any queued item whose clientRevision is already superseded by the server revision
+    const freshToSend = [];
+    for (const item of queued) {
+      const serverRev = revisionRef.current[item.questionId] || 0;
+      const queuedRev = item.payload?.clientRevision ?? 0;
+      if (queuedRev > 0 && queuedRev <= serverRev) {
+        await removePendingAnswer(attemptId, item.questionId, queuedRev);
+      } else {
+        freshToSend.push(item);
+      }
+    }
+
+    if (!freshToSend.length) {
+      const left = await getPendingAnswers(attemptId);
+      setPendingCount(left.length);
+      return;
+    }
+
+    setPendingCount(freshToSend.length);
     try {
       setSaveState('saving');
-      await api.post(
+      const { data } = await api.post(
         `/public/quizzes/attempts/${attemptId}/answers/bulk`,
         {
-          answers: queued.map((item) => ({
+          answers: freshToSend.map((item) => ({
             questionId: item.questionId,
             ...item.payload,
           })),
         },
         { headers: authHeaders() },
       );
-      await clearPendingAnswers(attemptId);
-      setPendingCount(0);
-      setSaveState('saved');
+      const serverResults = new Map((data?.results || []).map((r) => [String(r.questionId), r]));
+      for (const item of freshToSend) {
+        const sentRev = item.payload?.clientRevision ?? null;
+        const sr = serverResults.get(String(item.questionId));
+        if (sr?.revision) {
+          revisionRef.current[item.questionId] = Math.max(revisionRef.current[item.questionId] || 0, sr.revision);
+        }
+        await removePendingAnswer(attemptId, item.questionId, sentRev);
+      }
+      const left = await getPendingAnswers(attemptId);
+      setPendingCount(left.length);
+      setSaveState(left.length ? 'offline' : 'saved');
     } catch {
       setSaveState('offline');
     }
@@ -449,8 +483,10 @@ export default function PublicQuizPortal() {
           body,
           { headers: authHeaders() },
         );
-        if (data?.revision) revisionRef.current[questionId] = data.revision;
-        await removePendingAnswer(attemptId, questionId);
+        if (data?.revision) {
+          revisionRef.current[questionId] = Math.max(revisionRef.current[questionId] || 0, data.revision);
+        }
+        await removePendingAnswer(attemptId, questionId, nextRev);
         const left = await getPendingAnswers(attemptId);
         setPendingCount(left.length);
         setSaveState(left.length ? 'offline' : 'saved');

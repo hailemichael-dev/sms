@@ -29,6 +29,7 @@ const courseMarkPolicySchema = new Schema(
     quizzesFinalizedAt: { type: Date, default: null },
     quizzesFinalizedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     quizzesSyncedAt: { type: Date, default: null },
+    quizAllocationVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

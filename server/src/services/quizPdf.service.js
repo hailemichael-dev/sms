@@ -34,8 +34,8 @@ export async function generateStudentQuizResultPdf({ quiz, attempt, offering }) 
     // keep default heading if settings unavailable
   }
 
-  const showAnswers = Boolean(quiz.showCorrectAnswers);
-  const showResults = quiz.showResultsImmediately !== false || attempt.status !== 'in_progress';
+  const showResults = quiz.showResultsImmediately !== false;
+  const showAnswers = showResults && Boolean(quiz.showCorrectAnswers);
   const courseCode = offering?.course?.code || '';
   const courseTitle = offering?.course?.title || '';
   const teacherName = offering?.teacher?.name || offering?.teacher?.email || 'Instructor';

@@ -8,6 +8,7 @@ import { ownFilter } from './registrar.helpers.js';
 import { activeProgramIdsForTeacher, programAssignmentPrograms } from './teacherAccess.service.js';
 import { studentName } from './teacherScope.service.js';
 import { buildExport } from './export.service.js';
+import { applyRepeatPolicy, getGradingPolicy } from './grading.service.js';
 
 const ROUND2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
 
@@ -128,16 +129,18 @@ export async function getDepartmentRanking(teacherId, query = {}) {
   if (query.academicYear) resultFilter.academicYear = query.academicYear;
   if (query.term) resultFilter.term = query.term;
 
-  const [publishedResults, allTerms] = await Promise.all([
+  const [publishedResults, allTerms, gradingPolicy] = await Promise.all([
     studentIds.length
       ? Result.find(ownFilter(resultFilter))
-          .select('student course creditHours totalMark gradePoint includeInGpa term academicYear')
+          .select('student course creditHours totalMark gradePoint includeInGpa term academicYear publishedAt updatedAt')
           .lean()
       : [],
     studentIds.length
       ? Result.find(ownFilter({ student: { $in: studentIds }, status: 'published' })).distinct('term')
       : [],
+    getGradingPolicy().catch(() => null),
   ]);
+  const repeatPolicy = gradingPolicy?.repeatPolicy ?? 'all';
 
   const resultsByStudent = new Map();
   for (const r of publishedResults) {
@@ -154,12 +157,13 @@ export async function getDepartmentRanking(teacherId, query = {}) {
     const fullName = student.fullName || studentName(student);
     if (search && !`${fullName} ${student.studentId}`.toLowerCase().includes(search)) continue;
 
-    const studentResults = (resultsByStudent.get(String(student._id)) || []).filter(
+    const rawStudentResults = (resultsByStudent.get(String(student._id)) || []).filter(
       (r) =>
         typeof r.totalMark === 'number' &&
         !Number.isNaN(r.totalMark) &&
         Number(r.creditHours || 0) > 0,
     );
+    const studentResults = applyRepeatPolicy(rawStudentResults, repeatPolicy);
 
     const baseRow = {
       studentId: String(student._id),
