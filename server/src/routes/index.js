@@ -7,6 +7,7 @@ import searchRoutes from './search.routes.js';
 import teacherRoutes from './teacher.routes.js';
 import registrarRoutes from './registrar.routes.js';
 import publicAssessmentRoutes from './publicAssessment.routes.js';
+import publicQuizRoutes from './publicQuiz.routes.js';
 import portalPaymentRoutes from './portalPayment.routes.js';
 import financeRoutes from './finance.routes.js';
 import publicRegistrationRoutes from './publicRegistration.routes.js';
@@ -26,6 +27,7 @@ router.use('/portal/monthly-payments', portalPaymentRoutes);
 router.use('/public/monthly-payments', portalPaymentRoutes);
 router.use('/monthly-payments', portalPaymentRoutes);
 router.use('/public', publicAssessmentRoutes);
+router.use('/public', publicQuizRoutes);
 router.use('/public', publicRegistrationRoutes);
 router.use('/portal', publicRegistrationRoutes);
 // Public verification by the opaque reference printed on a certificate or transcript.

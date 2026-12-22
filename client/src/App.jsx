@@ -20,6 +20,7 @@ import Privacy from './pages/Privacy.jsx';
 import Terms from './pages/Terms.jsx';
 import Maintenance from './pages/Maintenance.jsx';
 import PublicAssessment from './pages/PublicAssessment.jsx';
+import PublicQuizPortal from './pages/PublicQuizPortal.jsx';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'));
@@ -43,6 +44,10 @@ const TeacherAttendance = lazy(() => import('./pages/teacher/TeacherAttendance.j
 const TeacherAttendanceMark = lazy(() => import('./pages/teacher/TeacherAttendanceMark.jsx'));
 const TeacherAssessments = lazy(() => import('./pages/teacher/TeacherAssessments.jsx'));
 const TeacherAssessment = lazy(() => import('./pages/teacher/TeacherAssessment.jsx'));
+const TeacherQuizzes = lazy(() => import('./pages/teacher/TeacherQuizzes.jsx'));
+const TeacherQuizCreate = lazy(() => import('./pages/teacher/TeacherQuizCreate.jsx'));
+const TeacherQuizDetail = lazy(() => import('./pages/teacher/TeacherQuizDetail.jsx'));
+const TeacherDepartmentRanking = lazy(() => import('./pages/teacher/TeacherDepartmentRanking.jsx'));
 const TeacherCourseMarkPolicy = lazy(() => import('./pages/teacher/TeacherCourseMarkPolicy.jsx'));
 const TeacherCourseMarks = lazy(() => import('./pages/teacher/TeacherCourseMarks.jsx'));
 const TeacherCourseMarkDetail = lazy(() => import('./pages/teacher/TeacherCourseMarkDetail.jsx'));
@@ -114,7 +119,9 @@ export default function App() {
   }, [bootstrap]);
 
   useEffect(() => {
+    const isQuizRoute = () => window.location.pathname.startsWith('/quiz/');
     const handleKeyDown = (e) => {
+      if (isQuizRoute()) return;
       if (e.ctrlKey && (e.key === 'e' || e.key === 'E')) {
         e.preventDefault();
         if (!document.fullscreenElement) {
@@ -126,12 +133,14 @@ export default function App() {
     };
 
     const handleFirstInteraction = () => {
+      if (isQuizRoute()) return;
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
     };
 
     const handleDblClick = (e) => {
+      if (isQuizRoute()) return;
       const tag = e.target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
         return;
@@ -180,6 +189,7 @@ export default function App() {
         <Route path="/assessments/student-answers" element={<PublicAssessment />} />
         <Route path="/assessments/:hash" element={<PublicAssessment />} />
         <Route path="/assesmets" element={<PublicAssessment />} />
+        <Route path="/quiz/:quizId/:hash" element={<PublicQuizPortal />} />
         <Route path="/monthly-payments" element={<MonthlyPaymentPortal />} />
         <Route path="/monthly-payment" element={<MonthlyPaymentPortal />} />
         <Route path="/monthly-payments/:hash" element={<MonthlyPaymentPortal />} />
@@ -226,6 +236,10 @@ export default function App() {
               <Route path="/teacher/attendance/:assignmentId" element={<TeacherAttendanceMark />} />
               <Route path="/teacher/assessments" element={<TeacherAssessments />} />
               <Route path="/teacher/assessments/:assessmentId" element={<TeacherAssessment />} />
+              <Route path="/teacher/quizzes" element={<TeacherQuizzes />} />
+              <Route path="/teacher/quizzes/new" element={<TeacherQuizCreate />} />
+              <Route path="/teacher/quizzes/:quizId" element={<TeacherQuizDetail />} />
+              <Route path="/teacher/department-ranking" element={<TeacherDepartmentRanking />} />
               <Route path="/teacher/course-mark-policy" element={<TeacherCourseMarkPolicy />} />
               <Route path="/teacher/course-marks" element={<TeacherCourseMarks />} />
               <Route path="/teacher/course-marks/:assignmentId" element={<TeacherCourseMarkDetail />} />

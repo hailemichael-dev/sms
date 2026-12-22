@@ -1,0 +1,174 @@
+export const QUIZ_TZ = 'Africa/Addis_Ababa';
+
+export const QUIZ_TYPE_LABELS = {
+  mcq_single: 'Multiple Choice (Single)',
+  mcq_multiple: 'Multiple Choice (Multiple)',
+  true_false: 'True / False',
+  matching: 'Matching',
+};
+
+export const QUIZ_STATUS_META = {
+  draft: { label: 'Draft', tone: 'neutral', dot: 'bg-slate-400' },
+  scheduled: { label: 'Scheduled', tone: 'warning', dot: 'bg-amber-500' },
+  live: { label: 'Live', tone: 'success', dot: 'bg-emerald-500' },
+  completed: { label: 'Completed', tone: 'brand', dot: 'bg-brand-500' },
+  archived: { label: 'Archived', tone: 'neutral', dot: 'bg-slate-400' },
+};
+
+export function formatQuizDateTime(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return (
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: QUIZ_TZ,
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(date) + ' EAT'
+  );
+}
+
+export function toLocalDateTimeInput(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  // Format in Africa/Addis_Ababa (UTC+3, no DST) for datetime-local inputs
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: QUIZ_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  const hour = map.hour === '24' ? '00' : map.hour;
+  return `${map.year}-${map.month}-${map.day}T${hour}:${map.minute}`;
+}
+
+export function fromLocalDateTimeInput(value) {
+  if (!value) return null;
+  // Treat entered time as Africa/Addis_Ababa (+03:00)
+  return new Date(`${value}:00+03:00`).toISOString();
+}
+
+export function makeLocalId(prefix = 'id') {
+  return `${prefix}_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
+}
+
+export function formatDuration(seconds) {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function quizStudentFullUrl(quiz) {
+  if (!quiz?.id || !quiz?.publicHash) return '';
+  return `${window.location.origin}/quiz/${quiz.id}/${quiz.publicHash}`;
+}
+
+export function emptyQuestion(type = 'mcq_single') {
+  const id = makeLocalId('q');
+  if (type === 'true_false') {
+    return {
+      id,
+      type,
+      text: '',
+      marks: 1,
+      explanation: '',
+      partialCredit: true,
+      options: [],
+      correctOptionIds: [],
+      correctBoolean: true,
+      matchingPairs: [],
+    };
+  }
+  if (type === 'matching') {
+    return {
+      id,
+      type,
+      text: '',
+      marks: 2,
+      explanation: '',
+      partialCredit: true,
+      options: [],
+      correctOptionIds: [],
+      correctBoolean: null,
+      matchingPairs: [
+        { id: makeLocalId('pair'), rightKey: makeLocalId('rk'), left: '', right: '' },
+        { id: makeLocalId('pair'), rightKey: makeLocalId('rk'), left: '', right: '' },
+      ],
+    };
+  }
+  const optA = makeLocalId('opt');
+  const optB = makeLocalId('opt');
+  return {
+    id,
+    type,
+    text: '',
+    marks: 1,
+    explanation: '',
+    partialCredit: true,
+    options: [
+      { id: optA, text: '' },
+      { id: optB, text: '' },
+    ],
+    correctOptionIds: [optA],
+    correctBoolean: null,
+    matchingPairs: [],
+  };
+}
+
+export function validateQuizDraft(form, { allocation = null, isEdit = false, originalMarks = 0 } = {}) {
+  if (!form.assignmentId && !isEdit) return 'Select a course offering.';
+  if (!form.title?.trim() || form.title.trim().length < 2) return 'Enter a quiz title (at least 2 characters).';
+  if (!Number(form.durationMinutes) || Number(form.durationMinutes) < 1) return 'Duration must be at least 1 minute.';
+  if (form.opensAt && form.closesAt && new Date(form.opensAt) >= new Date(form.closesAt)) {
+    return 'Closing date and time must be after opening date and time.';
+  }
+
+  const totalMarks = form.questions.reduce((s, q) => s + (Number(q.marks) || 0), 0);
+  if (Number(form.passMarks) < 0) return 'Pass mark cannot be negative.';
+  if (Number(form.passMarks) > totalMarks + 0.001) return `Pass mark (${form.passMarks}) cannot exceed maximum marks (${totalMarks}).`;
+
+  for (let i = 0; i < form.questions.length; i += 1) {
+    const q = form.questions[i];
+    if (!q.text?.trim()) return `Question ${i + 1} is missing its text.`;
+    if (!Number(q.marks) || Number(q.marks) <= 0) return `Question ${i + 1} must have marks greater than zero.`;
+    if (q.type === 'mcq_single' || q.type === 'mcq_multiple') {
+      if ((q.options || []).length < 2) return `Question ${i + 1} needs at least 2 answer options.`;
+      if ((q.options || []).some((o) => !o.text?.trim())) return `Question ${i + 1} has an empty answer option.`;
+      if (q.type === 'mcq_single' && (q.correctOptionIds || []).length !== 1) {
+        return `Question ${i + 1} must have exactly one correct answer selected.`;
+      }
+      if (q.type === 'mcq_multiple' && (q.correctOptionIds || []).length < 1) {
+        return `Question ${i + 1} must have at least one correct answer selected.`;
+      }
+    } else if (q.type === 'true_false') {
+      if (typeof q.correctBoolean !== 'boolean') return `Question ${i + 1} must select True or False.`;
+    } else if (q.type === 'matching') {
+      if ((q.matchingPairs || []).length < 2) return `Question ${i + 1} needs at least 2 matching pairs.`;
+      if ((q.matchingPairs || []).some((p) => !p.left?.trim() || !p.right?.trim())) {
+        return `Question ${i + 1} has an incomplete matching pair.`;
+      }
+    }
+  }
+
+  if (allocation?.hasPolicy && totalMarks > 0) {
+    const otherAllocated = isEdit ? Math.max(0, allocation.allocatedMarks - Number(originalMarks || 0)) : allocation.allocatedMarks;
+    if (otherAllocated + totalMarks > allocation.policyQuizMarks + 0.001) {
+      return `The quiz mark policy for this course is ${allocation.policyQuizMarks} marks. You have already allocated ${otherAllocated} marks. You cannot exceed the course policy.`;
+    }
+  }
+  return null;
+}

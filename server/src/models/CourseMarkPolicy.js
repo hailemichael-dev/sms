@@ -25,6 +25,10 @@ const courseMarkPolicySchema = new Schema(
       presentation: { type: Number, min: 0, max: 100, default: 0 },
     },
     updatedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    quizzesFinalized: { type: Boolean, default: false },
+    quizzesFinalizedAt: { type: Date, default: null },
+    quizzesFinalizedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    quizzesSyncedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

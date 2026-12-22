@@ -8,6 +8,8 @@ import { buildExport } from './export.service.js';
 import { notifyRole } from './notification.service.js';
 import { ownFilter } from './registrar.helpers.js';
 import { StudentCharge } from '../models/Finance.js';
+import { Quiz } from '../models/Quiz.js';
+import { getQuizAllocation } from './quiz.service.js';
 import {
   ASSIGNMENT_POPULATE,
   activeEnrollments,
@@ -291,11 +293,12 @@ export async function saveCourseMarkPolicy(teacherId, assignmentId, payload) {
 
 export async function courseMarksDetail(teacherId, assignmentId) {
   const assignment = await assignmentForTeacher(teacherId, assignmentId);
-  const [policy, grading, enrollments, results] = await Promise.all([
+  const [policy, grading, enrollments, results, quizAllocation] = await Promise.all([
     requirePolicy(assignmentId),
     gradingPolicy(),
     activeEnrollments(assignmentId),
     Result.find({ offering: assignmentId }).lean(),
+    getQuizAllocation(assignmentId),
   ]);
 
   const studentIds = enrollments.map((row) => row.student?._id).filter(Boolean);
@@ -353,6 +356,16 @@ export async function courseMarksDetail(teacherId, assignmentId) {
       rounding: grading.rounding,
     },
     components: MARK_COMPONENTS,
+    quizIntegration: {
+      enabled: quizAllocation.quizCount > 0,
+      policyQuizMarks: quizAllocation.policyQuizMarks,
+      allocatedMarks: quizAllocation.allocatedMarks,
+      remainingMarks: quizAllocation.remainingMarks,
+      finalized: quizAllocation.finalized,
+      allClosed: quizAllocation.allClosed,
+      syncedAt: quizAllocation.syncedAt,
+      quizCount: quizAllocation.quizCount,
+    },
     rows,
     summary: {
       total: rows.length,
@@ -375,7 +388,15 @@ export async function saveCourseMarks(teacherId, assignmentId, payload) {
     .select('student')
     .lean();
   const allowed = new Set(registrations.map((row) => String(row.student)));
-  const current = await Result.find({ offering: assignmentId }).select('student status').lean();
+  const current = await Result.find({ offering: assignmentId }).select('student status components').lean();
+  const existingByStudent = new Map(current.map((row) => [String(row.student), row]));
+  const onlineQuizCount = await Quiz.countDocuments(
+    ownFilter({
+      offering: assignmentId,
+      $or: [{ status: { $ne: 'archived' } }, { attemptCount: { $gt: 0 } }],
+    }),
+  );
+  const quizzesReadOnly = onlineQuizCount > 0;
   const locked = new Set(
     current.filter((row) => ['submitted', 'under_review', 'approved', 'published'].includes(row.status)).map((row) => String(row.student)),
   );
@@ -388,6 +409,7 @@ export async function saveCourseMarks(teacherId, assignmentId, payload) {
       throw new AppError(409, 'MARKS_SUBMITTED', 'Submitted marks cannot be changed.');
     }
     for (const { key, label } of MARK_COMPONENTS) {
+      if (quizzesReadOnly && key === 'quizzes') continue;
       const max = Number(policy.weights?.[key] || 0);
       const score = row[key];
       if (score !== null && score !== undefined && score !== '' && (Number(score) < 0 || Number(score) > max)) {
@@ -398,7 +420,14 @@ export async function saveCourseMarks(teacherId, assignmentId, payload) {
 
   await Promise.all(
     payload.students.map((row) => {
-      const components = componentScores(policy, row);
+      const existing = existingByStudent.get(row.studentId);
+      const components = componentScores(policy, row).map((comp) => {
+        if (quizzesReadOnly && comp.name === 'Quizzes') {
+          const prev = (existing?.components || []).find((c) => c.name === 'Quizzes');
+          return { name: 'Quizzes', max: comp.max, score: prev?.score ?? null };
+        }
+        return comp;
+      });
       return Result.updateOne(
         { student: row.studentId, offering: assignmentId },
         {

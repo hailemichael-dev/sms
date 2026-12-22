@@ -106,6 +106,47 @@ import {
   submit as submitCourseMarksController,
   requestSubmitCode as requestCourseMarksCode,
 } from '../controllers/teacherCourseMarks.controller.js';
+import {
+  accessPinSchema,
+  createQuizSchema,
+  departmentRankingQuerySchema,
+  extraTimeSchema,
+  listQuizzesQuerySchema,
+  quizAttemptParamSchema,
+  quizExportQuerySchema,
+  quizParamSchema,
+  quizResultsQuerySchema,
+  reopenQuizSchema,
+  unlockSecretSchema,
+  updateQuizSchema,
+} from '../validators/quiz.schemas.js';
+import {
+  allocation as quizAllocationController,
+  archive as archiveQuizController,
+  attemptDetail as quizAttemptDetailController,
+  attempts as quizAttemptsController,
+  close as closeQuizController,
+  create as createQuizController,
+  detail as quizDetailController,
+  duplicate as duplicateQuizController,
+  exportRanking as exportRankingController,
+  exportResults as exportQuizResultsController,
+  extraTime as quizExtraTimeController,
+  finalizeAllocation as finalizeQuizAllocationController,
+  list as listQuizzesController,
+  options as quizOptionsController,
+  publish as publishQuizController,
+  ranking as departmentRankingController,
+  rankingDepartments as rankingDepartmentsController,
+  remove as removeQuizController,
+  reopen as reopenQuizController,
+  results as quizResultsController,
+  rotateUnlock as rotateQuizUnlockController,
+  securityEvents as quizSecurityEventsController,
+  setAccessPin as setQuizAccessPinController,
+  syncMarks as syncQuizMarksController,
+  update as updateQuizController,
+} from '../controllers/teacherQuizzes.controller.js';
 
 const r = Router();
 
@@ -431,6 +472,164 @@ r.get(
   requirePermission('teacher:reports:read'),
   validate(reportOptionsQuerySchema, 'query'),
   exportReport('grade-dist'),
+);
+
+// Online Quizzes & Exams
+r.get('/quizzes/options', requirePermission('teacher:assessments:manage'), quizOptionsController);
+r.get(
+  '/quizzes/allocation/:assignmentId',
+  requirePermission('teacher:assessments:manage'),
+  validate(assignmentParamSchema, 'params'),
+  quizAllocationController,
+);
+r.get(
+  '/quizzes',
+  requirePermission('teacher:assessments:manage'),
+  validate(listQuizzesQuerySchema, 'query'),
+  listQuizzesController,
+);
+r.post(
+  '/courses/:assignmentId/quizzes/finalize-allocation',
+  requirePermission('teacher:assessments:manage'),
+  validate(assignmentParamSchema, 'params'),
+  finalizeQuizAllocationController,
+);
+r.post(
+  '/courses/:assignmentId/quizzes',
+  requirePermission('teacher:assessments:manage'),
+  validate(assignmentParamSchema, 'params'),
+  validate(createQuizSchema),
+  createQuizController,
+);
+r.get(
+  '/quizzes/:quizId',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  quizDetailController,
+);
+r.patch(
+  '/quizzes/:quizId',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  validate(updateQuizSchema),
+  updateQuizController,
+);
+r.delete(
+  '/quizzes/:quizId',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  removeQuizController,
+);
+r.post(
+  '/quizzes/:quizId/duplicate',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  duplicateQuizController,
+);
+r.post(
+  '/quizzes/:quizId/publish',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  publishQuizController,
+);
+r.post(
+  '/quizzes/:quizId/close',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  closeQuizController,
+);
+r.post(
+  '/quizzes/:quizId/archive',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  archiveQuizController,
+);
+r.post(
+  '/quizzes/:quizId/reopen',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  validate(reopenQuizSchema),
+  reopenQuizController,
+);
+r.post(
+  '/quizzes/:quizId/unlock',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  validate(unlockSecretSchema),
+  rotateQuizUnlockController,
+);
+r.post(
+  '/quizzes/:quizId/access-pin',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  validate(accessPinSchema),
+  setQuizAccessPinController,
+);
+r.post(
+  '/quizzes/:quizId/sync-marks',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  syncQuizMarksController,
+);
+r.get(
+  '/quizzes/:quizId/results',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  validate(quizResultsQuerySchema, 'query'),
+  quizResultsController,
+);
+r.get(
+  '/quizzes/:quizId/results/export',
+  exportLimiter,
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  validate(quizExportQuerySchema, 'query'),
+  exportQuizResultsController,
+);
+r.get(
+  '/quizzes/:quizId/attempts',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  quizAttemptsController,
+);
+r.get(
+  '/quizzes/:quizId/attempts/:attemptId',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizAttemptParamSchema, 'params'),
+  quizAttemptDetailController,
+);
+r.post(
+  '/quizzes/:quizId/attempts/:attemptId/extra-time',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizAttemptParamSchema, 'params'),
+  validate(extraTimeSchema),
+  quizExtraTimeController,
+);
+r.get(
+  '/quizzes/:quizId/security-events',
+  requirePermission('teacher:assessments:manage'),
+  validate(quizParamSchema, 'params'),
+  quizSecurityEventsController,
+);
+
+// Department Student Ranking
+r.get(
+  '/department-ranking/departments',
+  requirePermission('teacher:reports:read'),
+  rankingDepartmentsController,
+);
+r.get(
+  '/department-ranking/export',
+  exportLimiter,
+  requirePermission('teacher:reports:read'),
+  validate(departmentRankingQuerySchema, 'query'),
+  exportRankingController,
+);
+r.get(
+  '/department-ranking',
+  requirePermission('teacher:reports:read'),
+  validate(departmentRankingQuerySchema, 'query'),
+  departmentRankingController,
 );
 
 export default r;

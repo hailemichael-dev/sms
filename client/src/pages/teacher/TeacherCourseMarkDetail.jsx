@@ -46,6 +46,8 @@ export default function TeacherCourseMarkDetail() {
 
   const rows = useMemo(() => query.data?.rows ?? [], [query.data?.rows]);
   const policy = query.data?.policy;
+  const quizIntegration = query.data?.quizIntegration || null;
+  const quizzesReadOnly = Boolean(quizIntegration?.enabled);
   const baseScores = useMemo(
     () =>
       Object.fromEntries(
@@ -247,12 +249,26 @@ export default function TeacherCourseMarkDetail() {
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="brand">Policy {policy.total} marks</Badge>
         {policy.components.map((component) => (
-          <Badge key={component.key} tone="neutral">
+          <Badge key={component.key} tone={quizzesReadOnly && component.key === 'quizzes' ? 'success' : 'neutral'}>
             {COMPONENT_LABELS[component.key] || component.label} {component.max}
+            {quizzesReadOnly && component.key === 'quizzes' ? ' (Auto)' : ''}
           </Badge>
         ))}
         {lockLabel ? <Badge tone="success">{lockLabel}</Badge> : null}
       </div>
+
+      {quizzesReadOnly ? (
+        <Alert tone="info" title="Quizzes component is managed automatically by Online Quizzes">
+          {quizIntegration.quizCount} online quiz{quizIntegration.quizCount === 1 ? '' : 'zes'} configured ({quizIntegration.allocatedMarks} / {quizIntegration.policyQuizMarks} marks allocated).
+          {quizIntegration.finalized && quizIntegration.allClosed
+            ? ' Scores are synced automatically and read-only here.'
+            : ' Finalize quiz allocation and close all quizzes to sync final quiz scores into this sheet.'}
+          {' '}
+          <Link to="/teacher/quizzes" className="font-semibold underline">
+            Manage quizzes
+          </Link>
+        </Alert>
+      ) : null}
 
       {locked ? (
         <Alert tone="success" title={submitted ? 'These marks are with the registrar' : 'These marks are locked'}>
@@ -383,7 +399,8 @@ export default function TeacherCourseMarkDetail() {
                               max={component.max}
                               step="0.01"
                               value={scores[row.studentId]?.[component.key] ?? ''}
-                              disabled={locked}
+                              disabled={locked || (quizzesReadOnly && component.key === 'quizzes')}
+                              title={quizzesReadOnly && component.key === 'quizzes' ? 'Automatically calculated from online quizzes' : undefined}
                               onChange={(event) => setScore(row.studentId, component.key, event.target.value)}
                               className="focus-ring h-9 w-20 rounded-lg border border-slate-200 bg-white px-2 text-right font-mono text-xs text-slate-800 disabled:bg-slate-50 disabled:text-slate-500"
                               aria-label={`${COMPONENT_LABELS[component.key] || component.label} for ${row.name}`}
